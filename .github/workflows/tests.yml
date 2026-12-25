@@ -1,0 +1,45 @@
+# The suite on every push and pull request. The test environment is
+# Flask, requests, PyYAML, ruamel.yaml and pytest, never yt-dlp,
+# and Node for the tests of the pages' own scripts. Both versions run in the official
+# python:*-slim images, 3.13 being the one the Dockerfile builds from: the Pythons
+# actions/setup-python installs decode JSON nested 100,000 deep, where these refuse it as
+# read_state expects (tests/test_manage_stored_scan_read_seam.py).
+name: tests
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.13", "3.14"]
+    # --init: tini as PID 1 reaps what a test's killed process group leaves, as the
+    # compose file does (init: true); without it a killed grandchild stays a zombie and
+    # test_fetchone/test_pump's group-kill tests see it as still alive
+    container:
+      image: python:${{ matrix.python }}-slim
+      options: --init
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+      - name: Install the test dependencies
+        run: python -m pip install pytest "Flask>=3.0" "requests>=2.32" "PyYAML>=6.0" "ruamel.yaml>=0.18,<0.20"
+      # 8 MiB of stack, Linux's usual default: from 3.14 Python bounds its
+      # recursion by the stack it really has, and the runner's container is given more, enough
+      # to decode JSON nested 100,000 deep, which an ordinary Linux host refuses
+      - name: Run the suite
+        run: ulimit -s 8192 && python -m pytest -p no:cacheprovider -o addopts="" -q

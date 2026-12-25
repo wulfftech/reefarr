@@ -1,0 +1,49 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# your actual config — it has your library layout in it, keep it local
+config.yml
+.env
+
+# the whole /config bind mount, which is runtime state and nothing else: the
+# real config.yml, the .bak-* copies configwriter leaves behind, and every
+# cache and live snapshot (.probe-cache, .catalogue-cache, .status, .progress,
+# .requests, .schedule). `config.yml` above only catches the first of those, so
+# on a real deploy `git status` was never clean and `git add -A` was a loaded gun.
+config/
+
+# staging scratch if anyone points it at the repo (don't)
+staging/
+
+# agent tooling: Claude Code's settings and skills, and the impeccable design skill's
+# working files. Each checkout has its own; none of it is the project.
+.claude/
+.impeccable/
+
+# playwright-mcp drops page snapshots and console logs where it runs
+.playwright-mcp/
+
+# pytest-cov drops this wherever the suite is run from. It is a binary sqlite
+# file of line hits, it changes on every run, and nothing reads it but the
+# coverage report.
+.coverage
+.coverage.*
+htmlcov/
+# the test host scripts/remote-run.sh runs on (REEFARR_TEST_HOST, REEFARR_TEST_SSH_KEY): this
+# machine's, not the repository's
+.worker/
+
+# internal agent and development notes: kept local, never published
+AGENTS.md
+CLAUDE.md
+TLDR.md
+REVIEW.md
+CODE_REVIEW.md
+PRODUCT.md
+DESIGN.md
+.agents/
+docs/reviews/
+docs/design-verification-title-cards.md

@@ -1,0 +1,2779 @@
+{
+"note": "The Loud House (TVDB 309726) as Sonarr has it: every episode's season, number, title and air date from skyhook.sonarr.tv, Sonarr's metadata service, on 2026-10-08.",
+"tvdb_id": 309726,
+"title": "The Loud House",
+"episodes": [
+{
+"season": 0,
+"number": 1,
+"title": "Bathroom Break!!",
+"air_date": "2016-04-18"
+},
+{
+"season": 0,
+"number": 2,
+"title": "Slice of Life",
+"air_date": "2016-04-18"
+},
+{
+"season": 0,
+"number": 3,
+"title": "Deuces Wild!",
+"air_date": "2017-07-21"
+},
+{
+"season": 0,
+"number": 4,
+"title": "The Loud House: Loud Family Gets Loud",
+"air_date": "2017-12-01"
+},
+{
+"season": 0,
+"number": 5,
+"title": "12 Days of Christmas",
+"air_date": "2017-12-16"
+},
+{
+"season": 0,
+"number": 6,
+"title": "No End in Bite",
+"air_date": "2019-09-28"
+},
+{
+"season": 0,
+"number": 7,
+"title": "Speaking Sibling",
+"air_date": "2020-05-22"
+},
+{
+"season": 0,
+"number": 8,
+"title": "So Long Sucker",
+"air_date": "2020-05-22"
+},
+{
+"season": 0,
+"number": 9,
+"title": "The Loud House & Casagrandes Hangin' At Home Special",
+"air_date": "2020-05-23"
+},
+{
+"season": 0,
+"number": 10,
+"title": "Robot Sitcom",
+"air_date": "2020-05-29"
+},
+{
+"season": 0,
+"number": 11,
+"title": "The Maltese Bear",
+"air_date": "2020-06-15"
+},
+{
+"season": 0,
+"number": 12,
+"title": "Put a Sock In It",
+"air_date": "2020-06-16"
+},
+{
+"season": 0,
+"number": 13,
+"title": "10 Headed Beast",
+"air_date": "2020-06-17"
+},
+{
+"season": 0,
+"number": 14,
+"title": "King of the Chair",
+"air_date": "2020-06-18"
+},
+{
+"season": 0,
+"number": 15,
+"title": "Clyde and His Dads",
+"air_date": "2020-06-19"
+},
+{
+"season": 0,
+"number": 16,
+"title": "The Loud House Mega Music Countdown",
+"air_date": "2021-02-15"
+},
+{
+"season": 0,
+"number": 18,
+"title": "Muscle Fish",
+"air_date": "2021-08-20"
+},
+{
+"season": 0,
+"number": 19,
+"title": "Lucy Loud's Halloween Scare-A-Thon",
+"air_date": "2021-10-22"
+},
+{
+"season": 0,
+"number": 20,
+"title": "Lincoln Loud's Holly Jolly Gift Guide",
+"air_date": "2021-12-11"
+},
+{
+"season": 0,
+"number": 21,
+"title": "The Loud House Super Sports Special",
+"air_date": "2022-01-14"
+},
+{
+"season": 0,
+"number": 23,
+"title": "The Loud House Movie",
+"air_date": "2021-08-20"
+},
+{
+"season": 0,
+"number": 24,
+"title": "No Time To Spy A Loud House Movie",
+"air_date": "2024-06-21"
+},
+{
+"season": 0,
+"number": 25,
+"title": "Wet, Lather and Scrub",
+"air_date": "2020-03-22"
+},
+{
+"season": 0,
+"number": 26,
+"title": "Right Where We Belong",
+"air_date": "2022-07-09"
+},
+{
+"season": 0,
+"number": 27,
+"title": "Flippee Jingle",
+"air_date": "2022-07-09"
+},
+{
+"season": 0,
+"number": 28,
+"title": "The Loud House Thanksgiving Special",
+"air_date": "2022-11-22"
+},
+{
+"season": 0,
+"number": 29,
+"title": "Trash Grab",
+"air_date": "2023-05-30"
+},
+{
+"season": 0,
+"number": 30,
+"title": "A Crime to Dye For",
+"air_date": "2023-07-13"
+},
+{
+"season": 0,
+"number": 31,
+"title": "Robot Reboot",
+"air_date": "2022-06-03"
+},
+{
+"season": 0,
+"number": 32,
+"title": "Super Switcheroo-niverse",
+"air_date": "2022-06-17"
+},
+{
+"season": 0,
+"number": 33,
+"title": "Back to School with Big Nate and The Loud House",
+"air_date": "2023-09-23"
+},
+{
+"season": 0,
+"number": 34,
+"title": "A Loud House Christmas Movie: Naughty or Nice",
+"air_date": "2025-11-21"
+},
+{
+"season": 1,
+"number": 1,
+"title": "Left in the Dark",
+"air_date": "2016-05-02"
+},
+{
+"season": 1,
+"number": 2,
+"title": "Get the Message",
+"air_date": "2016-05-02"
+},
+{
+"season": 1,
+"number": 3,
+"title": "Heavy Meddle",
+"air_date": "2016-05-03"
+},
+{
+"season": 1,
+"number": 4,
+"title": "Making the Case",
+"air_date": "2016-05-03"
+},
+{
+"season": 1,
+"number": 5,
+"title": "Along Came a Sister",
+"air_date": "2016-05-04"
+},
+{
+"season": 1,
+"number": 6,
+"title": "Chore and Peace",
+"air_date": "2016-05-04"
+},
+{
+"season": 1,
+"number": 7,
+"title": "Project Loud House",
+"air_date": "2016-05-05"
+},
+{
+"season": 1,
+"number": 8,
+"title": "In Tents Debate",
+"air_date": "2016-05-05"
+},
+{
+"season": 1,
+"number": 9,
+"title": "The Sweet Spot",
+"air_date": "2016-05-06"
+},
+{
+"season": 1,
+"number": 10,
+"title": "A Tale of Two Tables",
+"air_date": "2016-05-06"
+},
+{
+"season": 1,
+"number": 11,
+"title": "Driving Miss Hazy",
+"air_date": "2016-05-09"
+},
+{
+"season": 1,
+"number": 12,
+"title": "No Guts, No Glori",
+"air_date": "2016-05-10"
+},
+{
+"season": 1,
+"number": 13,
+"title": "Picture Perfect",
+"air_date": "2016-05-11"
+},
+{
+"season": 1,
+"number": 14,
+"title": "Undie Pressure",
+"air_date": "2016-05-12"
+},
+{
+"season": 1,
+"number": 15,
+"title": "Linc or Swim",
+"air_date": "2016-05-13"
+},
+{
+"season": 1,
+"number": 16,
+"title": "Hand-Me-Downer",
+"air_date": "2016-05-16"
+},
+{
+"season": 1,
+"number": 17,
+"title": "Sleuth or Consequences",
+"air_date": "2016-05-17"
+},
+{
+"season": 1,
+"number": 18,
+"title": "Changing the Baby",
+"air_date": "2016-05-18"
+},
+{
+"season": 1,
+"number": 19,
+"title": "Sound of Silence",
+"air_date": "2016-05-19"
+},
+{
+"season": 1,
+"number": 20,
+"title": "Space Invader",
+"air_date": "2016-05-20"
+},
+{
+"season": 1,
+"number": 21,
+"title": "For Bros About to Rock",
+"air_date": "2016-06-06"
+},
+{
+"season": 1,
+"number": 22,
+"title": "Ties that Bind",
+"air_date": "2016-06-07"
+},
+{
+"season": 1,
+"number": 23,
+"title": "The Green House",
+"air_date": "2016-06-08"
+},
+{
+"season": 1,
+"number": 24,
+"title": "The Butterfly Effect",
+"air_date": "2016-06-09"
+},
+{
+"season": 1,
+"number": 25,
+"title": "It's a Loud, Loud, Loud, Loud, House",
+"air_date": "2016-06-10"
+},
+{
+"season": 1,
+"number": 26,
+"title": "House Music",
+"air_date": "2016-07-18"
+},
+{
+"season": 1,
+"number": 27,
+"title": "Two Boys and a Baby",
+"air_date": "2016-07-19"
+},
+{
+"season": 1,
+"number": 28,
+"title": "Overnight Success",
+"air_date": "2016-07-20"
+},
+{
+"season": 1,
+"number": 29,
+"title": "Toads and Tiaras",
+"air_date": "2016-07-21"
+},
+{
+"season": 1,
+"number": 30,
+"title": "A Novel Idea",
+"air_date": "2016-07-22"
+},
+{
+"season": 1,
+"number": 31,
+"title": "Cover Girls",
+"air_date": "2016-08-01"
+},
+{
+"season": 1,
+"number": 32,
+"title": "Out On A Limo",
+"air_date": "2016-08-02"
+},
+{
+"season": 1,
+"number": 33,
+"title": "Attention Deficit",
+"air_date": "2016-08-03"
+},
+{
+"season": 1,
+"number": 34,
+"title": "Save the Date",
+"air_date": "2016-08-04"
+},
+{
+"season": 1,
+"number": 35,
+"title": "Come Sale Away",
+"air_date": "2016-09-12"
+},
+{
+"season": 1,
+"number": 36,
+"title": "Lincoln Loud: Girl Guru",
+"air_date": "2016-09-13"
+},
+{
+"season": 1,
+"number": 37,
+"title": "Roughin' It",
+"air_date": "2016-09-14"
+},
+{
+"season": 1,
+"number": 38,
+"title": "The Waiting Game",
+"air_date": "2016-09-15"
+},
+{
+"season": 1,
+"number": 39,
+"title": "The Loudest Yard",
+"air_date": "2016-09-16"
+},
+{
+"season": 1,
+"number": 40,
+"title": "Dance Dance Resolution",
+"air_date": "2016-09-19"
+},
+{
+"season": 1,
+"number": 41,
+"title": "A Fair to Remember",
+"air_date": "2016-09-20"
+},
+{
+"season": 1,
+"number": 42,
+"title": "A Tattler's Tale",
+"air_date": "2016-09-21"
+},
+{
+"season": 1,
+"number": 43,
+"title": "Homespun",
+"air_date": "2016-09-22"
+},
+{
+"season": 1,
+"number": 44,
+"title": "April Fools Rules",
+"air_date": "2016-09-23"
+},
+{
+"season": 1,
+"number": 45,
+"title": "The Price of Admission",
+"air_date": "2016-10-15"
+},
+{
+"season": 1,
+"number": 46,
+"title": "One Flu Over the Loud House",
+"air_date": "2016-10-15"
+},
+{
+"season": 1,
+"number": 47,
+"title": "One of the Boys",
+"air_date": "2016-10-17"
+},
+{
+"season": 1,
+"number": 48,
+"title": "Cereal Offender",
+"air_date": "2016-10-18"
+},
+{
+"season": 1,
+"number": 49,
+"title": "Raw Deal",
+"air_date": "2016-10-19"
+},
+{
+"season": 1,
+"number": 50,
+"title": "Study Muffin",
+"air_date": "2016-10-20"
+},
+{
+"season": 1,
+"number": 51,
+"title": "Funny Business",
+"air_date": "2016-11-07"
+},
+{
+"season": 1,
+"number": 52,
+"title": "Snow Bored",
+"air_date": "2016-11-08"
+},
+{
+"season": 2,
+"number": 1,
+"title": "Intern for the Worse",
+"air_date": "2016-11-09"
+},
+{
+"season": 2,
+"number": 2,
+"title": "The Old and the Restless",
+"air_date": "2016-11-10"
+},
+{
+"season": 2,
+"number": 3,
+"title": "11 Louds a Leapin'",
+"air_date": "2016-11-25"
+},
+{
+"season": 2,
+"number": 4,
+"title": "Suite and Sour",
+"air_date": "2017-01-09"
+},
+{
+"season": 2,
+"number": 5,
+"title": "Baby Steps",
+"air_date": "2017-01-10"
+},
+{
+"season": 2,
+"number": 6,
+"title": "Brawl in the Family",
+"air_date": "2017-01-11"
+},
+{
+"season": 2,
+"number": 7,
+"title": "Back in Black",
+"air_date": "2017-01-12"
+},
+{
+"season": 2,
+"number": 8,
+"title": "The Whole Picture",
+"air_date": "2017-02-21"
+},
+{
+"season": 2,
+"number": 9,
+"title": "Lock 'N Loud",
+"air_date": "2017-02-22"
+},
+{
+"season": 2,
+"number": 10,
+"title": "Vantastic Voyage",
+"air_date": "2017-02-23"
+},
+{
+"season": 2,
+"number": 11,
+"title": "Making the Grade",
+"air_date": "2017-02-24"
+},
+{
+"season": 2,
+"number": 12,
+"title": "No Such Luck",
+"air_date": "2017-03-13"
+},
+{
+"season": 2,
+"number": 13,
+"title": "Frog Wild",
+"air_date": "2017-03-14"
+},
+{
+"season": 2,
+"number": 14,
+"title": "Patching Things Up",
+"air_date": "2017-03-15"
+},
+{
+"season": 2,
+"number": 15,
+"title": "Cheater by the Dozen",
+"air_date": "2017-03-16"
+},
+{
+"season": 2,
+"number": 16,
+"title": "Kick the Bucket List",
+"air_date": "2017-04-10"
+},
+{
+"season": 2,
+"number": 17,
+"title": "Party Down",
+"air_date": "2017-04-11"
+},
+{
+"season": 2,
+"number": 18,
+"title": "Fed Up",
+"air_date": "2017-04-12"
+},
+{
+"season": 2,
+"number": 19,
+"title": "Shell Shock",
+"air_date": "2017-04-13"
+},
+{
+"season": 2,
+"number": 20,
+"title": "Pulp Friction",
+"air_date": "2017-04-14"
+},
+{
+"season": 2,
+"number": 21,
+"title": "Pets Peeved",
+"air_date": "2017-05-15"
+},
+{
+"season": 2,
+"number": 22,
+"title": "Out of the Picture",
+"air_date": "2017-05-16"
+},
+{
+"season": 2,
+"number": 23,
+"title": "Room with a Feud",
+"air_date": "2017-05-17"
+},
+{
+"season": 2,
+"number": 24,
+"title": "Spell it Out",
+"air_date": "2017-05-18"
+},
+{
+"season": 2,
+"number": 25,
+"title": "The Loudest Mission: Relative Chaos",
+"air_date": "2017-05-29"
+},
+{
+"season": 2,
+"number": 26,
+"title": "Back Out There",
+"air_date": "2017-06-12"
+},
+{
+"season": 2,
+"number": 27,
+"title": "Fool's Paradise",
+"air_date": "2017-06-13"
+},
+{
+"season": 2,
+"number": 28,
+"title": "Potty Mouth",
+"air_date": "2017-06-14"
+},
+{
+"season": 2,
+"number": 29,
+"title": "L is for Love",
+"air_date": "2017-06-15"
+},
+{
+"season": 2,
+"number": 30,
+"title": "ARGGH! You For Real?",
+"air_date": "2017-07-24"
+},
+{
+"season": 2,
+"number": 31,
+"title": "Garage Banned",
+"air_date": "2017-07-24"
+},
+{
+"season": 2,
+"number": 32,
+"title": "Job Insecurity",
+"air_date": "2017-07-25"
+},
+{
+"season": 2,
+"number": 33,
+"title": "Change of Heart",
+"air_date": "2017-07-26"
+},
+{
+"season": 2,
+"number": 34,
+"title": "Health Kicked",
+"air_date": "2017-07-27"
+},
+{
+"season": 2,
+"number": 35,
+"title": "Lynner Takes All",
+"air_date": "2017-07-28"
+},
+{
+"season": 2,
+"number": 36,
+"title": "Future Tense",
+"air_date": "2017-09-18"
+},
+{
+"season": 2,
+"number": 37,
+"title": "Yes Man",
+"air_date": "2017-09-19"
+},
+{
+"season": 2,
+"number": 38,
+"title": "Friend or Faux?",
+"air_date": "2017-09-20"
+},
+{
+"season": 2,
+"number": 39,
+"title": "No Laughing Matter",
+"air_date": "2017-09-21"
+},
+{
+"season": 2,
+"number": 40,
+"title": "Tricked!",
+"air_date": "2017-10-13"
+},
+{
+"season": 2,
+"number": 41,
+"title": "No Spoilers",
+"air_date": "2017-10-16"
+},
+{
+"season": 2,
+"number": 42,
+"title": "Read Aloud",
+"air_date": "2017-10-17"
+},
+{
+"season": 2,
+"number": 43,
+"title": "Not a Loud",
+"air_date": "2017-10-18"
+},
+{
+"season": 2,
+"number": 44,
+"title": "Legends",
+"air_date": "2017-11-11"
+},
+{
+"season": 2,
+"number": 45,
+"title": "Mall of Duty",
+"air_date": "2017-11-11"
+},
+{
+"season": 2,
+"number": 46,
+"title": "The Crying Dame",
+"air_date": "2017-11-24"
+},
+{
+"season": 2,
+"number": 47,
+"title": "Anti Social",
+"air_date": "2017-11-24"
+},
+{
+"season": 2,
+"number": 48,
+"title": "Snow Way Out",
+"air_date": "2017-12-01"
+},
+{
+"season": 2,
+"number": 49,
+"title": "Snow Way Down",
+"air_date": "2017-12-01"
+},
+{
+"season": 3,
+"number": 1,
+"title": "Roadie to Nowhere",
+"air_date": "2018-01-19"
+},
+{
+"season": 3,
+"number": 2,
+"title": "A Fridge Too Far",
+"air_date": "2018-01-19"
+},
+{
+"season": 3,
+"number": 3,
+"title": "Selfie Improvement",
+"air_date": "2018-01-26"
+},
+{
+"season": 3,
+"number": 4,
+"title": "No Place Like Homeschool",
+"air_date": "2018-01-26"
+},
+{
+"season": 3,
+"number": 5,
+"title": "White Hare",
+"air_date": "2018-02-02"
+},
+{
+"season": 3,
+"number": 6,
+"title": "Insta-Gran",
+"air_date": "2018-02-02"
+},
+{
+"season": 3,
+"number": 7,
+"title": "City Slickers",
+"air_date": "2018-02-09"
+},
+{
+"season": 3,
+"number": 8,
+"title": "Fool Me Twice",
+"air_date": "2018-02-09"
+},
+{
+"season": 3,
+"number": 9,
+"title": "Net Gains",
+"air_date": "2018-03-09"
+},
+{
+"season": 3,
+"number": 10,
+"title": "Pipe Dreams",
+"air_date": "2018-03-16"
+},
+{
+"season": 3,
+"number": 11,
+"title": "Fandom Pains",
+"air_date": "2018-03-30"
+},
+{
+"season": 3,
+"number": 12,
+"title": "Rita Her Rights",
+"air_date": "2018-04-06"
+},
+{
+"season": 3,
+"number": 13,
+"title": "Teachers' Union",
+"air_date": "2018-04-13"
+},
+{
+"season": 3,
+"number": 14,
+"title": "Head Poet's Anxiety",
+"air_date": "2018-06-04"
+},
+{
+"season": 3,
+"number": 15,
+"title": "The Mad Scientist",
+"air_date": "2018-06-05"
+},
+{
+"season": 3,
+"number": 16,
+"title": "Deal Me Out",
+"air_date": "2018-06-06"
+},
+{
+"season": 3,
+"number": 17,
+"title": "Friendzy",
+"air_date": "2018-06-07"
+},
+{
+"season": 3,
+"number": 18,
+"title": "Tripped!",
+"air_date": "2018-06-25"
+},
+{
+"season": 3,
+"number": 19,
+"title": "Pasture Bedtime",
+"air_date": "2018-06-26"
+},
+{
+"season": 3,
+"number": 20,
+"title": "Shop Girl",
+"air_date": "2018-06-26"
+},
+{
+"season": 3,
+"number": 21,
+"title": "What Wood Lincoln Do?",
+"air_date": "2018-06-27"
+},
+{
+"season": 3,
+"number": 22,
+"title": "Ruthless People",
+"air_date": "2018-06-28"
+},
+{
+"season": 3,
+"number": 23,
+"title": "Scales of Justice",
+"air_date": "2018-07-20"
+},
+{
+"season": 3,
+"number": 24,
+"title": "Crimes of Fashion",
+"air_date": "2018-07-20"
+},
+{
+"season": 3,
+"number": 25,
+"title": "Breaking Dad",
+"air_date": "2018-07-30"
+},
+{
+"season": 3,
+"number": 26,
+"title": "Absent Minded",
+"air_date": "2018-07-31"
+},
+{
+"season": 3,
+"number": 27,
+"title": "Gown and Out",
+"air_date": "2018-08-01"
+},
+{
+"season": 3,
+"number": 28,
+"title": "Be Stella My Heart",
+"air_date": "2018-08-02"
+},
+{
+"season": 3,
+"number": 29,
+"title": "House of Lies",
+"air_date": "2018-09-17"
+},
+{
+"season": 3,
+"number": 30,
+"title": "Game Boys",
+"air_date": "2018-09-17"
+},
+{
+"season": 3,
+"number": 31,
+"title": "Sitting Bull",
+"air_date": "2018-09-18"
+},
+{
+"season": 3,
+"number": 32,
+"title": "The Spies Who Loved Me",
+"air_date": "2018-09-19"
+},
+{
+"season": 3,
+"number": 33,
+"title": "Missed Connection",
+"air_date": "2018-09-20"
+},
+{
+"season": 3,
+"number": 34,
+"title": "Everybody Loves Leni",
+"air_date": "2018-10-09"
+},
+{
+"season": 3,
+"number": 35,
+"title": "Middle Men",
+"air_date": "2018-10-10"
+},
+{
+"season": 3,
+"number": 36,
+"title": "Jeers for Fears",
+"air_date": "2018-10-11"
+},
+{
+"season": 3,
+"number": 37,
+"title": "Tea Tale Heart",
+"air_date": "2018-10-12"
+},
+{
+"season": 3,
+"number": 38,
+"title": "The Loudest Thanksgiving",
+"air_date": "2018-11-12"
+},
+{
+"season": 3,
+"number": 39,
+"title": "Really Loud Music",
+"air_date": "2018-11-23"
+},
+{
+"season": 3,
+"number": 40,
+"title": "Predict Ability",
+"air_date": "2019-02-04"
+},
+{
+"season": 3,
+"number": 41,
+"title": "Driving Ambition",
+"air_date": "2019-02-05"
+},
+{
+"season": 3,
+"number": 42,
+"title": "Home of the Fave",
+"air_date": "2019-02-06"
+},
+{
+"season": 3,
+"number": 43,
+"title": "Hero Today, Gone Tomorrow",
+"air_date": "2019-02-07"
+},
+{
+"season": 3,
+"number": 44,
+"title": "Cooked!",
+"air_date": "2019-02-18"
+},
+{
+"season": 3,
+"number": 45,
+"title": "The Write Stuff",
+"air_date": "2019-03-04"
+},
+{
+"season": 3,
+"number": 46,
+"title": "Racing Hearts",
+"air_date": "2019-03-05"
+},
+{
+"season": 3,
+"number": 47,
+"title": "Stage Plight",
+"air_date": "2019-03-06"
+},
+{
+"season": 3,
+"number": 48,
+"title": "Antiqued Off",
+"air_date": "2019-03-07"
+},
+{
+"season": 4,
+"number": 1,
+"title": "Friended! with the Casagrandes",
+"air_date": "2019-05-27"
+},
+{
+"season": 4,
+"number": 2,
+"title": "Power Play with the Casagrandes",
+"air_date": "2019-06-10"
+},
+{
+"season": 4,
+"number": 3,
+"title": "Room for Improvement with the Casagrandes",
+"air_date": "2019-06-11"
+},
+{
+"season": 4,
+"number": 4,
+"title": "Roll Model with the Casagrandes",
+"air_date": "2019-06-12"
+},
+{
+"season": 4,
+"number": 5,
+"title": "No Show with the Casagrandes",
+"air_date": "2019-06-13"
+},
+{
+"season": 4,
+"number": 6,
+"title": "Face the Music with the Casagrandes",
+"air_date": "2019-06-17"
+},
+{
+"season": 4,
+"number": 7,
+"title": "Pranks for the Memories with the Casagrandes",
+"air_date": "2019-06-18"
+},
+{
+"season": 4,
+"number": 8,
+"title": "Store Wars with the Casagrandes",
+"air_date": "2019-06-19"
+},
+{
+"season": 4,
+"number": 9,
+"title": "Lucha Fever with the Casagrandes",
+"air_date": "2019-06-20"
+},
+{
+"season": 4,
+"number": 10,
+"title": "Washed Up",
+"air_date": "2019-07-15"
+},
+{
+"season": 4,
+"number": 11,
+"title": "Recipe for Disaster",
+"air_date": "2019-07-16"
+},
+{
+"season": 4,
+"number": 12,
+"title": "Present Tense",
+"air_date": "2019-07-17"
+},
+{
+"season": 4,
+"number": 13,
+"title": "Any Given Sundae",
+"air_date": "2019-07-18"
+},
+{
+"season": 4,
+"number": 14,
+"title": "A Grave Mistake",
+"air_date": "2019-09-02"
+},
+{
+"season": 4,
+"number": 15,
+"title": "Leader of the Rack",
+"air_date": "2019-09-02"
+},
+{
+"season": 4,
+"number": 16,
+"title": "Kings of the Con",
+"air_date": "2019-10-14"
+},
+{
+"season": 4,
+"number": 17,
+"title": "Tails of Woe",
+"air_date": "2019-10-19"
+},
+{
+"season": 4,
+"number": 18,
+"title": "Last Loud on Earth",
+"air_date": "2019-10-19"
+},
+{
+"season": 4,
+"number": 19,
+"title": "Can't Hardly Wait",
+"air_date": "2019-10-26"
+},
+{
+"season": 4,
+"number": 20,
+"title": "A Mutt Above",
+"air_date": "2019-10-26"
+},
+{
+"season": 4,
+"number": 21,
+"title": "Love Birds",
+"air_date": "2019-11-02"
+},
+{
+"season": 4,
+"number": 22,
+"title": "Rocket Men",
+"air_date": "2019-11-02"
+},
+{
+"season": 4,
+"number": 23,
+"title": "Stall Monitor",
+"air_date": "2019-11-09"
+},
+{
+"season": 4,
+"number": 24,
+"title": "A Pimple Plan",
+"air_date": "2019-11-09"
+},
+{
+"season": 4,
+"number": 25,
+"title": "Good Sports",
+"air_date": "2019-11-16"
+},
+{
+"season": 4,
+"number": 26,
+"title": "Geri-Antics",
+"air_date": "2019-11-16"
+},
+{
+"season": 4,
+"number": 27,
+"title": "Exchange of Heart",
+"air_date": "2020-01-25"
+},
+{
+"season": 4,
+"number": 28,
+"title": "Community Disservice",
+"air_date": "2020-01-25"
+},
+{
+"season": 4,
+"number": 29,
+"title": "Deep Cuts",
+"air_date": "2020-02-01"
+},
+{
+"season": 4,
+"number": 30,
+"title": "Game Off",
+"air_date": "2020-02-01"
+},
+{
+"season": 4,
+"number": 31,
+"title": "Singled Out",
+"air_date": "2020-02-15"
+},
+{
+"season": 4,
+"number": 32,
+"title": "Brave the Last Dance",
+"air_date": "2020-02-15"
+},
+{
+"season": 4,
+"number": 33,
+"title": "Write and Wrong",
+"air_date": "2020-04-27"
+},
+{
+"season": 4,
+"number": 34,
+"title": "Purrfect Gig",
+"air_date": "2020-04-29"
+},
+{
+"season": 4,
+"number": 35,
+"title": "Sister Act",
+"air_date": "2020-05-11"
+},
+{
+"season": 4,
+"number": 36,
+"title": "House Flip",
+"air_date": "2020-05-12"
+},
+{
+"season": 4,
+"number": 37,
+"title": "Don't You Fore-get About Me",
+"air_date": "2020-05-13"
+},
+{
+"season": 4,
+"number": 38,
+"title": "Tough Cookies",
+"air_date": "2020-05-14"
+},
+{
+"season": 4,
+"number": 39,
+"title": "Feast or Family",
+"air_date": "2020-05-16"
+},
+{
+"season": 4,
+"number": 40,
+"title": "A Dark and Story Night",
+"air_date": "2020-05-16"
+},
+{
+"season": 4,
+"number": 41,
+"title": "On Thin Ice",
+"air_date": "2020-06-08"
+},
+{
+"season": 4,
+"number": 42,
+"title": "Room and Hoard",
+"air_date": "2020-06-09"
+},
+{
+"season": 4,
+"number": 43,
+"title": "A Star is Scorned",
+"air_date": "2020-06-10"
+},
+{
+"season": 4,
+"number": 44,
+"title": "Senior Moment",
+"air_date": "2020-06-11"
+},
+{
+"season": 4,
+"number": 45,
+"title": "Wheel and Deal",
+"air_date": "2020-06-17"
+},
+{
+"season": 4,
+"number": 46,
+"title": "Sand Hassles",
+"air_date": "2020-06-15"
+},
+{
+"season": 4,
+"number": 47,
+"title": "How Double Dare You!",
+"air_date": "2020-07-20"
+},
+{
+"season": 4,
+"number": 48,
+"title": "Snoop's On",
+"air_date": "2020-07-21"
+},
+{
+"season": 4,
+"number": 49,
+"title": "Friends in Dry Places",
+"air_date": "2020-07-22"
+},
+{
+"season": 4,
+"number": 50,
+"title": "Coupe Dreams",
+"air_date": "2020-07-23"
+},
+{
+"season": 5,
+"number": 1,
+"title": "Schooled!",
+"air_date": "2020-09-11"
+},
+{
+"season": 5,
+"number": 2,
+"title": "The Boss Maybe",
+"air_date": "2020-09-18"
+},
+{
+"season": 5,
+"number": 3,
+"title": "Family Bonding",
+"air_date": "2020-09-18"
+},
+{
+"season": 5,
+"number": 4,
+"title": "Strife of the Party",
+"air_date": "2020-09-25"
+},
+{
+"season": 5,
+"number": 5,
+"title": "Kernel of Truth",
+"air_date": "2020-09-25"
+},
+{
+"season": 5,
+"number": 6,
+"title": "Ghosted!",
+"air_date": "2020-10-09"
+},
+{
+"season": 5,
+"number": 7,
+"title": "Blinded By Science",
+"air_date": "2020-10-16"
+},
+{
+"season": 5,
+"number": 8,
+"title": "Band Together",
+"air_date": "2020-10-16"
+},
+{
+"season": 5,
+"number": 9,
+"title": "Season's Cheatings",
+"air_date": "2020-12-05"
+},
+{
+"season": 5,
+"number": 10,
+"title": "A Flipmas Carol",
+"air_date": "2020-12-05"
+},
+{
+"season": 5,
+"number": 11,
+"title": "Cow Pie Kid",
+"air_date": "2021-01-22"
+},
+{
+"season": 5,
+"number": 12,
+"title": "Saved by the Spell",
+"air_date": "2021-01-22"
+},
+{
+"season": 5,
+"number": 13,
+"title": "No Bus No Fuss",
+"air_date": "2021-01-29"
+},
+{
+"season": 5,
+"number": 14,
+"title": "Resident Upheaval",
+"air_date": "2021-01-29"
+},
+{
+"season": 5,
+"number": 15,
+"title": "School of Shock",
+"air_date": "2021-02-05"
+},
+{
+"season": 5,
+"number": 16,
+"title": "Electshunned",
+"air_date": "2021-02-05"
+},
+{
+"season": 5,
+"number": 17,
+"title": "Zach Attack",
+"air_date": "2021-02-08"
+},
+{
+"season": 5,
+"number": 18,
+"title": "Flying Solo",
+"air_date": "2021-02-08"
+},
+{
+"season": 5,
+"number": 19,
+"title": "Silence of the Luans",
+"air_date": "2021-03-26"
+},
+{
+"season": 5,
+"number": 20,
+"title": "Undercover Mom",
+"air_date": "2021-03-26"
+},
+{
+"season": 5,
+"number": 21,
+"title": "Hurl, Interrupted",
+"air_date": "2021-05-07"
+},
+{
+"season": 5,
+"number": 22,
+"title": "Diamonds are for Never",
+"air_date": "2021-05-07"
+},
+{
+"season": 5,
+"number": 23,
+"title": "Rumor Has It",
+"air_date": "2021-05-14"
+},
+{
+"season": 5,
+"number": 24,
+"title": "Training Day",
+"air_date": "2021-05-14"
+},
+{
+"season": 5,
+"number": 25,
+"title": "Director's Rut",
+"air_date": "2021-05-21"
+},
+{
+"season": 5,
+"number": 26,
+"title": "Friday Night Fights",
+"air_date": "2021-05-21"
+},
+{
+"season": 5,
+"number": 27,
+"title": "Grub Snub",
+"air_date": "2021-05-28"
+},
+{
+"season": 5,
+"number": 28,
+"title": "She's All Bat",
+"air_date": "2021-05-28"
+},
+{
+"season": 5,
+"number": 29,
+"title": "Camped!",
+"air_date": "2021-05-31"
+},
+{
+"season": 5,
+"number": 30,
+"title": "Dad Reputation",
+"air_date": "2021-07-16"
+},
+{
+"season": 5,
+"number": 31,
+"title": "In the Mick of Time",
+"air_date": "2021-07-16"
+},
+{
+"season": 5,
+"number": 32,
+"title": "Much Ado About Noshing",
+"air_date": "2021-08-27"
+},
+{
+"season": 5,
+"number": 33,
+"title": "Broadcast Blues",
+"air_date": "2021-08-27"
+},
+{
+"season": 5,
+"number": 34,
+"title": "Lori Days",
+"air_date": "2021-08-27"
+},
+{
+"season": 5,
+"number": 35,
+"title": "Dream a Lily Dream",
+"air_date": "2021-08-27"
+},
+{
+"season": 5,
+"number": 36,
+"title": "Fright Bite",
+"air_date": "2021-10-15"
+},
+{
+"season": 5,
+"number": 37,
+"title": "Animal House",
+"air_date": "2021-10-29"
+},
+{
+"season": 5,
+"number": 38,
+"title": "Fam Scam",
+"air_date": "2021-11-05"
+},
+{
+"season": 5,
+"number": 39,
+"title": "Farm to Unstable",
+"air_date": "2021-11-05"
+},
+{
+"season": 5,
+"number": 40,
+"title": "Diss the Cook",
+"air_date": "2021-11-12"
+},
+{
+"season": 5,
+"number": 41,
+"title": "For Sale by Loner",
+"air_date": "2021-11-12"
+},
+{
+"season": 5,
+"number": 42,
+"title": "Runaway McBride",
+"air_date": "2022-03-04"
+},
+{
+"season": 5,
+"number": 43,
+"title": "High Crimes",
+"air_date": "2022-03-04"
+},
+{
+"season": 5,
+"number": 44,
+"title": "The Loudly Bones",
+"air_date": "2021-11-26"
+},
+{
+"season": 5,
+"number": 45,
+"title": "How the Best Was Won",
+"air_date": "2021-12-11"
+},
+{
+"season": 5,
+"number": 46,
+"title": "Appetite for Destruction",
+"air_date": "2022-01-16"
+},
+{
+"season": 5,
+"number": 47,
+"title": "Frame on You",
+"air_date": "2022-01-16"
+},
+{
+"season": 6,
+"number": 1,
+"title": "Don't Escar-go",
+"air_date": "2022-03-11"
+},
+{
+"season": 6,
+"number": 2,
+"title": "Double Trouble",
+"air_date": "2022-03-11"
+},
+{
+"season": 6,
+"number": 3,
+"title": "Flip This Flip",
+"air_date": "2022-03-18"
+},
+{
+"season": 6,
+"number": 4,
+"title": "Haunted House Call",
+"air_date": "2022-03-18"
+},
+{
+"season": 6,
+"number": 5,
+"title": "Musical Chairs",
+"air_date": "2022-03-25"
+},
+{
+"season": 6,
+"number": 6,
+"title": "The Taunting Hour",
+"air_date": "2022-03-25"
+},
+{
+"season": 6,
+"number": 7,
+"title": "A Bug's Strife",
+"air_date": "2022-04-01"
+},
+{
+"season": 6,
+"number": 8,
+"title": "All the Rage",
+"air_date": "2022-04-01"
+},
+{
+"season": 6,
+"number": 9,
+"title": "Scoop Snoop",
+"air_date": "2022-04-08"
+},
+{
+"season": 6,
+"number": 10,
+"title": "Eye Can't",
+"air_date": "2022-04-08"
+},
+{
+"season": 6,
+"number": 11,
+"title": "Dine and Bash",
+"air_date": "2022-04-15"
+},
+{
+"season": 6,
+"number": 12,
+"title": "Sofa, So Good",
+"air_date": "2022-04-15"
+},
+{
+"season": 6,
+"number": 13,
+"title": "Present Danger",
+"air_date": "2022-05-30"
+},
+{
+"season": 6,
+"number": 14,
+"title": "Stressed for the Part",
+"air_date": "2022-05-30"
+},
+{
+"season": 6,
+"number": 15,
+"title": "Time Trap!",
+"air_date": "2022-06-03"
+},
+{
+"season": 6,
+"number": 16,
+"title": "Bummer Camp",
+"air_date": "2022-06-10"
+},
+{
+"season": 6,
+"number": 17,
+"title": "Sleepstakes",
+"air_date": "2022-06-10"
+},
+{
+"season": 6,
+"number": 18,
+"title": "The Last Laugh",
+"air_date": "2022-06-17"
+},
+{
+"season": 6,
+"number": 19,
+"title": "Driver's Dread",
+"air_date": "2022-06-17"
+},
+{
+"season": 6,
+"number": 20,
+"title": "Cat-astrophe",
+"air_date": "2022-06-24"
+},
+{
+"season": 6,
+"number": 21,
+"title": "Prize Fighter",
+"air_date": "2022-06-24"
+},
+{
+"season": 6,
+"number": 22,
+"title": "Save Royal Woods!",
+"air_date": "2022-07-01"
+},
+{
+"season": 6,
+"number": 23,
+"title": "Puns and Buns",
+"air_date": "2022-07-08"
+},
+{
+"season": 6,
+"number": 24,
+"title": "Food Courting",
+"air_date": "2022-07-08"
+},
+{
+"season": 6,
+"number": 25,
+"title": "Lights, Camera, Nuclear Reaction",
+"air_date": "2022-07-15"
+},
+{
+"season": 6,
+"number": 26,
+"title": "Save the Last Pants",
+"air_date": "2022-07-15"
+},
+{
+"season": 6,
+"number": 27,
+"title": "Hiccups and Downs",
+"air_date": "2022-07-29"
+},
+{
+"season": 6,
+"number": 28,
+"title": "The Loathe Boat",
+"air_date": "2022-08-05"
+},
+{
+"season": 6,
+"number": 29,
+"title": "Crashed Course",
+"air_date": "2022-09-05"
+},
+{
+"season": 6,
+"number": 30,
+"title": "A Stella Performance",
+"air_date": "2022-09-05"
+},
+{
+"season": 6,
+"number": 31,
+"title": "Cheer Pressure",
+"air_date": "2022-09-09"
+},
+{
+"season": 6,
+"number": 32,
+"title": "Stroke of Luck",
+"air_date": "2022-09-09"
+},
+{
+"season": 6,
+"number": 33,
+"title": "Space Jammed",
+"air_date": "2022-09-16"
+},
+{
+"season": 6,
+"number": 34,
+"title": "Crown and Dirty",
+"air_date": "2022-09-16"
+},
+{
+"season": 6,
+"number": 35,
+"title": "The Orchid Grief",
+"air_date": "2022-09-23"
+},
+{
+"season": 6,
+"number": 36,
+"title": "Forks and Knives Out",
+"air_date": "2022-09-23"
+},
+{
+"season": 6,
+"number": 37,
+"title": "The Loud Cloud",
+"air_date": "2022-09-30"
+},
+{
+"season": 6,
+"number": 38,
+"title": "You Auto Know Better",
+"air_date": "2022-09-30"
+},
+{
+"season": 6,
+"number": 39,
+"title": "Great Lakes Freakout!",
+"air_date": "2022-10-21"
+},
+{
+"season": 6,
+"number": 40,
+"title": "Snow Escape",
+"air_date": "2022-12-20"
+},
+{
+"season": 6,
+"number": 41,
+"title": "Snow News Day",
+"air_date": "2022-12-20"
+},
+{
+"season": 6,
+"number": 42,
+"title": "Pop Pop the Question",
+"air_date": "2022-12-25"
+},
+{
+"season": 6,
+"number": 43,
+"title": "Lynn and Order",
+"air_date": "2022-12-25"
+},
+{
+"season": 6,
+"number": 44,
+"title": "Day of the Dad",
+"air_date": "2023-05-08"
+},
+{
+"season": 6,
+"number": 45,
+"title": "Small Blunder",
+"air_date": "2023-05-09"
+},
+{
+"season": 6,
+"number": 46,
+"title": "Fashion No Show",
+"air_date": "2023-05-10"
+},
+{
+"season": 6,
+"number": 47,
+"title": "Doom Service",
+"air_date": "2023-05-11"
+},
+{
+"season": 6,
+"number": 48,
+"title": "The Hurt Lockers",
+"air_date": "2023-05-15"
+},
+{
+"season": 6,
+"number": 49,
+"title": "Love Stinks",
+"air_date": "2023-05-16"
+},
+{
+"season": 7,
+"number": 1,
+"title": "Waking History",
+"air_date": "2023-05-17"
+},
+{
+"season": 7,
+"number": 2,
+"title": "Pranks Fore Nothing",
+"air_date": "2023-05-18"
+},
+{
+"season": 7,
+"number": 3,
+"title": "Child's Play",
+"air_date": "2023-05-22"
+},
+{
+"season": 7,
+"number": 4,
+"title": "Force of Habits",
+"air_date": "2023-05-23"
+},
+{
+"season": 7,
+"number": 5,
+"title": "Candy Crushed",
+"air_date": "2023-05-24"
+},
+{
+"season": 7,
+"number": 6,
+"title": "Master of Delusion",
+"air_date": "2023-05-25"
+},
+{
+"season": 7,
+"number": 7,
+"title": "Road Trip: Bizarritorium",
+"air_date": "2023-07-14"
+},
+{
+"season": 7,
+"number": 8,
+"title": "Road Trip: Bringing Down the House",
+"air_date": "2023-07-14"
+},
+{
+"season": 7,
+"number": 9,
+"title": "Road Trip: Mountain Hard Pass",
+"air_date": "2023-07-14"
+},
+{
+"season": 7,
+"number": 10,
+"title": "Road Trip: From Brad to Worse",
+"air_date": "2023-07-14"
+},
+{
+"season": 7,
+"number": 11,
+"title": "Road Trip: Doll Day Afternoon",
+"air_date": "2023-07-14"
+},
+{
+"season": 7,
+"number": 12,
+"title": "Road Trip: Screen Queen",
+"air_date": "2023-07-14"
+},
+{
+"season": 7,
+"number": 13,
+"title": "Road Trip: Hide and Sneak",
+"air_date": "2023-07-14"
+},
+{
+"season": 7,
+"number": 14,
+"title": "Out of Step",
+"air_date": "2023-09-05"
+},
+{
+"season": 7,
+"number": 15,
+"title": "Too Cool for School",
+"air_date": "2023-09-05"
+},
+{
+"season": 7,
+"number": 16,
+"title": "Music to My Fears",
+"air_date": "2023-09-06"
+},
+{
+"season": 7,
+"number": 17,
+"title": "Fluff and Foiled",
+"air_date": "2023-09-06"
+},
+{
+"season": 7,
+"number": 18,
+"title": "Tough Guise",
+"air_date": "2023-09-07"
+},
+{
+"season": 7,
+"number": 19,
+"title": "Leave No Van Behind",
+"air_date": "2023-09-11"
+},
+{
+"season": 7,
+"number": 20,
+"title": "Sponsor Tripped",
+"air_date": "2023-09-12"
+},
+{
+"season": 7,
+"number": 21,
+"title": "Party Fowl",
+"air_date": "2023-09-13"
+},
+{
+"season": 7,
+"number": 22,
+"title": "Sleepless in Royal Woods",
+"air_date": "2023-09-14"
+},
+{
+"season": 7,
+"number": 23,
+"title": "Bye Bye Birthday",
+"air_date": "2023-09-28"
+},
+{
+"season": 7,
+"number": 24,
+"title": "'Twas the Fight Before Christmas",
+"air_date": "2023-12-01"
+},
+{
+"season": 7,
+"number": 25,
+"title": "Hunn-cut Gems",
+"air_date": "2024-01-16"
+},
+{
+"season": 7,
+"number": 26,
+"title": "Can't Lynn 'Em All",
+"air_date": "2024-01-17"
+},
+{
+"season": 7,
+"number": 27,
+"title": "Bye, Tanya",
+"air_date": "2024-01-18"
+},
+{
+"season": 7,
+"number": 28,
+"title": "What Lies Beneath",
+"air_date": "2024-01-22"
+},
+{
+"season": 7,
+"number": 29,
+"title": "An Inspector Falls",
+"air_date": "2024-01-23"
+},
+{
+"season": 7,
+"number": 30,
+"title": "One in a Million",
+"air_date": "2024-01-24"
+},
+{
+"season": 7,
+"number": 31,
+"title": "Dread of the Class",
+"air_date": "2024-01-25"
+},
+{
+"season": 7,
+"number": 32,
+"title": "Welcome to the Doll Heist",
+"air_date": "2024-06-03"
+},
+{
+"season": 7,
+"number": 33,
+"title": "Let's Break a Deal",
+"air_date": "2024-06-03"
+},
+{
+"season": 7,
+"number": 34,
+"title": "A Dish Come True",
+"air_date": "2024-06-04"
+},
+{
+"season": 7,
+"number": 35,
+"title": "Beg, Borrow and Steele",
+"air_date": "2024-06-04"
+},
+{
+"season": 7,
+"number": 36,
+"title": "There Will Be Mud",
+"air_date": "2024-06-05"
+},
+{
+"season": 7,
+"number": 37,
+"title": "Riddle School",
+"air_date": "2024-06-05"
+},
+{
+"season": 7,
+"number": 38,
+"title": "Love Me Tenor",
+"air_date": "2024-06-06"
+},
+{
+"season": 8,
+"number": 1,
+"title": "Homeward Bound",
+"air_date": "2024-06-10"
+},
+{
+"season": 8,
+"number": 2,
+"title": "Pressure Cooker",
+"air_date": "2024-06-11"
+},
+{
+"season": 8,
+"number": 3,
+"title": "Steeling Thunder",
+"air_date": "2024-06-12"
+},
+{
+"season": 8,
+"number": 4,
+"title": "Be Careful What You Fish For",
+"air_date": "2024-06-13"
+},
+{
+"season": 8,
+"number": 5,
+"title": "Only Mime Will Tell",
+"air_date": "2024-06-17"
+},
+{
+"season": 8,
+"number": 6,
+"title": "The Winning Spirit",
+"air_date": "2024-06-18"
+},
+{
+"season": 8,
+"number": 7,
+"title": "InTODDnito",
+"air_date": "2024-06-19"
+},
+{
+"season": 8,
+"number": 8,
+"title": "Weather or Not",
+"air_date": "2024-06-20"
+},
+{
+"season": 8,
+"number": 9,
+"title": "Close Encounters of the Nerd Kind",
+"air_date": "2024-10-23"
+},
+{
+"season": 8,
+"number": 10,
+"title": "Kara-less Whisper",
+"air_date": "2024-11-12"
+},
+{
+"season": 8,
+"number": 11,
+"title": "Dollars and Scents",
+"air_date": "2024-11-12"
+},
+{
+"season": 8,
+"number": 12,
+"title": "Bulking and Sulking",
+"air_date": "2024-11-13"
+},
+{
+"season": 8,
+"number": 13,
+"title": "Wild Goss Chase",
+"air_date": "2024-11-14"
+},
+{
+"season": 8,
+"number": 14,
+"title": "The Weakest Ink",
+"air_date": "2024-11-18"
+},
+{
+"season": 8,
+"number": 15,
+"title": "Sales Forced",
+"air_date": "2024-11-19"
+},
+{
+"season": 8,
+"number": 16,
+"title": "Trouble Brewing",
+"air_date": "2024-11-20"
+},
+{
+"season": 8,
+"number": 17,
+"title": "The Cling and I",
+"air_date": "2024-11-21"
+},
+{
+"season": 8,
+"number": 18,
+"title": "Europe Road Trip: A Knight to Remember",
+"air_date": "2025-07-11"
+},
+{
+"season": 8,
+"number": 19,
+"title": "Europe Road Trip: Nonna Your Business",
+"air_date": "2025-07-18"
+},
+{
+"season": 8,
+"number": 20,
+"title": "Europe Road Trip: Alpining Away",
+"air_date": "2025-07-18"
+},
+{
+"season": 8,
+"number": 21,
+"title": "Europe Road Trip: A Bite in Transylvania",
+"air_date": "2025-07-25"
+},
+{
+"season": 8,
+"number": 22,
+"title": "Europe Road Trip: Greece Is the Word",
+"air_date": "2025-07-25"
+},
+{
+"season": 9,
+"number": 1,
+"title": "Summer Camp: Ticked Off",
+"air_date": "2025-08-01"
+},
+{
+"season": 9,
+"number": 2,
+"title": "Summer Camp: The Grate Outdoors",
+"air_date": "2025-08-08"
+},
+{
+"season": 9,
+"number": 3,
+"title": "Summer Camp: Don't Lose Your Cool",
+"air_date": "2025-08-08"
+},
+{
+"season": 9,
+"number": 4,
+"title": "Summer Camp: Treasure Haunt",
+"air_date": "2025-08-15"
+},
+{
+"season": 9,
+"number": 5,
+"title": "Summer Camp: Brawl of the Wild",
+"air_date": "2025-08-15"
+},
+{
+"season": 9,
+"number": 6,
+"title": "Merry Diss-mass",
+"air_date": "2025-12-05"
+},
+{
+"season": 9,
+"number": 7,
+"title": "Just Snow With It",
+"air_date": "2025-12-05"
+},
+{
+"season": 9,
+"number": 8,
+"title": "Crystal Ballin'",
+"air_date": "2026-01-02"
+},
+{
+"season": 9,
+"number": 9,
+"title": "The Most Dangerous Gamer",
+"air_date": "2026-01-02"
+},
+{
+"season": 9,
+"number": 10,
+"title": "Meet the Purrents",
+"air_date": "2026-01-09"
+},
+{
+"season": 9,
+"number": 11,
+"title": "Apartment Complex",
+"air_date": "2026-01-09"
+},
+{
+"season": 9,
+"number": 12,
+"title": "Pet Project",
+"air_date": "2026-01-16"
+},
+{
+"season": 9,
+"number": 13,
+"title": "Cuff Break",
+"air_date": "2026-01-16"
+},
+{
+"season": 9,
+"number": 14,
+"title": "Prom-Com",
+"air_date": "2026-01-23"
+},
+{
+"season": 9,
+"number": 15,
+"title": "Scene Steeler",
+"air_date": "2026-01-23"
+},
+{
+"season": 9,
+"number": 16,
+"title": "Rough Patch",
+"air_date": "2026-01-30"
+},
+{
+"season": 9,
+"number": 17,
+"title": "The GLOAT",
+"air_date": "2026-01-30"
+},
+{
+"season": 9,
+"number": 18,
+"title": "Cupid's Harrow",
+"air_date": "2026-02-06"
+},
+{
+"season": 9,
+"number": 19,
+"title": "Spy Dames",
+"air_date": "2026-02-06"
+},
+{
+"season": 9,
+"number": 20,
+"title": "Man of My Schemes",
+"air_date": "2026-02-13"
+},
+{
+"season": 9,
+"number": 21,
+"title": "My Phony Valentine",
+"air_date": "2026-02-13"
+},
+{
+"season": 9,
+"number": 22,
+"title": "Student of the Jeer",
+"air_date": "2026-02-20"
+},
+{
+"season": 9,
+"number": 23,
+"title": "Bean Dreams",
+"air_date": "2026-02-20"
+},
+{
+"season": 9,
+"number": 24,
+"title": "Living the Dream Boat",
+"air_date": "2026-02-27"
+},
+{
+"season": 10,
+"number": 1,
+"title": "Ship Wreckers",
+"air_date": "2026-03-06"
+},
+{
+"season": 10,
+"number": 2,
+"title": "Hologram Jam",
+"air_date": "2026-03-06"
+},
+{
+"season": 10,
+"number": 3,
+"title": "Kanga-ruse",
+"air_date": "2026-03-13"
+},
+{
+"season": 10,
+"number": 4,
+"title": "The Walking Bed",
+"air_date": "2026-03-13"
+},
+{
+"season": 10,
+"number": 5,
+"title": "Hamalot",
+"air_date": "2026-04-03"
+},
+{
+"season": 10,
+"number": 6,
+"title": "Garbage Dumped",
+"air_date": "2026-04-03"
+},
+{
+"season": 10,
+"number": 7,
+"title": "Gags to Riches",
+"air_date": "2026-04-10"
+},
+{
+"season": 10,
+"number": 8,
+"title": "Sole Searching",
+"air_date": "2026-04-10"
+},
+{
+"season": 10,
+"number": 9,
+"title": "Swimming Fools",
+"air_date": "2026-04-17"
+},
+{
+"season": 10,
+"number": 10,
+"title": "Stage Combat",
+"air_date": "2026-04-17"
+},
+{
+"season": 10,
+"number": 11,
+"title": "Sick as a Dad",
+"air_date": "2026-04-24"
+},
+{
+"season": 10,
+"number": 12,
+"title": "Clyde Can't Decide",
+"air_date": "2026-05-01"
+},
+{
+"season": 10,
+"number": 13,
+"title": "Shred of Evidence",
+"air_date": "2026-05-01"
+},
+{
+"season": 10,
+"number": 14,
+"title": "One False Move",
+"air_date": "2026-09-11"
+},
+{
+"season": 10,
+"number": 15,
+"title": "Personal Train Wreck",
+"air_date": "2026-09-11"
+},
+{
+"season": 10,
+"number": 16,
+"title": "Nobody Puts Baby in a Corral",
+"air_date": "2026-09-18"
+},
+{
+"season": 10,
+"number": 17,
+"title": "Birthday Stiffed",
+"air_date": "2026-09-18"
+},
+{
+"season": 10,
+"number": 18,
+"title": "All Pets Are Off",
+"air_date": "2026-09-25"
+},
+{
+"season": 10,
+"number": 19,
+"title": "Brain Man",
+"air_date": "2026-09-25"
+},
+{
+"season": 10,
+"number": 20,
+"title": "Hobblin the Gobblin",
+"air_date": "2026-10-02"
+},
+{
+"season": 10,
+"number": 21,
+"title": "Fruit Dispute",
+"air_date": "2026-10-02"
+},
+{
+"season": 10,
+"number": 22,
+"title": "Grouse of Horrors",
+"air_date": "2026-10-09"
+},
+{
+"season": 10,
+"number": 23,
+"title": "The Lynning Ticket",
+"air_date": "2026-10-09"
+},
+{
+"season": 10,
+"number": 24,
+"title": "Shane or Shine",
+"air_date": "2026-10-16"
+},
+{
+"season": 10,
+"number": 25,
+"title": "My Science Fair Lady",
+"air_date": "2026-10-16"
+},
+{
+"season": 10,
+"number": 26,
+"title": "Con Girl",
+"air_date": "2026-10-23"
+},
+{
+"season": 10,
+"number": 27,
+"title": "No Fun Run",
+"air_date": "2026-10-23"
+},
+{
+"season": 10,
+"number": 28,
+"title": "Writer's Retreat",
+"air_date": "2026-10-28"
+},
+{
+"season": 11,
+"number": 1,
+"title": "Graveyard Rift",
+"air_date": null
+},
+{
+"season": 11,
+"number": 2,
+"title": "The Big Leap",
+"air_date": null
+},
+{
+"season": 11,
+"number": 3,
+"title": "Table for None",
+"air_date": null
+},
+{
+"season": 11,
+"number": 4,
+"title": "Kindergarten Flop",
+"air_date": null
+},
+{
+"season": 11,
+"number": 5,
+"title": "Going Coconuts",
+"air_date": null
+},
+{
+"season": 11,
+"number": 6,
+"title": "Smotherhood",
+"air_date": null
+},
+{
+"season": 11,
+"number": 7,
+"title": "Trend Fretter",
+"air_date": null
+},
+{
+"season": 11,
+"number": 8,
+"title": "This is My Fight Song",
+"air_date": null
+},
+{
+"season": 11,
+"number": 9,
+"title": "Hunger Games",
+"air_date": null
+},
+{
+"season": 11,
+"number": 10,
+"title": "To Glee or Not to Glee",
+"air_date": null
+},
+{
+"season": 11,
+"number": 11,
+"title": "Tough Act to Follow",
+"air_date": null
+},
+{
+"season": 11,
+"number": 12,
+"title": "Throw Me a Funny Bone",
+"air_date": null
+},
+{
+"season": 11,
+"number": 13,
+"title": "No Gus No Fuss",
+"air_date": null
+},
+{
+"season": 11,
+"number": 14,
+"title": "Point of No Returns",
+"air_date": null
+},
+{
+"season": 11,
+"number": 15,
+"title": "Model Behavior",
+"air_date": null
+},
+{
+"season": 11,
+"number": 16,
+"title": "Game of Cones",
+"air_date": null
+},
+{
+"season": 11,
+"number": 17,
+"title": "Gone (Jelly) Fishin'",
+"air_date": null
+},
+{
+"season": 11,
+"number": 18,
+"title": "A Fairy-Tail Ending",
+"air_date": null
+},
+{
+"season": 11,
+"number": 19,
+"title": "Sand Man With a Plan",
+"air_date": null
+},
+{
+"season": 11,
+"number": 20,
+"title": "Playing Cardball",
+"air_date": null
+},
+{
+"season": 11,
+"number": 21,
+"title": "A Bot Like Love",
+"air_date": null
+},
+{
+"season": 11,
+"number": 22,
+"title": "Awards Treason",
+"air_date": null
+},
+{
+"season": 11,
+"number": 23,
+"title": "Emotional Rollercoaster",
+"air_date": null
+}
+]
+}

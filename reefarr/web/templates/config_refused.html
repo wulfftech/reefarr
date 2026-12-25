@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% set heading = ("A Series Cannot Be Added to the Config" if adding_only
+                  else "The Config Cannot Be Edited" if writes_only
+                  else "The Config Cannot Be Used")|safe %}
+{% block title %}Reefarr — {{ heading }}{% endblock %}
+{#- Any page, when config.yml cannot be used (web.ConfigRefused): missing,
+    unparseable, or refused by Config.load. What it says names no secret (see
+    web._read_config). A fetch loop already running keeps the last config it
+    could read (__main__._reload), so nothing has stopped. One that starts over
+    this stops at Config.load, and this page is the web UI starting anyway to
+    say why (__main__.main). Or the add or edit form, when the file reads and
+    ruamel will not load it to edit, or cannot write it back as YAML
+    (web.ConfigUnwritable), where only the edits have stopped. Or the add form,
+    when it writes back as it is and only a series cannot be added to it
+    (web.ConfigNotAddable), where nothing but the add has stopped. -#}
+{% block body %}
+
+<p class="error"><svg class="i"><use href="#i-x"></use></svg><span>{{ said }}</span></p>
+
+<h1>{{ heading }}</h1>
+
+<div class="empty">
+  <strong>Fix <code>config.yml</code>, then reload.</strong>
+  {% if adding_only %}Or save the series that holds that item from its edit form.{% endif %}
+</div>
+
+{% endblock %}

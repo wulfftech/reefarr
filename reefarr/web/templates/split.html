@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+{% block title %}Reefarr — Episode Splitter{% endblock %}
+{#- Measuring and splitting take hours, and this page is for watching them, so it reloads itself
+    while either is going. Nothing on it is a form you could lose half-typed: every control is a
+    single press. A series' own page has the rule form, and never reloads. -#}
+{% block head %}{% if sp.status in ("measuring", "splitting", "pictures") %}<meta http-equiv="refresh" content="30">{% endif %}{% endblock %}
+
+{% macro when(stamp) -%}
+{% if stamp %}<time class="rel" datetime="{{ stamp }}" title="{{ stamp|local }}">{{ stamp|ago }}</time>{% else %}&mdash;{% endif %}
+{%- endmacro %}
+
+{% macro pill(p) -%}
+<span class="pill {{ p[1] }}"><svg class="i"><use href="#i-{{ p[2] }}"></use></svg>{{ p[0]|cap }}</span>
+{%- endmacro %}
+
+{% block body %}
+
+{% if done == "off" %}<p class="note"><svg class="i"><use href="#i-alert"></use></svg><span>
+  Not queued: the splitter is off. Turn it on in
+  <a href="{{ url_for('settings', _anchor='split') }}">Settings</a>.</span></p>
+{% elif done == "unwritten" %}<p class="error"><svg class="i"><use href="#i-x"></use></svg><span>
+  Not queued: config directory is not writable.</span></p>
+{% elif done == "put_back" %}<p class="banner"><svg class="i"><use href="#i-check"></use></svg><span>
+  Queued.</span></p>
+{% elif done == "carry_on" %}<p class="banner"><svg class="i"><use href="#i-check"></use></svg><span>
+  Queued.</span></p>{% endif %}
+
+{% for r in sp.stopped[:sp.banners] %}<p class="error"><svg class="i"><use href="#i-x"></use></svg><span>
+  {{ r.series }} <span class="mono">{{ r.ident }}</span> stopped at {{ r.step }}{% if r.without %}; <span class="mono">{{ r.without|join(", ") }}</span> {{ "has" if r.without|length == 1 else "have" }} no file{% endif %}.
+  See Needs Attention.</span></p>{% endfor %}
+{% if sp.stopped|length > sp.banners %}<p class="error"><svg class="i"><use href="#i-x"></use></svg><span>
+  And {{ sp.stopped|length - sp.banners }} more.</span></p>{% endif %}
+
+<h1>Episode Splitter</h1>
+
+<div class="scroll">
+<table class="facts">
+  <thead class="vh-head"><tr><th>Field</th><th>Value</th></tr></thead>
+  <tbody>
+    <tr><td class="title-cell">Now</td>
+      <td data-label="Now">
+      {%- if sp.status == "never" %}Not started: <span class="mono">reefarr-episodemgr</span>
+      {%- elif sp.status == "quiet" %}<span class="pill pill-failed"><svg class="i"><use href="#i-x"></use></svg>Not Answering</span> <span class="mono">reefarr-episodemgr</span>, last seen {{ when(sp.updated) }}
+      {%- elif sp.status == "off" %}<span class="pill"><svg class="i"><use href="#i-minus"></use></svg>Off</span> <a href="{{ url_for('settings', _anchor='split') }}">Settings</a>
+      {%- elif sp.status == "measuring" %}<span class="pill pill-new"><svg class="i"><use href="#i-play"></use></svg>Measuring</span> {{ sp.progress }}
+        {%- if sp.to_measure %} &middot; {{ sp.measured }} of {{ sp.to_measure }}
+        <div class="bar" role="progressbar" aria-label="Measuring Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ (100 * sp.measured / sp.to_measure)|round(1) }}"><span style="width: {{ (100 * sp.measured / sp.to_measure)|round(1) }}%"></span></div>{% endif %}
+      {%- elif sp.status == "splitting" %}<span class="pill pill-new"><svg class="i"><use href="#i-play"></use></svg>Splitting</span> {{ sp.progress }}
+      {%- elif sp.status == "pictures" %}<span class="pill pill-new"><svg class="i"><use href="#i-play"></use></svg>Pictures</span> {{ sp.progress }}
+      {%- elif sp.series|selectattr("state", "equalto", "to approve")|list %}{{ sp.series|selectattr("state", "equalto", "to approve")|list|length }} series to approve
+      {%- else %}Idle
+      {%- endif %}</td></tr>
+    <tr><td class="title-cell">Library</td>
+      <td data-label="Library">{{ sp.library.files }} file{{ "" if sp.library.files == 1 else "s" }} in
+      {{ sp.library.series }} series &middot; {{ sp.library.split }} split &middot;
+      {{ sp.library.mapping }} mapping &middot; {{ sp.library.to_go }} to split
+      {% if sp.library.files %}<div class="bar{{ ' done' if sp.library.split == sp.library.files }}" role="progressbar" aria-label="Series Split" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ (100 * sp.library.split / sp.library.files)|round(1) }}"><span style="width: {{ (100 * sp.library.split / sp.library.files)|round(1) }}%"></span></div>{% endif %}</td></tr>
+    <tr><td class="title-cell">Settings</td>
+      <td data-label="Settings">Lead {{ sp.lead }} s &middot; {{ "Originals held" if sp.spec.hold_original else "Originals not held" }} &middot; Smart cut {{ "on" if sp.spec.smart_cut else "off" }}
+      <a href="{{ url_for('settings', _anchor='split') }}">Change</a></td></tr>
+  </tbody>
+</table>
+</div>
+
+{% if sp.flight %}
+<h2>Now: {{ sp.flight.series }} <span class="mono">{{ sp.flight.ident }}</span></h2>
+<div class="scroll">
+<table>
+  <thead><tr><th>Step</th><th>Detail</th></tr></thead>
+  <tbody>
+  {% for s in sp.flight.steps %}
+  <tr>
+    <td class="nowrap" data-label="Step"><svg class="i"><use href="#i-{{ s.mark }}"></use></svg> {{ s.name }}</td>
+    <td data-label="Detail">{% if s.state == "to come" %}<span class="hint">to come</span>{% else %}{{ s.detail }}{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="hint">Started {{ when(sp.flight.started) }}.{% if sp.next %} Then
+{% for s in sp.next %}<a href="{{ url_for('split_series_page', series_id=s.id) }}">{{ s.title }}</a>{{ ", " if not loop.last }}{% endfor %}.{% endif %}</p>
+{% endif %}
+
+{% if sp.stopped %}
+<h2>Needs Attention</h2>
+<div class="scroll">
+<table>
+  <thead><tr><th>Series</th><th>File</th><th>Stopped At</th><th>Missing File</th><th>Held Copy</th><th>Original</th><th><span class="vh">Actions</span></th></tr></thead>
+  <tbody>
+  {% for r in sp.stopped %}
+  <tr>
+    <td class="title-cell" data-label="Series"><a href="{{ url_for('split_series_page', series_id=r.series_id) }}">{{ r.series }}</a></td>
+    <td class="nowrap" data-label="File"><span class="mono">{{ r.ident }}</span></td>
+    <td data-label="Stopped At">{{ r.step }}: {{ r.why }}</td>
+    <td data-label="Missing File">{% if r.without %}<span class="mono">{{ r.without|join(", ") }}</span>{% else %}none{% endif %}</td>
+    <td data-label="Held Copy">{% if r.held %}<span class="mono break">{{ r.held }}</span>{% else %}none{% endif %}</td>
+    <td data-label="Original">{% if r.recycled %}<span class="mono break">{{ r.recycled }}</span>{% if r.empties %}, until {{ when(r.empties) }}{% endif %}{% else %}&mdash;{% endif %}</td>
+    <td class="act">
+      <form method="post" action="{{ url_for('split_put_back', file_id=r.file_id) }}"><button class="small secondary"><svg class="i"><use href="#i-arrow"></use></svg>Restore Original</button></form>
+      <form method="post" action="{{ url_for('split_carry_on', file_id=r.file_id) }}"><button class="small secondary"><svg class="i"><use href="#i-play"></use></svg>Resume</button></form>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+
+<h2>Series{% if sp.series_count %} &middot; {{ sp.series|length }}{% endif %}</h2>
+{% if sp.series_count %}
+<p class="hint">{% if sp.show == "waiting" %}{% if sp.series_count > sp.series|length %}<a class="btn small secondary" href="{{ url_for('split_page', show='all') }}">Show All ({{ sp.series_count }})</a>{% endif %}
+  {% else %}<a class="btn small secondary" href="{{ url_for('split_page') }}">Show Waiting</a>{% endif %}</p>
+{% endif %}
+{% if not sp.series_count %}
+<div class="empty"><strong>Nothing found yet.</strong></div>
+{% elif sp.series %}
+<div class="scroll">
+<table>
+  <thead><tr><th>Series</th><th>Rule</th><th class="num">Files</th><th class="num">Proposed</th><th class="num">Not Proposed</th><th class="num">Split</th><th>State</th></tr></thead>
+  <tbody>
+  {% for s in sp.series %}
+  <tr>
+    <td class="title-cell" data-label="Series"><a href="{{ url_for('split_series_page', series_id=s.id) }}">{{ s.title }}</a></td>
+    <td class="nowrap" data-label="Rule"><span class="mono">{{ s.rule }}</span></td>
+    <td class="num" data-label="Files">{{ s.files }}</td>
+    <td class="num" data-label="Proposed">{{ s.proposed }}{% if s.left_out %}, {{ s.left_out }} left out{% endif %}</td>
+    <td class="num" data-label="Not Proposed">{{ s.not_proposed }}{% if s.mapping %}, {{ s.mapping }} mapping{% endif %}</td>
+    <td class="num" data-label="Split">{{ s.split }} of {{ s.of }}{% if s.of %}<div class="bar{{ ' done' if s.split == s.of }}" role="progressbar" aria-label="Episodes Split" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ (100 * s.split / s.of)|round(1) }}"><span style="width: {{ (100 * s.split / s.of)|round(1) }}%"></span></div>{% endif %}</td>
+    <td data-label="State">{{ pill(s.pill) }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+
+{% if sp.mapping %}
+<details class="region" id="mapping">
+  <summary>
+    <h2><svg class="i chev"><use href="#i-chev"></use></svg>
+    Mapping Problems
+    <span class="count">{{ sp.mapping|length }}</span></h2>
+  </summary>
+  <div class="body">
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Series</th><th>File</th><th class="num">Episodes</th><th>Length</th><th>Why</th></tr></thead>
+    <tbody>
+    {% for f in sp.mapping %}
+    <tr>
+      <td class="title-cell" data-label="Series">{{ f.series }}</td>
+      <td class="nowrap" data-label="File"><span class="mono">{{ f.ident }}</span></td>
+      <td class="num" data-label="Episodes">{{ f.episodes|length }}</td>
+      <td class="nowrap" data-label="Length">{% if f.length %}<span class="mono">{{ (f.length // 60)|int }}:{{ "%02d"|format((f.length % 60)|int) }}</span>{% else %}&mdash;{% endif %}</td>
+      <td data-label="Why">{{ f.reason }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  </div>
+</details>
+{% endif %}
+
+<h2 id="history">History</h2>
+{% if not sp.history %}
+<div class="empty"><strong>Nothing split yet.</strong></div>
+{% else %}
+<div class="scroll">
+<table>
+  <thead><tr><th>When</th><th>Series</th><th>File</th><th>Result</th><th>Pieces</th><th>Score</th><th>Took</th></tr></thead>
+  <tbody>
+  {% for h in sp.history %}
+  <tr>
+    <td class="nowrap" data-label="When">{{ when(h.at) }}</td>
+    <td class="title-cell" data-label="Series"><a href="{{ url_for('split_series_page', series_id=h.series_id) }}">{{ h.series }}</a></td>
+    <td class="nowrap" data-label="File"><span class="mono">{{ h.ident }}</span></td>
+    <td data-label="Result">{{ pill(h.pill) }}{% if h.why %} <span class="hint">{{ h.why }}</span>{% endif %}</td>
+    <td data-label="Pieces"><span class="mono">{% for p in h.pieces %}{{ p.ident }} {{ (p.length // 60)|int }}:{{ "%02d"|format((p.length % 60)|int) }}{{ " · " if not loop.last }}{% endfor %}</span></td>
+    <td class="nowrap" data-label="Score">{% set after = h.pieces|map(attribute="score")|reject("none")|list %}
+      {%- if h.score is not none and after and after|max != h.score %}<strong class="mono">{{ h.score }} &rarr; {{ after|join(", ") }}</strong>
+      {%- elif h.score is not none %}<span class="mono">{{ h.score }}</span>{% else %}&mdash;{% endif %}</td>
+    <td class="nowrap" data-label="Took">{% if h.took is not none %}<span class="mono">{{ (h.took // 60)|int }}:{{ "%02d"|format((h.took % 60)|int) }}</span>{% else %}&mdash;{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if sp.history_pages > 1 %}
+<nav class="pages" aria-label="History Pages">
+  {% if sp.history_page > 2 %}<a class="btn small secondary" href="{{ url_for('split_page', page=1, _anchor='history') }}">First</a>{% endif %}
+  {% if sp.history_page > 1 %}<a class="btn small secondary" href="{{ url_for('split_page', page=sp.history_page - 1, _anchor='history') }}">Previous</a>{% endif %}
+  <span class="hint">Page {{ sp.history_page }} of {{ sp.history_pages }}</span>
+  {% if sp.history_page < sp.history_pages %}<a class="btn small secondary" href="{{ url_for('split_page', page=sp.history_page + 1, _anchor='history') }}">Next</a>{% endif %}
+  {% if sp.history_page < sp.history_pages - 1 %}<a class="btn small secondary" href="{{ url_for('split_page', page=sp.history_pages, _anchor='history') }}">Last</a>{% endif %}
+</nav>
+{% endif %}
+{% endif %}
+
+<h2>Log</h2>
+{% if not sp.log %}
+<div class="empty"><strong>Empty.</strong></div>
+{% else %}
+<div class="scroll">
+<table>
+  <thead><tr><th>When</th><th>What</th></tr></thead>
+  <tbody>
+  {% for line in sp.log %}
+  <tr><td class="nowrap" data-label="When">{{ when(line.at) }}</td><td data-label="What">{{ line.line }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,1025 @@
+{
+ "page": 1,
+ "pageSize": 20,
+ "totalRecords": 20,
+ "records": [
+  {
+   "seriesId": 5,
+   "episodeId": 1528,
+   "seasonNumber": 2,
+   "quality": {
+    "quality": {
+     "id": 15,
+     "name": "WEBRip-1080p",
+     "source": "webRip",
+     "resolution": 1080
+    },
+    "revision": {
+     "version": 1,
+     "real": 0,
+     "isRepack": false
+    }
+   },
+   "customFormatScore": 100,
+   "size": 1290000000,
+   "title": "Saint.Example.S02E08.1080p.x265-GRPTWO",
+   "added": "2026-09-05T10:02:58Z",
+   "status": "warning",
+   "trackedDownloadStatus": "ok",
+   "trackedDownloadState": "downloading",
+   "statusMessages": [],
+   "errorMessage": "The download is stalled with no connections",
+   "downloadId": "A4C123B1612DD272D1371C17149D439536B3216F",
+   "protocol": "torrent",
+   "downloadClient": "qBittorrent",
+   "downloadClientHasPostImportCategory": false,
+   "indexer": "Indexer A (Prowlarr)",
+   "episodeHasFile": true,
+   "sizeleft": 20000000,
+   "id": 5001,
+   "series": {
+    "id": 5,
+    "title": "Saint-Example",
+    "qualityProfileId": 8
+   },
+   "episode": {
+    "id": 1528,
+    "seriesId": 5,
+    "seasonNumber": 2,
+    "episodeNumber": 8,
+    "title": "Episode 8",
+    "airDateUtc": "2020-03-08T20:00:00Z",
+    "hasFile": true,
+    "monitored": true
+   }
+  },
+  {
+   "seriesId": 2,
+   "episodeId": 1284,
+   "seasonNumber": 4,
+   "quality": {
+    "quality": {
+     "id": 4,
+     "name": "HDTV-720p",
+     "source": "television",
+     "resolution": 720
+    },
+    "revision": {
+     "version": 1,
+     "real": 0,
+     "isRepack": false
+    }
+   },
+   "customFormatScore": 0,
+   "size": 420000000,
+   "title": "Salt.and.Pepper.Quiz.Night.S04E04.720p.x265-GRPTWO",
+   "added": "2026-09-12T16:32:00Z",
+   "status": "warning",
+   "trackedDownloadStatus": "ok",
+   "trackedDownloadState": "downloading",
+   "statusMessages": [],
+   "errorMessage": "The download is stalled with no connections",
+   "downloadId": "DAEEB975729FAE923D5A4FD12AABFE228F219E9C",
+   "protocol": "torrent",
+   "downloadClient": "qBittorrent",
+   "downloadClientHasPostImportCategory": false,
+   "indexer": "Indexer A (Prowlarr)",
+   "episodeHasFile": false,
+   "sizeleft": 5000000,
+   "id": 5002,
+   "series": {
+    "id": 2,
+    "title": "Salt & Pepper: Quiz Night",
+    "qualityProfileId": 10
+   },
+   "episode": {
+    "id": 1284,
+    "seriesId": 2,
+    "seasonNumber": 4,
+    "episodeNumber": 4,
+    "title": "Episode 4",
+    "airDateUtc": "2020-05-04T20:00:00Z",
+    "hasFile": false,
+    "monitored": true
+   }
+  },
+  {
+   "seriesId": 2,
+   "episodeId": 1386,
+   "seasonNumber": 9,
+   "quality": {
+    "quality": {
+     "id": 9,
+     "name": "HDTV-1080p",
+     "source": "television",
+     "resolution": 1080
+    },
+    "revision": {
+     "version": 1,
+     "real": 0,
+     "isRepack": false
+    }
+   },
+   "customFormatScore": 0,
+   "size": 0,
+   "title": "Salt.and.Pepper.Quiz.Night.S09E06.1080p.x265-GRPTWO",
+   "added": "2026-09-12T16:34:46Z",
+   "status": "queued",
+   "trackedDownloadStatus": "ok",
+   "trackedDownloadState": "downloading",
+   "statusMessages": [],
+   "errorMessage": "qBittorrent is downloading metadata",
+   "downloadId": "B0EB53F16947CCF25EC84D8DBC74254770F58904",
+   "protocol": "torrent",
+   "downloadClient": "qBittorrent",
+   "downloadClientHasPostImportCategory": false,
+   "indexer": "Indexer B (Prowlarr)",
+   "episodeHasFile": false,
+   "sizeleft": 0,
+   "id": 5003,
+   "series": {
+    "id": 2,
+    "title": "Salt & Pepper: Quiz Night",
+    "qualityProfileId": 10
+   },
+   "episode": {
+    "id": 1386,
+    "seriesId": 2,
+    "seasonNumber": 9,
+    "episodeNumber": 6,
+    "title": "Episode 6",
+    "airDateUtc": "2020-10-06T20:00:00Z",
+    "hasFile": false,
+    "monitored": true
+   }
+  },
+  {
+   "seriesId": 2,
+   "episodeId": 1388,
+   "seasonNumber": 9,
+   "quality": {
+    "quality": {
+     "id": 9,
+     "name": "HDTV-1080p",
+     "source": "television",
+     "resolution": 1080
+    },
+    "revision": {
+     "version": 1,
+     "real": 0,
+     "isRepack": false
+    }
+   },
+   "customFormatScore": 0,
+   "size": 0,
+   "title": "Salt.and.Pepper.Quiz.Night.S09E08.1080p.x265-GRPTWO",
+   "added": "2026-09-12T16:34:53Z",
+   "status": "queued",
+   "trackedDownloadStatus": "ok",
+   "trackedDownloadState": "downloading",
+   "statusMessages": [],
+   "errorMessage": "qBittorrent is downloading metadata",
+   "downloadId": "DBA41ECCCC3FC1626E53A13043B026C48BBF33FE",
+   "protocol": "torrent",
+   "downloadClient": "qBittorrent",
+   "downloadClientHasPostImportCategory": false,
+   "indexer": "Indexer B (Prowlarr)",
+   "episodeHasFile": false,
+   "sizeleft": 0,
+   "id": 5004,
+   "series": {
+    "id": 2,
+    "title": "Salt & Pepper: Quiz Night",
+    "qualityProfileId": 10
+   },
+   "episode": {
+    "id": 1388,
+    "seriesId": 2,
+    "seasonNumber": 9,
+    "episodeNumber": 8,
+    "title": "Episode 8",
+    "airDateUtc": "2020-10-08T20:00:00Z",
+    "hasFile": false,
+    "monitored": true
+   }
+  },
+  {
+   "seriesId": 1,
+   "episodeId": 1172,
+   "seasonNumber": 7,
+   "quality": {
+    "quality": {
+     "id": 9,
+     "name": "HDTV-1080p",
+     "source": "television",
+     "resolution": 1080
+    },
+    "revision": {
+     "version": 1,
+     "real": 0,
+     "isRepack": false
+    }
+   },
+   "customFormatScore": 100,
+   "size": 0,
+   "title": "ff9243a8f506b40928b5b7a767c76fb008f86beb",
+   "added": "2026-10-19T13:30:03Z",
+   "status": "queued",
+   "trackedDownloadStatus": "ok",
+   "trackedDownloadState": "downloading",
+   "statusMessages": [],
+   "errorMessage": "qBittorrent is downloading metadata",
+   "downloadId": "FF9243A8F506B40928B5B7A767C76FB008F86BEB",
+   "protocol": "torrent",
+   "downloadClient": "qBittorrent",
+   "downloadClientHasPostImportCategory": false,
+   "indexer": "Indexer C (Prowlarr)",
+   "episodeHasFile": false,
+   "sizeleft": 0,
+   "id": 5005,
+   "series": {
+    "id": 1,
+    "title": "Harbour",
+    "qualityProfileId": 8
+   },
+   "episode": {
+    "id": 1172,
+    "seriesId": 1,
+    "seasonNumber": 7,
+    "episodeNumber": 2,
+    "title": "Episode 2",
+    "airDateUtc": "2020-08-02T20:00:00Z",
+    "hasFile": false,
+    "monitored": true
+   }
+  },
+  {
+   "seriesId": 2,
+   "episodeId": 1433,
+   "seasonNumber": 11,
+   "quality": {
+    "quality": {
+     "id": 9,
+     "name": "HDTV-1080p",
+     "source": "television",
+     "resolution": 1080
+    },
+    "revision": {
+     "version": 1,
+     "real": 0,
+     "isRepack": false
+    }
+   },
+   "customFormatScore": 0,
+   "size": 0,
+   "title": "Salt.and.Pepper.Quiz.Night.S11E13.1080p.x265-GRPTWO",
+   "added": "2026-09-12T16:38:58Z",
+   "status": "queued",
+   "trackedDownloadStatus": "ok",
+   "trackedDownloadState": "downloading",
+   "statusMessages": [],
+   "errorMessage": "qBittorrent is downloading metadata",
+   "downloadId": "B2737F6A6F0FB23C6F5DA2CEC255404E4FB44003",
+   "protocol": "torrent",
+   "downloadClient": "qBittorrent",
+   "downloadClientHasPostImportCategory": false,
+   "indexer": "Indexer A (Prowlarr)",
+   "episodeHasFile": false,
+   "sizeleft": 0,
+   "id": 5006,
+   "series": {
+    "id": 2,
+    "title": "Salt & Pepper: Quiz Night",
+    "qualityProfileId": 10
+   },
+   "episode": {
+    "id": 1433,
+    "seriesId": 2,
+    "seasonNumber": 11,
+    "episodeNumber": 13,
+    "title": "Episode 13",
+    "airDateUtc": "2020-12-13T20:00:00Z",
+    "hasFile": false,
+    "monitored": true
+   }
+  },
+  {
+   "seriesId": 1,
+   "episodeId": 1176,
+   "seasonNumber": 7,
+   "quality": {
+    "quality": {
+     "id": 9,
+     "name": "HDTV-1080p",
+     "source": "television",
+     "resolution": 1080
+    },
+    "revision": {
+     "version": 1,
+     "real": 0,
+     "isRepack": false
+    }
+   },
+   "customFormatScore": 100,
+   "size": 320000000,
+   "title": "Harbour.S07E06.1080p.x265-GRPTWO",
+   "added": "2026-10-19T13:32:22Z",
+   "status": "warning",
+   "trackedDownloadStatus": "ok",
+   "trackedDownloadState": "downloading",
+   "statusMessages": [],
+   "errorMessage": "qBittorrent is reporting missing files",
+   "downloadId": "4D6608697A8D41BED440E50454F31AF3176813E0",
+   "protocol": "torrent",
+   "downloadClient": "qBittorrent",
+   "downloadClientHasPostImportCategory": false,
+   "indexer": "Indexer C (Prowlarr)",
+   "episodeHasFile": true,
+   "sizeleft": 320000000,
+   "id": 5007,
+   "series": {
+    "id": 1,
+    "title": "Harbour",
+    "qualityProfileId": 8
+   },
+   "episode": {
+    "id": 1176,
+    "seriesId": 1,
+    "seasonNumber": 7,
+    "episodeNumber": 6,
+    "title": "Episode 6",
+    "airDateUtc": "2020-08-06T20:00:00Z",
+    "hasFile": true,
+    "monitored": true
+   }
+  },
+  {
+   "seriesId": 3,
+   "episodeId": 1326,
+   "seasonNumber": 2,
+   "quality": {
+    "quality": {
+     "id": 4,
+     "name": "HDTV-720p",
+     "source": "television",
+     "resolution": 720
+    },
+    "revision": {
+     "version": 1,
+     "real": 0,
+     "isRepack": false
+    }
+   },
+   "customFormatScore": 0,
+   "size": 0,
+   "title": "Dr.Samples.Science.Hour.S02E06.720p.x265-GRPTWO",
+   "added": "2026-09-12T16:21:33Z",
+   "status": "queued",
+   "trackedDownloadStatus": "ok",
+   "trackedDownloadState": "downloading",
+   "statusMessages": [],
+   "errorMessage": "qBittorrent is downloading metadata",
+   "downloadId": "2EA68EF786E4D3CEA27D26934B484E73CF575DCA",
+   "protocol": "torrent",
+   "downloadClient": "qBittorrent",
+   "downloadClientHasPostImportCategory": false,
+   "indexer": "Indexer D (Prowlarr)",
+   "episodeHasFile": true,
+   "sizeleft": 0,
+   "id": 5008,
+   "series": {
+    "id": 3,
+    "title": "Dr Sample's Science Hour",
+    "qualityProfileId": 10
+   },
+   "episode": {
+    "id": 1326,
+    "seriesId": 3,
+    "seasonNumber": 2,
+    "episodeNumber": 6,
+    "title": "Episode 6",
+    "airDateUtc": "2020-03-06T20:00:00Z",
+    "hasFile": true,
+    "monitored": true
+   }
+  },
+  {
+   "seriesId": 4,
+   "episodeId": 1432,
+   "seasonNumber": 3,
+   "quality": {
+    "quality": {
+     "id": 4,
+     "name": "HDTV-720p",
+     "source": "television",
+     "resolution": 720
+    },
+    "revision": {
+     "version": 1,
+     "real": 0,
+     "isRepack": false
+    }
+   },
+   "customFormatScore": 100,
+   "size": 0,
+   "title": "The.Cartoon.Show.S03E02.720p.x265-GRPTWO",
+   "added": "2026-10-07T13:07:03Z",
+   "status": "queued",
+   "trackedDownloadStatus": "ok",
+   "trackedDownloadState": "downloading",
+   "statusMessages": [],
+   "errorMessage": "qBittorrent is downloading metadata",
+   "downloadId": "D6BA2B0AEE0CA923732881584D8C4FA2815D2802",
+   "protocol": "torrent",
+   "downloadClient": "qBittorrent",
+   "downloadClientHasPostImportCategory": false,
+   "indexer": "Indexer A (Prowlarr)",
+   "episodeHasFile": false,
+   "sizeleft": 0,
+   "id": 5009,
+   "series": {
+    "id": 4,
+    "title": "The Cartoon Show",
+    "qualityProfileId": 8
+   },
+   "episode": {
+    "id": 1432,
+    "seriesId": 4,
+    "seasonNumber": 3,
+    "episodeNumber": 2,
+    "title": "Episode 2",
+    "airDateUtc": "2020-04-02T20:00:00Z",
+    "hasFile": false,
+    "monitored": true
+   }
+  },
+  {
+   "seriesId": 6,
+   "episodeId": 1611,
+   "seasonNumber": 1,
+   "quality": {
+    "quality": {
+     "id": 9,
+     "name": "HDTV-1080p",
+     "source": "television",
+     "resolution": 1080
+    },
+    "revision": {
+     "version": 1,
+     "real": 0,
+     "isRepack": false
+    }
+   },
+   "customFormatScore": 100,
+   "size": 6040000000,
+   "title": "The.Noisy.Street.S01.1080p.x265-GRPONE",
+   "added": "2026-10-07T13:05:17Z",
+   "status": "warning",
+   "trackedDownloadStatus": "ok",
+   "trackedDownloadState": "downloading",
+   "statusMessages": [],
+   "errorMessage": "qBittorrent is reporting missing files",
+   "downloadId": "827283E0AD84173581569969E58B081006F7E3DF",
+   "protocol": "torrent",
+   "downloadClient": "qBittorrent",
+   "downloadClientHasPostImportCategory": false,
+   "indexer": "Indexer C (Prowlarr)",
+   "episodeHasFile": true,
+   "sizeleft": 6040000000,
+   "id": 5010,
+   "series": {
+    "id": 6,
+    "title": "The Noisy Street",
+    "qualityProfileId": 8
+   },
+   "episode": {
+    "id": 1611,
+    "seriesId": 6,
+    "seasonNumber": 1,
+    "episodeNumber": 1,
+    "title": "Episode 1",
+    "airDateUtc": "2020-02-01T20:00:00Z",
+    "hasFile": true,
+    "monitored": true
+   }
+  },
+  {
+   "seriesId": 1,
+   "episodeId": 1121,
+   "seasonNumber": 2,
+   "quality": {
+    "quality": {
+     "id": 3,
+     "name": "WEBDL-1080p",
+     "source": "web",
+     "resolution": 1080
+    },
+    "revision": {
+     "version": 1,
+     "real": 0,
+     "isRepack": false
+    }
+   },
+   "customFormatScore": 0,
+   "size": 0,
+   "title": "c967a64cb14028d512c9791e558e08baa7196b50",
+   "added": "2026-10-22T09:48:01Z",
+   "status": "queued",
+   "trackedDownloadStatus": "ok",
+   "trackedDownloadState": "downloading",
+   "statusMessages": [],
+   "errorMessage": "qBittorrent is downloading metadata",
+   "downloadId": "C967A64CB14028D512C9791E558E08BAA7196B50",
+   "protocol": "torrent",
+   "downloadClient": "qBittorrent",
+   "downloadClientHasPostImportCategory": false,
+   "indexer": "Indexer E (Prowlarr)",
+   "episodeHasFile": false,
+   "sizeleft": 0,
+   "id": 5011,
+   "series": {
+    "id": 1,
+    "title": "Harbour",
+    "qualityProfileId": 8
+   },
+   "episode": {
+    "id": 1121,
+    "seriesId": 1,
+    "seasonNumber": 2,
+    "episodeNumber": 1,
+    "title": "Episode 1",
+    "airDateUtc": "2020-03-01T20:00:00Z",
+    "hasFile": false,
+    "monitored": true
+   }
+  },
+  {
+   "seriesId": 1,
+   "episodeId": 1122,
+   "seasonNumber": 2,
+   "quality": {
+    "quality": {
+     "id": 3,
+     "name": "WEBDL-1080p",
+     "source": "web",
+     "resolution": 1080
+    },
+    "revision": {
+     "version": 1,
+     "real": 0,
+     "isRepack": false
+    }
+   },
+   "customFormatScore": 0,
+   "size": 0,
+   "title": "c967a64cb14028d512c9791e558e08baa7196b50",
+   "added": "2026-10-22T09:48:01Z",
+   "status": "queued",
+   "trackedDownloadStatus": "ok",
+   "trackedDownloadState": "downloading",
+   "statusMessages": [],
+   "errorMessage": "qBittorrent is downloading metadata",
+   "downloadId": "C967A64CB14028D512C9791E558E08BAA7196B50",
+   "protocol": "torrent",
+   "downloadClient": "qBittorrent",
+   "downloadClientHasPostImportCategory": false,
+   "indexer": "Indexer E (Prowlarr)",
+   "episodeHasFile": false,
+   "sizeleft": 0,
+   "id": 5012,
+   "series": {
+    "id": 1,
+    "title": "Harbour",
+    "qualityProfileId": 8
+   },
+   "episode": {
+    "id": 1122,
+    "seriesId": 1,
+    "seasonNumber": 2,
+    "episodeNumber": 2,
+    "title": "Episode 2",
+    "airDateUtc": "2020-03-02T20:00:00Z",
+    "hasFile": false,
+    "monitored": true
+   }
+  },
+  {
+   "seriesId": 1,
+   "episodeId": 1123,
+   "seasonNumber": 2,
+   "quality": {
+    "quality": {
+     "id": 3,
+     "name": "WEBDL-1080p",
+     "source": "web",
+     "resolution": 1080
+    },
+    "revision": {
+     "version": 1,
+     "real": 0,
+     "isRepack": false
+    }
+   },
+   "customFormatScore": 0,
+   "size": 0,
+   "title": "c967a64cb14028d512c9791e558e08baa7196b50",
+   "added": "2026-10-22T09:48:01Z",
+   "status": "queued",
+   "trackedDownloadStatus": "ok",
+   "trackedDownloadState": "downloading",
+   "statusMessages": [],
+   "errorMessage": "qBittorrent is downloading metadata",
+   "downloadId": "C967A64CB14028D512C9791E558E08BAA7196B50",
+   "protocol": "torrent",
+   "downloadClient": "qBittorrent",
+   "downloadClientHasPostImportCategory": false,
+   "indexer": "Indexer E (Prowlarr)",
+   "episodeHasFile": false,
+   "sizeleft": 0,
+   "id": 5013,
+   "series": {
+    "id": 1,
+    "title": "Harbour",
+    "qualityProfileId": 8
+   },
+   "episode": {
+    "id": 1123,
+    "seriesId": 1,
+    "seasonNumber": 2,
+    "episodeNumber": 3,
+    "title": "Episode 3",
+    "airDateUtc": "2020-03-03T20:00:00Z",
+    "hasFile": false,
+    "monitored": true
+   }
+  },
+  {
+   "seriesId": 1,
+   "episodeId": 1124,
+   "seasonNumber": 2,
+   "quality": {
+    "quality": {
+     "id": 3,
+     "name": "WEBDL-1080p",
+     "source": "web",
+     "resolution": 1080
+    },
+    "revision": {
+     "version": 1,
+     "real": 0,
+     "isRepack": false
+    }
+   },
+   "customFormatScore": 0,
+   "size": 0,
+   "title": "c967a64cb14028d512c9791e558e08baa7196b50",
+   "added": "2026-10-22T09:48:01Z",
+   "status": "queued",
+   "trackedDownloadStatus": "ok",
+   "trackedDownloadState": "downloading",
+   "statusMessages": [],
+   "errorMessage": "qBittorrent is downloading metadata",
+   "downloadId": "C967A64CB14028D512C9791E558E08BAA7196B50",
+   "protocol": "torrent",
+   "downloadClient": "qBittorrent",
+   "downloadClientHasPostImportCategory": false,
+   "indexer": "Indexer E (Prowlarr)",
+   "episodeHasFile": false,
+   "sizeleft": 0,
+   "id": 5014,
+   "series": {
+    "id": 1,
+    "title": "Harbour",
+    "qualityProfileId": 8
+   },
+   "episode": {
+    "id": 1124,
+    "seriesId": 1,
+    "seasonNumber": 2,
+    "episodeNumber": 4,
+    "title": "Episode 4",
+    "airDateUtc": "2020-03-04T20:00:00Z",
+    "hasFile": false,
+    "monitored": true
+   }
+  },
+  {
+   "seriesId": 1,
+   "episodeId": 1125,
+   "seasonNumber": 2,
+   "quality": {
+    "quality": {
+     "id": 3,
+     "name": "WEBDL-1080p",
+     "source": "web",
+     "resolution": 1080
+    },
+    "revision": {
+     "version": 1,
+     "real": 0,
+     "isRepack": false
+    }
+   },
+   "customFormatScore": 0,
+   "size": 0,
+   "title": "c967a64cb14028d512c9791e558e08baa7196b50",
+   "added": "2026-10-22T09:48:01Z",
+   "status": "queued",
+   "trackedDownloadStatus": "ok",
+   "trackedDownloadState": "downloading",
+   "statusMessages": [],
+   "errorMessage": "qBittorrent is downloading metadata",
+   "downloadId": "C967A64CB14028D512C9791E558E08BAA7196B50",
+   "protocol": "torrent",
+   "downloadClient": "qBittorrent",
+   "downloadClientHasPostImportCategory": false,
+   "indexer": "Indexer E (Prowlarr)",
+   "episodeHasFile": false,
+   "sizeleft": 0,
+   "id": 5015,
+   "series": {
+    "id": 1,
+    "title": "Harbour",
+    "qualityProfileId": 8
+   },
+   "episode": {
+    "id": 1125,
+    "seriesId": 1,
+    "seasonNumber": 2,
+    "episodeNumber": 5,
+    "title": "Episode 5",
+    "airDateUtc": "2020-03-05T20:00:00Z",
+    "hasFile": false,
+    "monitored": true
+   }
+  },
+  {
+   "seriesId": 1,
+   "episodeId": 1126,
+   "seasonNumber": 2,
+   "quality": {
+    "quality": {
+     "id": 3,
+     "name": "WEBDL-1080p",
+     "source": "web",
+     "resolution": 1080
+    },
+    "revision": {
+     "version": 1,
+     "real": 0,
+     "isRepack": false
+    }
+   },
+   "customFormatScore": 0,
+   "size": 0,
+   "title": "c967a64cb14028d512c9791e558e08baa7196b50",
+   "added": "2026-10-22T09:48:01Z",
+   "status": "queued",
+   "trackedDownloadStatus": "ok",
+   "trackedDownloadState": "downloading",
+   "statusMessages": [],
+   "errorMessage": "qBittorrent is downloading metadata",
+   "downloadId": "C967A64CB14028D512C9791E558E08BAA7196B50",
+   "protocol": "torrent",
+   "downloadClient": "qBittorrent",
+   "downloadClientHasPostImportCategory": false,
+   "indexer": "Indexer E (Prowlarr)",
+   "episodeHasFile": false,
+   "sizeleft": 0,
+   "id": 5016,
+   "series": {
+    "id": 1,
+    "title": "Harbour",
+    "qualityProfileId": 8
+   },
+   "episode": {
+    "id": 1126,
+    "seriesId": 1,
+    "seasonNumber": 2,
+    "episodeNumber": 6,
+    "title": "Episode 6",
+    "airDateUtc": "2020-03-06T20:00:00Z",
+    "hasFile": false,
+    "monitored": true
+   }
+  },
+  {
+   "seriesId": 1,
+   "episodeId": 1131,
+   "seasonNumber": 3,
+   "quality": {
+    "quality": {
+     "id": 3,
+     "name": "WEBDL-1080p",
+     "source": "web",
+     "resolution": 1080
+    },
+    "revision": {
+     "version": 1,
+     "real": 0,
+     "isRepack": false
+    }
+   },
+   "customFormatScore": 0,
+   "size": 10420000000,
+   "title": "Harbour.S03.1080p.x265-GRPONE",
+   "estimatedCompletionTime": "2026-10-22T13:19:58Z",
+   "added": "2026-10-22T09:48:35Z",
+   "status": "downloading",
+   "trackedDownloadStatus": "ok",
+   "trackedDownloadState": "downloading",
+   "statusMessages": [],
+   "downloadId": "B860DCD6C8A1F8B46287CCED9041DFF02CEE7374",
+   "protocol": "torrent",
+   "downloadClient": "qBittorrent",
+   "downloadClientHasPostImportCategory": false,
+   "indexer": "Indexer E (Prowlarr)",
+   "episodeHasFile": false,
+   "sizeleft": 5600000000,
+   "timeleft": "02:11:52",
+   "id": 5017,
+   "series": {
+    "id": 1,
+    "title": "Harbour",
+    "qualityProfileId": 8
+   },
+   "episode": {
+    "id": 1131,
+    "seriesId": 1,
+    "seasonNumber": 3,
+    "episodeNumber": 1,
+    "title": "Episode 1",
+    "airDateUtc": "2020-04-01T20:00:00Z",
+    "hasFile": false,
+    "monitored": true
+   }
+  },
+  {
+   "seriesId": 1,
+   "episodeId": 1132,
+   "seasonNumber": 3,
+   "quality": {
+    "quality": {
+     "id": 3,
+     "name": "WEBDL-1080p",
+     "source": "web",
+     "resolution": 1080
+    },
+    "revision": {
+     "version": 1,
+     "real": 0,
+     "isRepack": false
+    }
+   },
+   "customFormatScore": 0,
+   "size": 10420000000,
+   "title": "Harbour.S03.1080p.x265-GRPONE",
+   "estimatedCompletionTime": "2026-10-22T13:19:58Z",
+   "added": "2026-10-22T09:48:35Z",
+   "status": "downloading",
+   "trackedDownloadStatus": "ok",
+   "trackedDownloadState": "downloading",
+   "statusMessages": [],
+   "downloadId": "B860DCD6C8A1F8B46287CCED9041DFF02CEE7374",
+   "protocol": "torrent",
+   "downloadClient": "qBittorrent",
+   "downloadClientHasPostImportCategory": false,
+   "indexer": "Indexer E (Prowlarr)",
+   "episodeHasFile": false,
+   "sizeleft": 5600000000,
+   "timeleft": "02:11:52",
+   "id": 5018,
+   "series": {
+    "id": 1,
+    "title": "Harbour",
+    "qualityProfileId": 8
+   },
+   "episode": {
+    "id": 1132,
+    "seriesId": 1,
+    "seasonNumber": 3,
+    "episodeNumber": 2,
+    "title": "Episode 2",
+    "airDateUtc": "2020-04-02T20:00:00Z",
+    "hasFile": false,
+    "monitored": true
+   }
+  },
+  {
+   "seriesId": 7,
+   "episodeId": 1711,
+   "seasonNumber": 1,
+   "quality": {
+    "quality": {
+     "id": 15,
+     "name": "WEBRip-1080p",
+     "source": "webRip",
+     "resolution": 1080
+    },
+    "revision": {
+     "version": 1,
+     "real": 0,
+     "isRepack": false
+    }
+   },
+   "customFormatScore": 100,
+   "size": 20460000000,
+   "title": "The.Miniseries.S01.1080p.x265-GRPONE",
+   "estimatedCompletionTime": "2026-10-22T11:08:06Z",
+   "added": "2026-10-19T20:06:47Z",
+   "status": "completed",
+   "trackedDownloadStatus": "warning",
+   "trackedDownloadState": "importBlocked",
+   "statusMessages": [
+    {
+     "title": "The.Miniseries.S01.1080p.x265-GRPONE",
+     "messages": [
+      "Found matching series via grab history, but release was matched to series by ID. Automatic import is not possible. See the FAQ for details."
+     ]
+    }
+   ],
+   "downloadId": "87DB7F1ADBC60926F6967E7893F57FD14C1604D1",
+   "protocol": "torrent",
+   "downloadClient": "qBittorrent",
+   "downloadClientHasPostImportCategory": false,
+   "indexer": "Indexer F (Prowlarr)",
+   "episodeHasFile": true,
+   "sizeleft": 0,
+   "timeleft": "00:00:00",
+   "id": 5019,
+   "series": {
+    "id": 7,
+    "title": "The Miniseries",
+    "qualityProfileId": 11
+   },
+   "episode": {
+    "id": 1711,
+    "seriesId": 7,
+    "seasonNumber": 1,
+    "episodeNumber": 1,
+    "title": "Episode 1",
+    "airDateUtc": "2020-02-01T20:00:00Z",
+    "hasFile": true,
+    "monitored": true
+   }
+  },
+  {
+   "seriesId": 7,
+   "episodeId": 1712,
+   "seasonNumber": 1,
+   "quality": {
+    "quality": {
+     "id": 15,
+     "name": "WEBRip-1080p",
+     "source": "webRip",
+     "resolution": 1080
+    },
+    "revision": {
+     "version": 1,
+     "real": 0,
+     "isRepack": false
+    }
+   },
+   "customFormatScore": 100,
+   "size": 20460000000,
+   "title": "The.Miniseries.S01.1080p.x265-GRPONE",
+   "estimatedCompletionTime": "2026-10-22T11:08:06Z",
+   "added": "2026-10-19T20:06:47Z",
+   "status": "completed",
+   "trackedDownloadStatus": "warning",
+   "trackedDownloadState": "importBlocked",
+   "statusMessages": [
+    {
+     "title": "The.Miniseries.S01.1080p.x265-GRPONE",
+     "messages": [
+      "Found matching series via grab history, but release was matched to series by ID. Automatic import is not possible. See the FAQ for details."
+     ]
+    }
+   ],
+   "downloadId": "87DB7F1ADBC60926F6967E7893F57FD14C1604D1",
+   "protocol": "torrent",
+   "downloadClient": "qBittorrent",
+   "downloadClientHasPostImportCategory": false,
+   "indexer": "Indexer F (Prowlarr)",
+   "episodeHasFile": true,
+   "sizeleft": 0,
+   "timeleft": "00:00:00",
+   "id": 5020,
+   "series": {
+    "id": 7,
+    "title": "The Miniseries",
+    "qualityProfileId": 11
+   },
+   "episode": {
+    "id": 1712,
+    "seriesId": 7,
+    "seasonNumber": 1,
+    "episodeNumber": 2,
+    "title": "Episode 2",
+    "airDateUtc": "2020-02-02T20:00:00Z",
+    "hasFile": true,
+    "monitored": true
+   }
+  }
+ ]
+}

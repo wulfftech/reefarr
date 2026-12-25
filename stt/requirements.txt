@@ -1,0 +1,6 @@
+faster-whisper==1.2.1
+ctranslate2==4.8.5
+# below 15: faster-whisper reads audio through PyAV, and 15 removed an option it uses
+av==14.2.0
+nvidia-cublas-cu12==12.9.3.13
+nvidia-cudnn-cu12==9.28.0.42

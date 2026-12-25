@@ -1,0 +1,263 @@
+{% extends "base.html" %}
+{% block title %}Reefarr — {{ sp.entry.title }} — Episode Splitter{% endblock %}
+
+{% macro when(stamp) -%}
+{% if stamp %}<time class="rel" datetime="{{ stamp }}" title="{{ stamp|local }}">{{ stamp|ago }}</time>{% else %}&mdash;{% endif %}
+{%- endmacro %}
+
+{% macro pill(p) -%}
+<span class="pill {{ p[1] }}"><svg class="i"><use href="#i-{{ p[2] }}"></use></svg>{{ p[0]|cap }}</span>
+{%- endmacro %}
+
+{% macro files(n) -%}{{ n }} file{{ "" if n == 1 else "s" }}{%- endmacro %}
+
+{% macro clock(seconds) -%}
+<span class="mono">{{ (seconds // 60)|int }}:{{ "%02d"|format((seconds % 60)|int) }}</span>
+{%- endmacro %}
+
+{% block body %}
+
+{% if error %}<p class="error"><svg class="i"><use href="#i-x"></use></svg><span>{{ error }}</span></p>{% endif %}
+{% if done == "off" %}<p class="note"><svg class="i"><use href="#i-alert"></use></svg><span>
+  Not queued: the splitter is off. Turn it on in
+  <a href="{{ url_for('settings', _anchor='split') }}">Settings</a>.</span></p>
+{% elif done == "unwritten" %}<p class="error"><svg class="i"><use href="#i-x"></use></svg><span>
+  Not queued: config directory is not writable.</span></p>
+{% elif done == "changed" %}<p class="note"><svg class="i"><use href="#i-alert"></use></svg><span>
+  Not queued: the proposal changed. Review it below.</span></p>
+{% elif done == "none" %}<p class="note"><svg class="i"><use href="#i-alert"></use></svg><span>
+  Not queued: no files selected.</span></p>
+{% elif done == "approve" %}<p class="banner"><svg class="i"><use href="#i-check"></use></svg><span>
+  Queued {{ files(n) }}.</span></p>
+{% elif done == "ignore" %}<p class="banner"><svg class="i"><use href="#i-check"></use></svg><span>
+  Ignored {{ files(n) }}.</span></p>
+{% elif done == "restore" %}<p class="banner"><svg class="i"><use href="#i-check"></use></svg><span>
+  Restored {{ files(n) }}.</span></p>
+{% elif done == "withdraw" %}<p class="banner"><svg class="i"><use href="#i-check"></use></svg><span>
+  Queued.</span></p>
+{% elif done == "propose" %}<p class="banner"><svg class="i"><use href="#i-check"></use></svg><span>
+  Queued.</span></p>
+{% elif done == "rule" %}<p class="banner"><svg class="i"><use href="#i-check"></use></svg><span>
+  Saved. Approval of the old proposal lapses.</span></p>
+{% endif %}
+
+<h1>{{ sp.entry.title }}</h1>
+<p class="hint"><a href="{{ url_for('split_page') }}">Episode Splitter</a>{% if sp.updated %}, as of {{ when(sp.updated) }}{% endif %}.</p>
+
+{% set c = sp.counts %}
+<div class="scroll">
+<table class="facts">
+  <thead class="vh-head"><tr><th>Field</th><th>Value</th></tr></thead>
+  <tbody>
+    <tr><td class="title-cell">State</td><td data-label="State">{{ pill(sp.pill) }}
+      {%- if sp.entry.state == "approved" %} {{ c.approved }} file{{ "" if c.approved == 1 else "s" }} to split &middot; approved {{ when(sp.entry.approved_at) }}{% endif %}</td></tr>
+    <tr><td class="title-cell">Files</td><td data-label="Files">{{ c.files }} &middot; {{ c.proposed }} proposed{% if c.left_out %} ({{ c.left_out }} ignored){% endif %}
+      &middot; {{ c.not_proposed }} not proposed &middot; {{ c.mapping }} mapping problem{{ "" if c.mapping == 1 else "s" }}</td></tr>
+    <tr><td class="title-cell">TVDB</td><td data-label="TVDB">{% if sp.entry.tvdb %}<span class="mono">{{ sp.entry.tvdb }}</span>{% else %}None{% endif %}</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="actions">
+  {% if sp.entry.state == "approved" %}
+  <form method="post" action="{{ url_for('split_withdraw', series_id=sp.id) }}">
+    <button type="submit" class="secondary"><svg class="i"><use href="#i-x"></use></svg>Withdraw Approval</button>
+  </form>
+  {% endif %}
+  <form method="post" action="{{ url_for('split_propose', series_id=sp.id) }}">
+    <button type="submit" class="secondary"><svg class="i"><use href="#i-manage"></use></svg>Refresh</button>
+  </form>
+  {% if sp.status in ("off", "never", "quiet") %}<span class="pill"><svg class="i"><use href="#i-minus"></use></svg>Not Running</span>{% endif %}
+</div>
+
+{% if sp.stopped %}
+<h2>Needs Attention</h2>
+{% for r in sp.stopped %}<p class="error"><svg class="i"><use href="#i-x"></use></svg><span>
+  <span class="mono">{{ r.ident }}</span> stopped at {{ r.step }}: {{ r.why }}{% if r.without %}
+  <span class="mono">{{ r.without|join(", ") }}</span> {{ "has" if r.without|length == 1 else "have" }} no file.{% endif %}
+  Restore Original or Resume from <a href="{{ url_for('split_page') }}">Episode Splitter</a>.</span></p>{% endfor %}
+{% endif %}
+
+{#- A list ticked a row at a time (form.picks): the first column holds
+    each row's box, the bar above holds the actions, and base.html's script counts the ticks. A
+    file already queued or being split has a pill in place of its box. -#}
+{% macro pick_all() -%}
+<input type="checkbox" class="pick-all" aria-label="Select All">
+{%- endmacro %}
+
+<h2 id="proposal">Proposal</h2>
+{% if not sp.proposed %}
+<div class="empty"><strong>Nothing proposed.</strong></div>
+{% else %}
+{% set pickable = sp.proposed|rejectattr("approved")|selectattr("digest")|list %}
+<form method="post" class="picks" id="proposal-picks" action="{{ url_for('split_approve', series_id=sp.id) }}">
+  {% if pickable %}
+  <div class="pick-bar">
+    <label class="pick-all-bar">{{ pick_all() }} Select All</label>
+    <button type="submit" class="pick-act"{{ " data-off" if sp.status in ("off", "never", "quiet") }}><svg class="i"><use href="#i-play"></use></svg>Split Selected<span class="pick-n"></span></button>
+    {% if sp.entry.tvdb %}<button type="submit" class="secondary pick-act" formaction="{{ url_for('split_ignore', series_id=sp.id) }}"><svg class="i"><use href="#i-minus"></use></svg>Ignore Selected<span class="pick-n"></span></button>{% endif %}
+  </div>
+  {% endif %}
+<div class="scroll">
+<table>
+  <thead><tr><th class="pick">{% if pickable %}{{ pick_all() }}{% else %}<span class="vh">Select</span>{% endif %}</th><th>File</th><th>Splits Into</th><th>Cut</th><th>Pictures</th></tr></thead>
+  <tbody>
+  {% for f in sp.proposed %}
+  <tr>
+    <td class="pick">{% if not f.approved and f.digest %}<input type="checkbox" class="pick-box" name="file" value="{{ f.file_id }}:{{ f.digest }}" aria-label="Select {{ f.ident }}">{% endif %}</td>
+    <td class="nowrap" data-label="File"><span class="mono">{{ f.ident }}</span>
+      <br><span class="hint">{{ f.length_said }} total</span>
+      {%- if f.held %}<br><span class="hint"><a href="{{ url_for('verify_series_page', series_id=sp.id) }}">Episode Verification</a></span>
+      {%- for r in f.replaces %}<br><span class="hint">Replaces {{ r.file }}</span>{% endfor %}{% endif %}
+      {% if f.splitting %}<br><span class="pill pill-new"><svg class="i"><use href="#i-play"></use></svg>Splitting</span>
+      {% elif f.approved %}<br><span class="pill"><svg class="i"><use href="#i-clock"></use></svg>Queued</span>{% endif %}</td>
+    <td class="splits" data-label="Splits Into">
+      <ol class="plain">{% for e in f.episodes %}<li><span class="mono">{{ e.ident }}</span> {{ e.title }}
+        <span class="hint">{{ f.spans[loop.index0] }} &middot; {{ f.lengths[loop.index0] }} long</span></li>{% endfor %}</ol></td>
+    <td data-label="Cut">{% for cut in f.cut_rows %}<span class="mono">{{ cut.at }}</span>, {{ cut.said }}<br><span class="hint">black {{ cut.black_said }}</span><br>{% endfor %}</td>
+    <td data-label="Pictures">
+      {% for cut in f.cut_rows %}
+      <div class="frames">
+        {% for which in ("before", "after", "opens") %}{% if which in cut.pictures %}
+        <figure><a href="{{ url_for('split_frame', file_id=f.file_id, k=cut.k, which=which) }}"><img src="{{ url_for('split_frame', file_id=f.file_id, k=cut.k, which=which) }}" width="240" loading="lazy" alt="{{ f.ident }}, {{ which }} the cut"></a>
+          <figcaption>{{ {"before": "End of Previous", "after": "Start of Next", "opens": "Piece Opens"}[which] }}</figcaption></figure>
+        {% endif %}{% endfor %}
+        {% if not cut.pictures %}<span class="hint">No pictures yet</span>{% endif %}
+      </div>
+      {% endfor %}
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+</form>
+{% if sp.files_pages > 1 %}
+<nav class="pages" aria-label="Proposal Pages">
+  {% if sp.files_page > 2 %}<a class="btn small secondary" href="{{ url_for('split_series_page', series_id=sp.id, page=1, _anchor='proposal') }}">First</a>{% endif %}
+  {% if sp.files_page > 1 %}<a class="btn small secondary" href="{{ url_for('split_series_page', series_id=sp.id, page=sp.files_page - 1, _anchor='proposal') }}">Previous</a>{% endif %}
+  <span class="hint">Page {{ sp.files_page }} of {{ sp.files_pages }}</span>
+  {% if sp.files_page < sp.files_pages %}<a class="btn small secondary" href="{{ url_for('split_series_page', series_id=sp.id, page=sp.files_page + 1, _anchor='proposal') }}">Next</a>{% endif %}
+  {% if sp.files_page < sp.files_pages - 1 %}<a class="btn small secondary" href="{{ url_for('split_series_page', series_id=sp.id, page=sp.files_pages, _anchor='proposal') }}">Last</a>{% endif %}
+</nav>
+{% endif %}
+{% endif %}
+
+{% if sp.ignored %}
+<h2 id="ignored">Ignored &middot; {{ sp.ignored|length }}</h2>
+<form method="post" class="picks" id="ignored-picks" action="{{ url_for('split_restore', series_id=sp.id) }}">
+  <div class="pick-bar">
+    <label class="pick-all-bar">{{ pick_all() }} Select All</label>
+    <button type="submit" class="pick-act"><svg class="i"><use href="#i-arrow"></use></svg>Restore Selected<span class="pick-n"></span></button>
+  </div>
+<div class="scroll">
+<table>
+  <thead><tr><th class="pick">{{ pick_all() }}</th><th>File</th><th>Splits Into</th></tr></thead>
+  <tbody>
+  {% for f in sp.ignored %}
+  <tr>
+    <td class="pick"><input type="checkbox" class="pick-box" name="file" value="{{ f.file_id }}" aria-label="Select {{ f.ident }}"></td>
+    <td class="nowrap" data-label="File"><span class="mono">{{ f.ident }}</span></td>
+    <td data-label="Splits Into">{% for e in f.episodes %}<span class="mono">{{ e.ident }}</span> {{ e.title }}{{ ", " if not loop.last }}{% endfor %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+</form>
+{% endif %}
+
+{% if sp.entry.tvdb %}
+<details class="region" id="rule-region"{{ " open" if error }}>
+  <summary>
+    <h2><svg class="i chev"><use href="#i-chev"></use></svg>
+    Split Rule <span class="count">{{ sp.rule.rule }}</span></h2>
+  </summary>
+  <div class="body">
+<form method="post" action="{{ url_for('split_rule', series_id=sp.id) }}" id="rule">
+  <fieldset>
+    <label for="rule_rule">Cut At
+      <span class="hint"><em>middle</em>: nearest each share. <em>two_cuts</em>: a gap between stories.
+      <em>fixed</em>: a set time.</span></label>
+    <select id="rule_rule" name="rule">
+      {% for r in sp.rules %}<option value="{{ r }}"{{ " selected" if r == sp.rule.rule }}>{{ r }}</option>{% endfor %}
+    </select>
+
+    <label for="rule_at">Cut Time (seconds)
+      <span class="hint">From the start of the file. two_cuts: required. fixed: blank is the middle.</span></label>
+    <input type="number" id="rule_at" name="at" step="any" value="{{ sp.rule.at if sp.rule.at is not none }}">
+
+    <label for="rule_gap_min">Gap (seconds)
+      <span class="hint">Shortest and longest, for two_cuts.</span></label>
+    <input type="number" id="rule_gap_min" name="gap_min" step="any" value="{{ sp.rule.gap_min }}" aria-label="Shortest Gap (seconds)">
+    <input type="number" id="rule_gap_max" name="gap_max" step="any" value="{{ sp.rule.gap_max }}" aria-label="Longest Gap (seconds)">
+
+    <label for="rule_stretch">Gap Position</label>
+    <select id="rule_stretch" name="stretch">
+      {% for s in sp.stretches %}<option value="{{ s }}"{{ " selected" if s == sp.rule.stretch }}>{{ s }}</option>{% endfor %}
+    </select>
+
+    <label for="rule_min_black">Minimum Black (seconds)
+      <span class="hint">0.02 to 5.</span></label>
+    <input type="number" id="rule_min_black" name="min_black" step="any" value="{{ sp.rule.min_black }}">
+
+    <label class="checkbox"><input type="checkbox" name="needs_silence" value="1"
+      {{ "checked" if sp.rule.needs_silence }}> Require Silence</label>
+
+    <div class="actions"><button type="submit">Save</button></div>
+  </fieldset>
+</form>
+  </div>
+</details>
+{% endif %}
+
+{% if sp.not_proposed %}
+<h2>Not Proposed</h2>
+<div class="scroll">
+<table>
+  <thead><tr><th>File</th><th>Why</th></tr></thead>
+  <tbody>
+  {% for f in sp.not_proposed %}
+  <tr><td class="nowrap" data-label="File"><span class="mono">{{ f.ident }}</span>
+    <br><span class="hint">{% for e in f.episodes %}{{ e.title }}{{ ", " if not loop.last }}{% endfor %}</span></td><td data-label="Why">{{ f.reason }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+
+{% if sp.mapping %}
+<h2>Mapping Problems</h2>
+<div class="scroll">
+<table>
+  <thead><tr><th>File</th><th>Why</th></tr></thead>
+  <tbody>
+  {% for f in sp.mapping %}
+  <tr><td class="nowrap" data-label="File"><span class="mono">{{ f.ident }}</span>
+    <br><span class="hint">{% for e in f.episodes %}{{ e.title }}{{ ", " if not loop.last }}{% endfor %}</span></td><td data-label="Why">{{ f.reason }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+
+{% if sp.history %}
+<h2>History</h2>
+<div class="scroll">
+<table>
+  <thead><tr><th>When</th><th>File</th><th>Result</th><th>Pieces</th></tr></thead>
+  <tbody>
+  {% for h in sp.history %}
+  <tr>
+    <td class="nowrap" data-label="When">{{ when(h.at) }}</td>
+    <td class="nowrap" data-label="File"><span class="mono">{{ h.ident }}</span></td>
+    <td data-label="Result">{{ pill(h.pill) }}{% if h.why %} <span class="hint">{{ h.why }}</span>{% endif %}</td>
+    <td data-label="Pieces">{% for p in h.pieces %}<span class="mono">{{ p.ident }}</span> {{ clock(p.length) }}{{ " · " if not loop.last }}{% endfor %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+
+{% endblock %}

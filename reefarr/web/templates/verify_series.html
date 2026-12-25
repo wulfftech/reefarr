@@ -1,0 +1,258 @@
+{% extends "base.html" %}
+{% from "_check_dialog.html" import check_dialog %}
+{% block title %}Reefarr — {{ vp.title }}: Episode Verification{% endblock %}
+{% block head %}{% if vp.check or vp.splitting or (vp.reimport and vp.reimport.state == "running") %}<meta http-equiv="refresh" content="30">{% endif %}{% endblock %}
+
+{% macro when(stamp) -%}
+{% if stamp %}<time class="rel" datetime="{{ stamp }}" title="{{ stamp|local }}">{{ stamp|ago }}</time>{% else %}&mdash;{% endif %}
+{%- endmacro %}
+
+{% macro pill(p) -%}
+<span class="pill {{ p[1] }}"><svg class="i"><use href="#i-{{ p[2] }}"></use></svg>{{ p[0]|cap }}</span>
+{%- endmacro %}
+
+{#- Beside a verdict's pill: whose subtitles they are, and a video another file holds too. -#}
+{% macro detail(e) -%}
+{%- if e.verdict == "subtitles are" %} <span class="mono">{{ e.other }}</span>&rsquo;s {{ e.other_title }}{% endif %}
+{%- if e.same_video %}<br><span class="hint">Same video as {% for t in e.same_video %}<span class="mono" title="{{ t.percent }}%{% if t.span %}, {{ t.span }}{% endif %}">{{ t.other }}</span>{% if not loop.last %}, {% endif %}{% endfor %}</span>{% endif %}
+{%- endmacro %}
+
+{#- One kind's verdict in its column: match where it says the row's own episode, mismatch and the
+    episode it says where it says another, with its scores on hover; a dash where it can't tell. -#}
+{% macro says(c) -%}
+{%- if c.pill %}<span class="check"{% if c.tip %} title="{{ c.tip }}"{% endif %}>{{ pill(c.pill) }}{% if c.other %} <span class="mono warn-text">{{ c.says }}</span>{% endif %}</span>
+{%- else %}<span class="hint"{% if c.tip %} title="{{ c.tip }}"{% endif %}>&mdash;</span>{% endif %}
+{%- endmacro %}
+
+{#- The episode the video is: its own where it matches (the subtitles' verdict says the video is
+    its own too), or where it looks like another the target to send it to: one for each story the
+    file has, so a file of two is sent as a whole, the second of a file on one episode with an
+    empty choice, then TVDB's run time and the synopsis of each. -#}
+{% macro resolved(e, g, options) -%}
+{%- if not g.movable %}{% for r in e.resolved %}<span class="mono">{{ r.ident }}</span> {{ r.title }}{% if not loop.last %}<br>{% endif %}{% else %}<span class="hint">&mdash;</span>{% endfor %}{% endif %}
+{%- if g.movable %}{% if not e.resolved %}<span class="hint">&mdash;</span>{% endif %}{% for t in e.targets %}<select name="target-{{ g.file_id }}-{{ e.episode_id }}{% if not loop.first %}-{{ loop.index }}{% endif %}" class="reimport-target" aria-label="Target{% if e.targets|length > 1 %} {{ loop.index }}{% endif %} for {{ e.ident }}">
+  {% if not loop.first %}<option value="">&mdash;</option>{% endif %}
+  {% for o in options %}{% if g.multi or e.targets|length > 1 or o.episode_id != e.episode_id %}<option value="{{ o.episode_id }}"{% if o.episode_id == t %} selected{% endif %}>{{ o.ident }} {{ o.title }}</option>
+  {% endif %}{% endfor %}</select>{% endfor %}{% endif %}
+{%- if e.resolved|sum(attribute="minutes") %}{% if not g.movable %}<br>{% endif %}<span class="hint">Runtime [TVDB {{ e.resolved|sum(attribute="minutes") }}m]</span>{% endif %}
+{%- for r in e.resolved if r.synopsis %}<p class="description synopsis">{% if g.movable %}<span class="mono">{{ r.ident }}</span> {% endif %}{{ r.synopsis }}</p>{% endfor %}
+{%- endmacro %}
+
+{#- Under the file's name: how long it runs against TVDB's run time for its episodes, and the
+    stories it holds besides them. -#}
+{% macro file_notes(g) -%}
+{%- if g.length %}<br><span class="hint{% if g.length.off %} warn-text{% endif %}">Runtime{% if g.length.runs %} {{ g.length.runs }}{% endif %}{% if g.length.tvdb %} [TVDB {{ g.length.tvdb }}m]{% endif %}</span>{% endif %}
+{%- if g.holds %}<br><span class="hint">Also holds {% for h in g.holds %}<span class="mono">{{ h.ident }}</span> {{ h.title }}{% if not loop.last %}, {% endif %}{% endfor %}</span>{{ split_line(g) }}{% endif %}
+{%- endmacro %}
+
+{#- Under "Also holds": the button that splits the file, or where its split has got to. A file with
+    neither gets no line: why is the splitter page's to say. The button
+    is a link to the splitter's page for a browser with no script; base.html's script opens the
+    dialog it names instead. -#}
+{% macro split_line(g) -%}
+{%- set s = g.split %}{% if s and (s.state in ("queued", "splitting", "split", "stopped", "no cut") or (s.state == "ready" and vp.can_split)) %}<br>
+{%- if s.state == "ready" %}<a class="btn small split-open" href="{{ url_for('split_series_page', series_id=vp.id, _anchor='proposal') }}" data-dialog="split-{{ g.file_id }}"><svg class="i"><use href="#i-play"></use></svg>Split Episodes</a>
+{%- elif s.state == "queued" %}<span class="pill"><svg class="i"><use href="#i-clock"></use></svg>Split Queued</span>
+{%- elif s.state == "splitting" %}<span class="pill pill-new"><svg class="i"><use href="#i-play"></use></svg>Splitting</span>
+{%- elif s.state == "split" %}<span class="pill pill-grabbed"><svg class="i"><use href="#i-check"></use></svg>Split</span>
+{%- elif s.state == "stopped" %}<span class="pill pill-failed"><svg class="i"><use href="#i-x"></use></svg>Split Stopped</span> <a href="{{ url_for('split_page') }}">Episode Splitter</a>
+{%- else %}<a href="{{ url_for('split_series_page', series_id=vp.id) }}">Split Rule</a>{% endif %}
+{%- endif %}
+{%- endmacro %}
+
+{#- What Split Episodes asks before it does anything: each piece, where it is in the file, and the
+    file it takes the place of. -#}
+{% macro split_dialog(g) -%}
+<dialog id="split-{{ g.file_id }}" class="confirm" aria-labelledby="split-{{ g.file_id }}-title">
+  <h2 id="split-{{ g.file_id }}-title">Split Episodes</h2>
+  <p class="hint">{{ g.file }}</p>
+  <ol class="plain">{% for p in g.split.pieces %}<li><span class="mono">{{ p.ident }}</span> {{ p.title }}
+    <br><span class="hint">{{ p.span }} &middot; {{ p.length }} long</span>
+    {%- if p.replaces %}<br><span class="hint">Replaces {{ p.replaces }}
+      {%- if p.really %} <span class="warn-text">(looks like <span class="mono">{{ p.really }}</span>)</span>{% endif %}</span>{% endif %}</li>{% endfor %}</ol>
+  {% for cut in g.split.cuts %}{% if cut.pictures %}<div class="frames">
+    {% for which, caption in (("before", "End of Previous"), ("after", "Start of Next")) %}{% if which in cut.pictures %}<figure><img src="{{ url_for('split_frame', file_id=g.file_id, k=cut.k, which=which) }}" width="240" loading="lazy" alt="{{ caption }}"><figcaption>{{ caption }}</figcaption></figure>{% endif %}{% endfor %}
+  </div>{% endif %}{% endfor %}
+  <p>Replaced files go to Sonarr&rsquo;s recycle bin.</p>
+  <div class="actions">
+    <form method="post" action="{{ url_for('verify_split', series_id=vp.id) }}">
+      <button type="submit" name="file" value="{{ g.file_id }}:{{ g.split.digest }}"><svg class="i"><use href="#i-play"></use></svg>Split and Reimport</button>
+    </form>
+    <form method="dialog"><button type="submit" class="secondary" autofocus>Cancel</button></form>
+  </div>
+</dialog>
+{%- endmacro %}
+
+{#- What Remove Subtitles asks before Bazarr deletes anything, for a season's ticked files. Its
+    button posts the season's form to the removal route; without a script the bar's own button
+    does that straight away. -#}
+{% macro unsub_dialog(s) -%}
+<dialog id="unsub-confirm-{{ s.number }}" class="confirm" aria-labelledby="unsub-confirm-{{ s.number }}-title">
+  <h2 id="unsub-confirm-{{ s.number }}-title">Remove Subtitles</h2>
+  <p>Bazarr deletes the subtitle files beside the selected videos.</p>
+  <div class="actions">
+    <button type="submit" form="picks-{{ s.number }}" formaction="{{ url_for('verify_unsub', series_id=vp.id) }}"><svg class="i"><use href="#i-x"></use></svg>Remove Subtitles</button>
+    <form method="dialog"><button type="submit" class="secondary" autofocus>Cancel</button></form>
+  </div>
+</dialog>
+{%- endmacro %}
+
+{#- A list ticked a row at a time (form.picks): the first column holds
+    each row's box, the bar above holds the one action, and base.html's script counts the ticks. -#}
+{% macro pick_all() -%}
+<input type="checkbox" class="pick-all" aria-label="Select All">
+{%- endmacro %}
+
+{% block body %}
+
+{% if done == "off" %}<p class="note"><svg class="i"><use href="#i-alert"></use></svg><span>
+  Not queued: Episode Verification is off. Turn it on in
+  <a href="{{ url_for('settings', _anchor='verify') }}">Settings</a>.</span></p>
+{% elif done == "unwritten" %}<p class="error"><svg class="i"><use href="#i-x"></use></svg><span>
+  Not queued: config directory is not writable.</span></p>
+{% elif done == "unknown" %}<p class="note"><svg class="i"><use href="#i-alert"></use></svg><span>
+  Not queued: season not listed from Sonarr.</span></p>
+{% elif done == "full" %}<p class="note"><svg class="i"><use href="#i-alert"></use></svg><span>
+  Not queued: too many waiting. Try again later.</span></p>
+{% elif done == "nomethods" %}<p class="note"><svg class="i"><use href="#i-alert"></use></svg><span>
+  Not queued: no methods selected.</span></p>
+{% elif done == "check" %}<p class="banner"><svg class="i"><use href="#i-check"></use></svg><span>
+  Queued.</span></p>
+{% elif done == "reimport" %}<p class="banner"><svg class="i"><use href="#i-check"></use></svg><span>
+  Reimport queued.</span></p>
+{% elif done == "split" %}<p class="banner"><svg class="i"><use href="#i-check"></use></svg><span>
+  Split queued.</span></p>
+{% elif done == "changed" %}<p class="note"><svg class="i"><use href="#i-alert"></use></svg><span>
+  Not queued: the split changed. Review it below.</span></p>
+{% elif done == "splitoff" %}<p class="note"><svg class="i"><use href="#i-alert"></use></svg><span>
+  Not queued: the splitter is off. Turn it on in
+  <a href="{{ url_for('settings', _anchor='split') }}">Settings</a>.</span></p>
+{% elif done == "none" %}<p class="note"><svg class="i"><use href="#i-alert"></use></svg><span>
+  Not queued: no episodes selected.</span></p>
+{% elif done == "invalid" %}<p class="note"><svg class="i"><use href="#i-alert"></use></svg><span>
+  Not queued: selection does not match the results.</span></p>
+{% elif done == "stop" %}<p class="banner"><svg class="i"><use href="#i-check"></use></svg><span>
+  Stop queued.</span></p>{% endif %}
+
+<p class="crumbs"><a href="{{ url_for('verify_page') }}">Episode Verification</a></p>
+<h1>{{ vp.title }}</h1>
+
+<div class="scroll">
+<table class="facts">
+  <thead class="vh-head"><tr><th>Field</th><th>Value</th></tr></thead>
+  <tbody>
+    <tr><td class="title-cell">Now</td>
+      <td data-label="Now">
+      {%- if vp.reimport and vp.reimport.state == "running" %}<span class="pill pill-new"><svg class="i"><use href="#i-play"></use></svg>Reimporting</span> {{ vp.reimport.step|cap }}{% if vp.reimport.said %}: {{ vp.reimport.said }}{% endif %}
+      {%- elif vp.check %}<span class="pill pill-new"><svg class="i"><use href="#i-play"></use></svg>Checking</span> {{ vp.progress }}
+      {%- elif vp.queued %}<span class="pill"><svg class="i"><use href="#i-clock"></use></svg>Waiting</span>
+      {%- elif vp.summary %}Checked {{ when(vp.summary.checked) }}
+      {%- else %}Not checked{% endif %}</td></tr>
+    {% for r in vp.stopped %}<tr><td class="title-cell">Reimport</td>
+      <td data-label="Reimport"><span class="pill pill-failed"><svg class="i"><use href="#i-x"></use></svg>Stopped</span> at {{ r.step }}: {{ r.said }}
+        <ul class="plain">{% for line in r.report %}<li>{{ line }}</li>{% endfor %}</ul>
+        <form method="post" action="{{ url_for('verify_dismiss', series_id=vp.id) }}"><input type="hidden" name="job" value="{{ r.job }}"><button type="submit" class="small secondary"><svg class="i"><use href="#i-x"></use></svg>Dismiss</button></form></td></tr>{% endfor %}
+    {% if vp.summary %}<tr><td class="title-cell">Found</td>
+      <td data-label="Found">{{ vp.total }} Episode{{ '' if vp.total == 1 else 's' }} &middot; {{ vp.summary.counts["matches"] }} Matches{% if vp.summary.by_subtitles %} ({{ vp.summary.by_subtitles }} by Subtitles Alone){% endif %}
+      &middot; {{ vp.summary.counts["looks like"] }} Misfiled
+      &middot; {{ vp.summary.counts["subtitles are"] }} Sub Mismatch
+      &middot; {{ vp.summary.counts["can't tell"] }} Unable to Determine{% if vp.summary.same_video %}
+      &middot; {{ vp.summary.same_video }} Same Video as Another{% endif %}</td></tr>{% endif %}
+  </tbody>
+</table>
+</div>
+
+<div class="actions">
+  <form method="post" action="{{ url_for('verify_check', series_id=vp.id) }}" class="inline" id="check-form">
+    <label for="verify-season" class="vh">Season</label>
+    <select name="season" id="verify-season">
+      <option value="" selected data-files="{{ vp.files_all }}">All</option>
+      {% for n in vp.seasons_listed %}<option value="{{ n }}" data-files="{{ vp.files_by_season.get(n, 0) }}">Season {{ n }}</option>{% endfor %}
+    </select>
+    <button type="submit"><svg class="i"><use href="#i-check"></use></svg>Check</button>
+  </form>
+  {% if vp.check or vp.queued %}
+  <form method="post" action="{{ url_for('verify_stop', series_id=vp.id) }}">
+    <button type="submit" class="secondary"><svg class="i"><use href="#i-x"></use></svg>Stop</button>
+  </form>
+  {% endif %}
+</div>
+
+{% if vp.methods %}{{ check_dialog("check-form", vp.methods, vp.rates, vp.same_share) }}{% endif %}
+
+{% if vp.seasons %}
+<p class="hint show-line">Show:
+  {% if vp.show == "all" %}<strong>All</strong>{% else %}<a href="{{ url_for('verify_series_page', series_id=vp.id, show='all') }}">All</a>{% endif %} &middot;
+  {% if vp.show == "problems" %}<strong>Mismatch Detected</strong>{% else %}<a href="{{ url_for('verify_series_page', series_id=vp.id, show='problems') }}">Mismatch Detected</a>{% endif %}</p>
+{% endif %}
+
+{#- Each season a region, open where it has a mismatch or is the only one: a long series' matches
+    ship closed, so their rows and pictures are not laid out or fetched until asked for. -#}
+{% for s in vp.seasons %}
+<details class="region season-region" id="season-{{ s.number }}"{% if s.open %} open{% endif %}>
+<summary><h2><svg class="i chev"><use href="#i-chev"></use></svg>Season {{ s.number }}<span class="count">{{ s.total }}</span></h2></summary>
+<p class="hint">Checked {{ when(s.checked) }} &middot; {{ s.total }} Episode{{ '' if s.total == 1 else 's' }} &middot; {{ s.counts["matches"] }} Matches
+&middot; {{ s.counts["looks like"] }} Misfiled &middot; {{ s.counts["subtitles are"] }} Sub Mismatch &middot; {{ s.counts["can't tell"] }} Unable to Determine
+{%- if s.twice %} &middot; {{ s.twice }} Same Video as Another File{% endif %}
+{%- if s.stt == "failed" %} <span class="pill pill-failed"><svg class="i"><use href="#i-x"></use></svg>Speech-to-Text Failed</span>{% endif %}</p>
+{%- set picks = s.movable or s.unsubbable %}
+{% if picks %}<form method="post" action="{{ url_for('verify_reimport' if s.movable else 'verify_unsub', series_id=vp.id) }}" class="picks" id="picks-{{ s.number }}">
+<div class="pick-bar">
+  <label class="pick-all-bar">{{ pick_all() }} Select All</label>
+  {% if s.movable %}<button type="submit" class="pick-act" data-pick="move" formaction="{{ url_for('verify_reimport', series_id=vp.id) }}"><svg class="i"><use href="#i-arrow"></use></svg>Reimport Selected<span class="pick-n"></span></button>{% endif %}
+  {% if s.unsubbable %}<button type="submit" class="pick-act{{ ' secondary' if s.movable }}" data-pick="unsub" formaction="{{ url_for('verify_unsub', series_id=vp.id) }}" data-dialog="unsub-confirm-{{ s.number }}"><svg class="i"><use href="#i-x"></use></svg>Remove Subtitles<span class="pick-n"></span></button>{% endif %}
+</div>
+{% endif %}
+<div class="scroll">
+<table class="verify">
+  <thead><tr>{% if picks %}<th class="pick">{{ pick_all() }}</th>{% endif %}<th>Episode</th><th>Resolved Episode</th><th>Verdict</th><th>Method</th><th>Still</th><th>Title Card</th><th>Audio</th><th>Subtitles</th></tr></thead>
+  <tbody>
+  {#- Each episode is two rows: its title and synopsis across the evidence columns, then the
+      evidence under its heads. The box and the Episode cell span them. -#}
+  {% for g in s.rows %}{% for e in g.rows %}
+  <tr class="ep-title {{ 'file-first' if loop.first else 'file-more' }}">
+    {% if picks and loop.first %}<td class="pick" rowspan="{{ 2 * g.rows|length }}">
+      {%- if g.movable %}<input type="checkbox" class="pick-box" name="move" value="{{ g.file_id }}" aria-label="Select {{ g.idents|join(' + ') }} to Reimport">{% endif %}
+      {%- if g.unsub == "ready" %}<input type="checkbox" class="pick-box" name="unsub" value="{{ g.file_id }}" aria-label="Select {{ g.idents|join(' + ') }} to Remove Subtitles">{% endif %}</td>{% endif %}
+    <td class="title-cell" rowspan="2" data-label="Episode"><span class="mono">{{ e.ident }}</span>
+      {%- if e.real and not e.real.same %}<br><span class="hint">Card: {% if e.real.other %}<span class="mono">{{ e.real.other }}</span> {% endif %}&ldquo;{{ e.real.text }}&rdquo;</span>{% endif %}
+      {%- if g.multi %}<br><span class="hint">Same file as {% for o in g.rows if o.ident != e.ident %}<span class="mono">{{ o.ident }}</span>{% if not loop.last %}, {% endif %}{% endfor %}</span>{% endif %}
+      {%- if e.file and loop.first %}<br><span class="hint">File: {{ e.file }}</span>{% endif %}
+      {%- if loop.first %}{{ file_notes(g) }}{% endif %}</td>
+    <td class="synopsis-cell" colspan="7" data-label="Title"><span class="ep-name">{% if e.plex %}<a href="{{ e.plex }}" target="_blank" rel="noopener noreferrer">{{ e.title }}</a>{% else %}{{ e.title }}{% endif %}</span>
+      {%- if e.synopsis %}<p class="description synopsis">{{ e.synopsis }}</p>{% endif %}</td>
+  </tr>
+  <tr class="ep-data">
+    <td class="resolved-cell" data-label="Resolved">{{ resolved(e, g, s.options) }}</td>
+    <td class="verdict-cell" data-label="Verdict">{{ pill(e.pill) }}{{ detail(e) }}
+      {%- if loop.first and g.unsub == "queued" %}<br><span class="pill"><svg class="i"><use href="#i-clock"></use></svg>Removal Queued</span>{% endif %}</td>
+    <td class="method-cell" data-label="Method">{% if e.method %}{{ e.method }}{% else %}<span class="hint">None</span>{% endif %}</td>
+    <td class="kind-cell still-cell" data-label="Still">
+      {%- if e.still_cell %}{{ says(e.still_cell) }}{% endif %}
+      {%- if "frame" in e.pictures or "still" in e.pictures %}<div class="pair">
+        {% if "frame" in e.pictures %}<figure><img src="{{ url_for('verify_picture', series_id=vp.id, episode_id=e.episode_id, which='frame') }}" width="160" loading="lazy" alt="{{ e.ident }}, this file&rsquo;s closest frame to TVDB&rsquo;s {{ e.ident }} still"><figcaption>This File</figcaption></figure>{% else %}<figure class="none"><figcaption>No Frame</figcaption></figure>{% endif %}
+        {% if "still" in e.pictures %}<figure><img src="{{ url_for('verify_picture', series_id=vp.id, episode_id=e.episode_id, which='still') }}" width="160" loading="lazy" alt="{{ e.ident }}, TVDB&rsquo;s still"><figcaption>TVDB {{ e.ident }}</figcaption></figure>{% endif %}
+      </div>{% endif %}
+      {%- if e.beside %}<div class="pair">
+        {% if "xframe" in e.pictures %}<figure><img src="{{ url_for('verify_picture', series_id=vp.id, episode_id=e.episode_id, which='xframe') }}" width="160" loading="lazy" alt="{{ e.ident }}, this file&rsquo;s closest frame to TVDB&rsquo;s {{ e.beside.ident }} still"><figcaption>This File</figcaption></figure>{% else %}<figure class="none"><figcaption>No Frame</figcaption></figure>{% endif %}
+        <figure><img src="{{ url_for('verify_picture', series_id=vp.id, episode_id=e.beside.episode_id, which='other') }}" width="160" loading="lazy" alt="{{ e.beside.ident }}, TVDB&rsquo;s still"><figcaption>TVDB {{ e.beside.ident }}</figcaption></figure>
+      </div>{% endif %}</td>
+    <td class="kind-cell card-cell" data-label="Title Card">
+      {%- if e.card_cell %}{{ says(e.card_cell) }}{% endif %}
+      {%- if "card" in e.pictures %}<div class="pair"><figure><img src="{{ url_for('verify_picture', series_id=vp.id, episode_id=e.episode_id, which='card') }}" width="160" loading="lazy" alt="{{ e.ident }}, the title card"><figcaption>Title Card</figcaption></figure></div>{% endif %}</td>
+    <td class="kind-cell" data-label="Audio">
+      {%- if e.audio_cell %}{{ says(e.audio_cell) }}{% endif %}</td>
+    <td class="kind-cell" data-label="Subtitles">
+      {%- if e.subtitles_cell %}{{ says(e.subtitles_cell) }}{% endif %}</td>
+  </tr>
+  {% endfor %}{% endfor %}
+  </tbody>
+</table>
+</div>
+{% if picks %}</form>{% endif %}
+{% if s.unsubbable %}{{ unsub_dialog(s) }}{% endif %}
+{% if vp.can_split %}{% for g in s.rows if g.split and g.split.state == "ready" %}{{ split_dialog(g) }}{% endfor %}{% endif %}
+</details>
+{% endfor %}
+
+{% endblock %}

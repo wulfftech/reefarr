@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Reefarr — Activity{% endblock %}
+{#- Reloads itself while a part is busy, as the fallback's page does: there is nothing here to
+    lose half-typed. -#}
+{% block head %}{% if ap.now %}<meta http-equiv="refresh" content="30">{% endif %}{% endblock %}
+
+{% macro when(stamp) -%}
+<time class="rel" datetime="{{ stamp }}" title="{{ stamp|local }}">{{ stamp|ago }}</time>
+{%- endmacro %}
+
+{% block body %}
+
+<h1>Activity</h1>
+
+{% if ap.now %}
+<div class="scroll">
+<table class="facts">
+  <thead class="vh-head"><tr><th>Part</th><th>Now</th></tr></thead>
+  <tbody>
+  {% for n in ap.now %}
+    <tr><td class="title-cell"><a href="{{ url_for(n.endpoint) }}">{{ n.name }}</a></td>
+      <td data-label="Now"><span class="pill pill-new"><svg class="i"><use href="#i-play"></use></svg>{{ n.state|cap }}</span> {{ n.progress }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+
+<nav class="tabs" aria-label="Show">
+  <a href="{{ url_for('activity') }}" {% if not ap.show %}aria-current="page"{% endif %}>All</a>
+  {%- for key, name in ap.parts %}
+  <a href="{{ url_for('activity', show=key) }}" {% if ap.show == key %}aria-current="page"{% endif %}>{{ name }}</a>
+  {%- endfor %}
+</nav>
+
+{% if ap.rows %}
+<div class="scroll">
+<table>
+  <thead><tr><th>When</th><th>Part</th><th>What</th></tr></thead>
+  <tbody>
+  {% for r in ap.rows %}
+  <tr>
+    <td class="nowrap" data-label="When">{{ when(r.at) }}</td>
+    <td class="nowrap" data-label="Part"><a href="{{ url_for(r.endpoint) }}">{{ r.name }}</a></td>
+    <td class="break" data-label="What">{% if r.pill %}<span class="pill {{ r.pill[1] }}"><svg class="i"><use href="#i-{{ r.pill[2] }}"></use></svg>{{ r.pill[0]|cap }}</span> {% endif %}{{ r.text|sentence }}{% if r.detail %} <span class="hint">{{ r.detail }}</span>{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if ap.pages > 1 %}
+<nav class="pages" aria-label="Activity Pages">
+  {% if ap.page > 2 %}<a class="btn small secondary" href="{{ url_for('activity', show=ap.show, page=1) }}">First</a>{% endif %}
+  {% if ap.page > 1 %}<a class="btn small secondary" href="{{ url_for('activity', show=ap.show, page=ap.page - 1) }}">Previous</a>{% endif %}
+  <span class="hint">Page {{ ap.page }} of {{ ap.pages }}</span>
+  {% if ap.page < ap.pages %}<a class="btn small secondary" href="{{ url_for('activity', show=ap.show, page=ap.page + 1) }}">Next</a>{% endif %}
+  {% if ap.page < ap.pages - 1 %}<a class="btn small secondary" href="{{ url_for('activity', show=ap.show, page=ap.pages) }}">Last</a>{% endif %}
+</nav>
+{% endif %}
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,219 @@
+# fixed, so a checkout in a folder of another name is still the same compose project
+# (compose names a project after its folder)
+name: reefarr
+
+services:
+  reefarr:
+    build: .
+    container_name: reefarr
+    # not just politeness — the daily yt-dlp refresh exits the process on purpose
+    # so a new one starts on the new version. without this it stays dead.
+    restart: unless-stopped
+    # tini as PID 1 rather than python. The download queue runs each download
+    # in a child process of its own, and a killed download's ffmpeg can outlive
+    # it: python as PID 1 never waits on a process it didn't start, so those
+    # would sit as zombies until the container went. tini reaps them. It also
+    # passes docker stop's SIGTERM on to python, which as PID 1 silently ignored
+    # it (it installs no handler, and PID 1 gets no default action), so a stop
+    # used to end in SIGKILL ten seconds later. It now ends the same way at
+    # once. Nothing waits on a graceful stop: a download interrupted by one
+    # resumes from its partial file when the loop comes back.
+    init: true
+    labels:
+      # locally built image, so there's nothing for watchtower to pull. it keeps
+      # itself current instead (see --no-refresh-ytdlp).
+      - com.centurylinklabs.watchtower.enable=false
+    environment:
+      # never in the yaml. put it in .env next to this file.
+      - SONARR_API_KEY=${SONARR_API_KEY:?SONARR_API_KEY is not set}
+      - TZ=${TZ:-Etc/UTC}
+      # optional: where to POST when a file gets stuck in staging. Only does
+      # anything once config.yml says notify: {enabled: true}. Same rule as the
+      # api key — .env, never the yaml. The web container doesn't get this: it
+      # never sends anything.
+      - NOTIFY_WEBHOOK_URL=${NOTIFY_WEBHOOK_URL:-}
+      # optional: the CuriosityStream login, for anybody who'd rather not type
+      # it into the Settings page. Set here, it beats the one stored there.
+      # Compose only reads .env to fill these in, so a variable not named here
+      # never reaches the container. This one downloads with it.
+      - CURIOSITYSTREAM_USERNAME=${CURIOSITYSTREAM_USERNAME:-}
+      - CURIOSITYSTREAM_PASSWORD=${CURIOSITYSTREAM_PASSWORD:-}
+      # the same, for 10 (10.com.au)
+      - TENPLAY_USERNAME=${TENPLAY_USERNAME:-}
+      - TENPLAY_PASSWORD=${TENPLAY_PASSWORD:-}
+    volumes:
+      - ./config:/config
+      # the staging dir. must be the same physical directory Sonarr sees at
+      # `sonarr_staging_dir` in config.yml, or the import silently does nothing.
+      - /media/downloads/reefarr:/staging
+    networks:
+      - arr
+    # json-file has no cap of its own and the host sets no docker-wide default,
+    # so a daemon that runs forever would grow this file forever too
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  reefarr-web:
+    build: .
+    container_name: reefarr-web
+    restart: unless-stopped
+    command: ["web", "--port", "8600"]
+    # tini as PID 1 here too, for the grab page's look-up. Each paste runs in a
+    # child of its own (probe-one) in its own process group, and at its budget
+    # the web process kills the group. Whatever the child had started, an
+    # ffmpeg or a yt-dlp helper, is then an orphan of PID 1, and python as PID 1
+    # never waits on a process it didn't start, so each timed-out paste would
+    # leave a zombie until the container went. tini reaps them. It also passes
+    # docker stop's SIGTERM on to python, which as PID 1 ignores it (no handler,
+    # no default action for PID 1), so a stop used to end in SIGKILL ten seconds
+    # later.
+    init: true
+    labels:
+      # same locally-built image as Reefarr above — nothing for watchtower to pull
+      - com.centurylinklabs.watchtower.enable=false
+    environment:
+      - SONARR_API_KEY=${SONARR_API_KEY:?SONARR_API_KEY is not set}
+      - TZ=${TZ:-Etc/UTC}
+      # the same CuriosityStream login as Reefarr above: this one offers the
+      # source on the add form only once a login is set, and checks it with it
+      - CURIOSITYSTREAM_USERNAME=${CURIOSITYSTREAM_USERNAME:-}
+      - CURIOSITYSTREAM_PASSWORD=${CURIOSITYSTREAM_PASSWORD:-}
+      # and 10's, for the same
+      - TENPLAY_USERNAME=${TENPLAY_USERNAME:-}
+      - TENPLAY_PASSWORD=${TENPLAY_PASSWORD:-}
+      # Plex, for the verification page's links to play each episode. Settings
+      # signs in without these; set here, they win. The token is a password to the
+      # Plex account; see plexauth.py
+      - PLEX_URL=${PLEX_URL:-}
+      - PLEX_TOKEN=${PLEX_TOKEN:-}
+      # Bazarr, for Settings to show .env's address and key as the ones in use (the key is never
+      # drawn); reefarr-episodemgr below is the one that calls Bazarr
+      - BAZARR_URL=${BAZARR_URL:-}
+      - BAZARR_API_KEY=${BAZARR_API_KEY:-}
+      # the names a reverse proxy serves this page under, comma-separated. Set, a request for
+      # any other public name is refused; an address, a name with no dot and a local one
+      # (.lan, .local, .home.arpa) always work. Empty, no name is checked
+      - REEFARR_WEB_HOSTS=${REEFARR_WEB_HOSTS:-}
+    volumes:
+      # config.yml only — this never touches the staging dir
+      - ./config:/config
+    ports:
+      # LAN/arr-network only, same trust level as Sonarr's own UI — it writes
+      # config.yml directly and there's no auth in front of it on purpose,
+      # so don't publish this beyond the LAN
+      - "8600:8600"
+    # healthy while the web process answers /healthz, a page that reads neither config.yml
+    # nor Sonarr (see reefarr/health.py): a process that is up and no longer answering
+    # shows as unhealthy in docker ps, where it used to show as up. Docker only marks it;
+    # nothing here restarts an unhealthy container
+    healthcheck:
+      test: ["CMD", "python", "-m", "reefarr.health", "web", "8600"]
+      interval: 1m
+      timeout: 15s
+      start_period: 1m
+      retries: 3
+    networks:
+      - arr
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  reefarr-fallback:
+    build: .
+    container_name: reefarr-fallback
+    restart: unless-stopped
+    command: ["fallback"]
+    # tini as PID 1 for the same reason as the other two: python as PID 1 ignores docker
+    # stop's SIGTERM, and a stop would end in SIGKILL ten seconds later. A run cut off this way
+    # loses nothing it has done: every grab is written down as it is made, and the next start
+    # says the run stopped part way
+    init: true
+    labels:
+      # same locally-built image as reefarr above
+      - com.centurylinklabs.watchtower.enable=false
+    environment:
+      - SONARR_API_KEY=${SONARR_API_KEY:?SONARR_API_KEY is not set}
+      # fallback.run_at is a time on this clock
+      - TZ=${TZ:-Etc/UTC}
+    volumes:
+      # config.yml to read, and .fallback.json to write. No staging mount: everything this
+      # grabs goes through Sonarr's own download client, never through this container
+      - ./config:/config
+    # healthy while .fallback.json has been written within 15 minutes, the rule the Quality
+    # fallback page uses to say it isn't answering (fallback.QUIET; see reefarr/health.py).
+    # It writes once a minute while it waits and after every search while it runs. The fetch
+    # loop above has no check: between cycles it sleeps up to an hour with nothing written
+    healthcheck:
+      test: ["CMD", "python", "-m", "reefarr.health", "fallback"]
+      interval: 1m
+      timeout: 15s
+      start_period: 2m
+      retries: 3
+    networks:
+      - arr
+
+  reefarr-episodemgr:
+    build: .
+    container_name: reefarr-episodemgr
+    restart: unless-stopped
+    # the splitter and episode verification, each in a process of its own under a supervisor
+    # (reefarr/episodemgr.py): either one ending stops the container, and this restarts both
+    command: ["episodemgr"]
+    # tini as PID 1, as the others: a stop mid-file is said as stopped there when it starts
+    # again, and the held copy in staging is where the original is
+    init: true
+    labels:
+      - com.centurylinklabs.watchtower.enable=false
+    environment:
+      - SONARR_API_KEY=${SONARR_API_KEY:?SONARR_API_KEY is not set}
+      - TZ=${TZ:-Etc/UTC}
+      # Bazarr, for Remove Subtitles on a file whose subtitles are another episode's
+      # (reefarr/bazarr.py): Bazarr blacklists and deletes them. Settings can set both
+      # instead; set here, each wins over Settings' and shows there as set in .env
+      - BAZARR_URL=${BAZARR_URL:-}
+      - BAZARR_API_KEY=${BAZARR_API_KEY:-}
+    volumes:
+      # config.yml to read; .split.json, its history, its measurements and .split.d/ and
+      # .verify.json, its asks, its cache and .verify.d/ to write
+      - ./config:/config
+      # the splitter's pieces and held copies go under .split/ in staging, a folder the fetch
+      # loop's staging sweep never looks into (it reads the top of staging only)
+      - /media/downloads/reefarr:/staging
+      # the library, read-only, at the path Sonarr has it: a path Sonarr gives is this
+      # container's path, and every change to the library is Sonarr's own import. Verification
+      # reads the files and the subtitle files beside them and changes nothing; a reimport the
+      # operator asks for changes the library through Sonarr's import, never here
+      - /media/tv:/tv:ro
+    # measuring a file decodes a few minutes of it, a cut copies it, and a check decodes keyframes
+    # and cuts audio: the two daemons now share two CPUs, so library work as a whole is capped at
+    # 2 and not 4, and gets the lowest share, so the fetch loop's downloads and Plex come first.
+    # Speech-to-text is the GPU's, elsewhere (verify.stt_url)
+    cpus: 2
+    cpu_shares: 256
+    # healthy only while both .split.json and .verify.json have been written within their own
+    # QUIET windows, 15 and 45 minutes (reefarr/health.py)
+    healthcheck:
+      test: ["CMD", "python", "-m", "reefarr.health", "episodemgr"]
+      interval: 1m
+      timeout: 15s
+      start_period: 2m
+      retries: 3
+    networks:
+      - arr
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  # join the arr stack's existing network so http://sonarr:8989 resolves and the
+  # traffic never leaves the docker host
+  arr:
+    external: true
+    name: arr_default

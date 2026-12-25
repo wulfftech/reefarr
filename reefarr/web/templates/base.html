@@ -1,0 +1,1835 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>{% block title %}Reefarr{% endblock %}</title>
+{% block head %}{% endblock %}
+<link rel="preload" href="{{ url_for('static', filename='fonts/archivo-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+{#- The tab is part of the design too, and a missing one logs a 404 on every
+    page load. Inline data URI rather than a file: no extra request, nothing to
+    keep in step. Three bars descending, the same mark as the rail's nav icon. -#}
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23121110'/%3E%3Cg stroke='%23f28c38' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M5 8h14M5 12h14M5 16h8'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+/* ---------------------------------------------------------------------------
+   Self-hosted, because this UI runs on a LAN and a font that needs the WAN is
+   a font that vanishes the day the internet does. Latin subset only: 60KB for
+   both faces, against ~180KB for every subset Google ships.
+   --------------------------------------------------------------------------- */
+@font-face {
+  font-family: "Archivo";
+  src: url("{{ url_for('static', filename='fonts/archivo-latin.woff2') }}") format("woff2");
+  font-weight: 400 700;                 /* one variable file covers the range */
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Fragment Mono";
+  src: url("{{ url_for('static', filename='fonts/fragment-mono-latin.woff2') }}") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Dark from the use scene, not the category: this sits in a tab between
+     Sonarr and Plex on a desk at night. A warm near-black with one orange,
+     the operator's choice from four mocked schemes. */
+  --bg:          #121110;
+  --surface:     #1b1917;   /* rail, toolbar, table head — the second layer */
+  --surface-2:   #272421;   /* raised: hover, current nav item, code */
+  --line:        #2e2a26;
+  --line-strong: #433d37;
+  /* the edge of anything that takes input: 3.7:1 on --bg */
+  --control:     #756c62;
+
+  --ink:       #f2eee9;
+  --ink-dim:   #beb6ac;     /* 9.4:1 on --bg */
+  --ink-faint: #9b9287;     /* 6.2:1, and 5.0:1 on --surface-2 — the floor for anything that is text */
+
+  /* One accent, for primary action and current selection. Not for decoration,
+     and never for data. */
+  --accent:      #f28c38;
+  --accent-ink:  #1c0f04;
+  --accent-dim:  #8a5126;   /* state only, never a fill */
+  --accent-lift: #ffa863;   /* hover */
+  /* a measurement, which asks for nothing: how much of a series is on disk */
+  --bar:         #8c8378;
+
+  /* Standardised state vocabulary. These never decorate; every one of them is
+     also carried by a drawn mark and a word, so the page survives being read
+     without colour at all. */
+  --ok:   #62c48c;
+  --warn: #e6d04e;
+  --bad:  #f26d78;
+  /* the same three hues lightened to carry text on their own tinted grounds.
+     As bare hex nothing tied them to the hue they belong to. */
+  --ok-ink:   #9bd9b6;
+  --warn-ink: #eede8a;
+  --bad-ink:  #f8a8af;
+  /* each state's ground and edge, for banners and pills */
+  --ok-fill:   #62c48c18;  --ok-edge:   #62c48c59;
+  --warn-fill: #e6d04e16;  --warn-edge: #e6d04e59;
+  --bad-fill:  #f26d7818;  --bad-edge:  #f26d7859;
+
+  /* one step above --line-strong, for the hover edge of an interactive border */
+  --line-hover: #918779;
+  /* the two tints that lift a surface off its own ground */
+  --lift:      #ffffff06;   /* a hovered row */
+  --lift-more: #ffffff10;   /* code on a tinted banner */
+
+  --font-ui: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Fragment Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  /* 240px at the default root size, and rem so it moves with the reader's.
+     The column inside it for a label and its count is this minus four 0.6rem
+     pads, the 0.6rem gap and the 1em icon: 177px. The widest item is
+     "Episode verification" at 14px/600 (127.7px in Archivo, the weight the
+     current route takes), the 0.6rem gap and a warning count at its widest,
+     the alert mark and "99+" (36.4px): 173.7px. At 13.5rem that item wrapped
+     to two lines with a one-figure count, which is what the counts cost; the
+     approved mock's rail was 236px for the same reason. Before the counts the
+     widest was "Add from Sonarr", 149.3px, and at the old 208px it
+     wrapped too — on /discover and nowhere else, the one page where it was
+     also the item carrying the accent rule. px against rem type was the other
+     half of that: at an 18px browser default the same label wrapped at 400
+     too, on every page. Both sides are rem now, so neither can drift past the
+     other. */
+  --rail: 15rem;
+  --rail-gap: 2rem;
+  --radius: 5px;
+  --ease: cubic-bezier(.2, .8, .3, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { background: var(--bg); }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 0.875rem;              /* 14px — desktop tool density */
+  line-height: 1.55;
+  /* Figures are compared down columns everywhere in this app, so they line up
+     everywhere by default rather than in the places somebody remembered. */
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* --- the surfaces nobody draws, which ship with browser defaults and belong
+       to no design system ------------------------------------------------- */
+::selection { background: var(--accent-dim); color: #fff; }
+:root { caret-color: var(--accent); accent-color: var(--accent); }
+* { scrollbar-color: var(--line-strong) transparent; scrollbar-width: thin; }
+::-webkit-scrollbar { width: 11px; height: 11px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border: 3px solid var(--bg);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--line-hover); }
+
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a:hover { color: var(--accent-lift); }
+
+/* One focus ring, visible on every surface in the palette, and only for
+   keyboard users — a mouse click that draws a ring looks like an error. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+:focus:not(:focus-visible) { outline: none; }
+
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.i { width: 1em; height: 1em; flex: 0 0 auto; vertical-align: -0.125em; }
+
+/* --- shell ----------------------------------------------------------------- */
+.app { display: flex; min-height: 100vh; align-items: flex-start; }
+
+.rail {
+  width: var(--rail);
+  flex: 0 0 var(--rail);
+  align-self: stretch;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+  padding: 1.15rem 0.6rem 2rem;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+.rail .mark {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  text-decoration: none;
+  padding: 0 0.6rem 1.1rem;
+}
+.rail .mark:hover { color: var(--ink); }
+.rail .mark b { font-weight: 600; }
+
+.rail a.nav {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.44rem 0.6rem;
+  margin-bottom: 1px;
+  border-radius: var(--radius);
+  color: var(--ink-dim);
+  text-decoration: none;
+  transition: background 160ms var(--ease), color 160ms var(--ease);
+}
+.rail a.nav .i { color: var(--ink-faint); transition: color 160ms var(--ease); }
+.rail a.nav:hover { background: var(--surface-2); color: var(--ink); }
+.rail a.nav:hover .i { color: var(--ink-dim); }
+/* Current route carries three signals, only one of which is colour: a lifted
+   ground, a heavier weight, and aria-current for anything reading the page. */
+.rail a.nav[aria-current="page"] {
+  background: var(--surface-2);
+  color: var(--ink);
+  font-weight: 600;
+  /* Exactly 1px: the craft floor refuses a coloured left border above that on
+     a list item, and a nav item is one. Four signals carry the current route
+     and only one of them is colour. */
+  border-left: 1px solid var(--accent);
+  padding-left: calc(0.6rem - 1px);
+}
+.rail a.nav[aria-current="page"] .i { color: var(--accent); }
+/* What waits on a page, at the end of its link: a count in mono, as every count
+   in the build is. Faint at rest, which is 4.85:1 on the rail; dim on the
+   current item, because faint on its lifted ground measures under 4.5:1. A
+   count that wants somebody is warning ink with the alert mark before it, so it
+   is told apart in greyscale too. */
+.rail a.nav .n {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--ink-faint);
+}
+.rail a.nav[aria-current="page"] .n { color: var(--ink-dim); }
+.rail a.nav .n.due, .rail a.nav .n.due .i { color: var(--warn); }
+.rail a.nav .n .i { width: 0.9em; height: 0.9em; }
+
+.main {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 var(--rail-gap) 4rem;
+}
+.rail-wrap { max-width: 1180px; }
+
+/* --- the status strip: the same two facts in the same place on every page --- */
+.strip {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 1.75rem;
+  font-size: 0.8125rem;
+  color: var(--ink-dim);
+}
+/* what the tick repaints. It wraps at every width, fact by fact: with a
+   button beside it there are widths above 860px where one line no longer
+   holds, and a flex row that cannot wrap squeezes each fact into a column of
+   words. (No button's label in these comments: a page's tests look for those
+   words.) */
+.strip-now { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.75rem; flex: 1 1 auto; min-width: 0; }
+/* The tracked-series page's button that runs every series: the strip's one
+   primary button, after the next-run clock it pulls forward. While it waits
+   for the loop it is a line saying so, the way a row's button is. */
+.strip-run { margin: 0; flex: none; }
+.strip-asked { display: inline-flex; align-items: center; gap: 0.4rem; flex: none; white-space: nowrap; }
+.strip-asked .i { color: var(--ink-faint); }
+.strip .state { display: flex; align-items: center; gap: 0.45rem; color: var(--ink); }
+.strip .state .i { color: var(--ink-faint); }
+.strip .state.live .i { color: var(--accent); }
+.strip .state.late .i { color: var(--warn); }
+/* --line-strong is a rule colour; as a glyph it measured 1.8:1 */
+.strip .sep { color: var(--ink-faint); }
+.strip .right { margin-left: auto; white-space: nowrap; }
+.strip .meter {
+  flex: 0 1 180px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+.strip .meter > span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  /* the one authored moment in the build: the only thing on the page that is
+     genuinely moving while you watch it */
+  transition: width 600ms var(--ease);
+}
+
+/* --- type ----------------------------------------------------------------- */
+h1 {
+  font-size: 1.4375rem;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.3rem;
+}
+h2 {
+  font-size: 1.1875rem;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.014em;
+  /* more room above than below, so a heading belongs to what follows it */
+  margin: 2.5rem 0 0.75rem;
+}
+h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.008em;
+  margin: 1.75rem 0 0.5rem;
+}
+p { margin: 0 0 0.85rem; }
+/* prose, unlike data, has a measure */
+/* a hint carrying a <details> has to be a div — <details> is flow content and
+   <p> takes only phrasing — so the measure is bound to both */
+.lede, p.hint, div.hint { max-width: 68ch; }
+.hint { color: var(--ink-dim); font-size: 0.8125rem; }
+.hint a { color: var(--accent); }
+/* a file name is one long word; without this it widens its cell past the page on a phone */
+td .hint { overflow-wrap: anywhere; }
+code, .mono, kbd {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+code, kbd {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 0.05em 0.35em;
+}
+/* --- banners -------------------------------------------------------------- */
+.banner, .error, .note {
+  display: flex;
+  gap: 0.55rem;
+  align-items: flex-start;
+  padding: 0.6rem 0.85rem;
+  border-radius: var(--radius);
+  border: 1px solid;
+  margin: 0 0 1.1rem;
+  font-size: 0.8125rem;
+  max-width: 80ch;
+}
+.banner { background: var(--ok-fill); border-color: var(--ok-edge); color: var(--ink); }
+.banner .i { color: var(--ok); }
+.error { background: var(--bad-fill); border-color: var(--bad-edge); color: var(--ink); }
+.error .i { color: var(--bad); }
+.note { background: var(--warn-fill); border-color: var(--warn-edge); color: var(--ink); }
+.note .i { color: var(--warn); }
+h1 + .note { margin-top: 0.75rem; }
+.banner code, .error code, .note code { background: var(--lift-more); }
+/* files the staging sweep could not hand over: the note, with a problem row each */
+.staging-stuck p { margin: 0 0 0.35rem; }
+.staging-stuck .i { flex-shrink: 0; margin-top: 0.15rem; }
+
+/* --- tables --------------------------------------------------------------- */
+/* Positioned, so the visually hidden words inside a table (.vh, which is
+   absolute) are placed and clipped by this box. Placed by the page instead,
+   a word in a cell scrolled off to the right sat past the window's edge and
+   gave the whole page a sideways scrollbar. */
+.scroll { margin: 0 0 1rem; position: relative; }
+@media (max-width: 1100px) {
+  /* Narrow enough that the columns stop fitting: let the table scroll inside
+     its own box rather than the page scrolling sideways under the reader.
+     Above this width there is no scrollport, which is what lets the table head
+     stick to the viewport instead of to a box that never moves. */
+  .scroll { overflow-x: auto; }
+  .scroll > table { min-width: 46rem; }
+}
+/* The tracked-series table carries more columns than any other (a box to
+   tick, the fortnight's strip), and under about 1280px they left the Series
+   column, the one with the reason in it, three words wide. So it scrolls
+   sooner than the rest. Its least width fits the 966px box a 1280px window
+   leaves beside the rail (measured 2026-12-20): at 62rem it was 26px over, and
+   the action column sat under the fade on the commonest desk width. */
+@media (max-width: 1280px) {
+  .scroll.tracked-scroll { overflow-x: auto; }
+  .scroll.tracked-scroll > table { min-width: 60rem; }
+}
+/* A verification table is wider than the box beside the rail at most desk
+   widths: it scrolls in its own box at every width. */
+.scroll:has(> table.verify) { overflow-x: auto; }
+/* The edge of a scrolling table with more table past it fades to the ground,
+   so a column off to the side is seen to be there. The script at the foot
+   says which edge (data-more) as the box scrolls and as the window changes,
+   and says none for a box that is not scrolling; with no script there is no
+   fade and the table scrolls as before. A fade and not a scroll shadow: the
+   sticky head owns the build's one shadow. A mask reads only alpha, so its
+   colour is no colour at all.
+
+   The head does not stick while the box scrolls sideways. */
+.scroll[data-more="right"] {
+  -webkit-mask-image: linear-gradient(to left, transparent, black 2.5rem);
+  mask-image: linear-gradient(to left, transparent, black 2.5rem);
+}
+.scroll[data-more="left"] {
+  -webkit-mask-image: linear-gradient(to right, transparent, black 2.5rem);
+  mask-image: linear-gradient(to right, transparent, black 2.5rem);
+}
+.scroll[data-more="both"] {
+  -webkit-mask-image: linear-gradient(to right, transparent, black 2.5rem, black calc(100% - 2.5rem), transparent);
+  mask-image: linear-gradient(to right, transparent, black 2.5rem, black calc(100% - 2.5rem), transparent);
+}
+table { width: 100%; border-collapse: collapse; }
+thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface);
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-dim);
+  padding: 0.5rem 0.7rem;
+  border-bottom: 1px solid var(--line-strong);
+  /* offset and blur, so the head reads as above the rows rather than beside */
+  box-shadow: 0 1px 0 var(--line-strong), 0 6px 12px -8px #00000099;
+  white-space: nowrap;
+}
+tbody td {
+  padding: 0.6rem 0.7rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+/* A two-column table of facts: its head names the columns for a screen reader
+   and is drawn for nobody, and the values stay near their labels. */
+thead.vh-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+table.facts, table.narrow { max-width: 56rem; }
+table.facts .title-cell { width: 14rem; }
+table.facts tbody tr:first-child td { border-top: 1px solid var(--line); }
+/* no zebra: hairlines already separate the rows, and stripes fight the pills */
+tbody tr { transition: background 120ms var(--ease); }
+tbody tr:hover { background: var(--lift); }
+td.num { text-align: right; white-space: nowrap; }
+thead th.num { text-align: right; }
+td.act { text-align: right; white-space: nowrap; width: 1%; }
+td.act form { margin: 0; display: inline-block; }
+.nowrap { white-space: nowrap; }
+/* a release name: one word to the browser when it is all dots, and a table column wide enough
+   for it pushes the rest of the row off the page */
+.break { overflow-wrap: anywhere; }
+.title-cell { font-weight: 500; }
+
+/* Up to three links can land on one row of Manage shows — the catalogue's
+   page, TVDB's record and Sonarr's — so the reason the flex row's title was ink
+   rather than accent applies three times over: a page of 240 underlined blue
+   links is a page nobody can scan. Same treatment, moved into the cell, and
+   these rules are now the only place it is written: the last flex row became a
+   table (alternate_cells) and its own copy of this went with it. A .btn in an
+   action cell keeps its own colour, which is why this steps around one rather
+   than resetting it. */
+tbody td a:not(.btn) { color: var(--ink); text-decoration: none; }
+tbody td a:not(.btn):hover { color: var(--accent); text-decoration: underline; }
+/* In a table of facts a link is an action (Change, Settings), not a name, so it
+   takes the accent, as a link in a hint does. */
+table.facts td a:not(.btn) { color: var(--accent); }
+table.facts td a:not(.btn):hover { color: var(--accent-lift); }
+tbody td a:not(.btn) .i {
+  color: var(--ink-faint);
+  opacity: 0;
+  transition: opacity 140ms var(--ease);
+}
+tbody tr:hover td a:not(.btn) .i,
+tbody td a:not(.btn):focus-visible .i { opacity: 1; }
+
+/* A column header that is also a control. Header ink at rest, because a row of
+   blue underlined links across a table head reads as five more actions than
+   the table has. The sorted column is the one that brightens.
+
+   The chevron is what says "this one sorts" — drawn on every sortable header,
+   inheriting the header's own ink so it stays quiet, pointing sideways until a
+   column is sorted and rotating when one is. It is the same symbol a
+   disclosure rotates; no new symbol. Drawn on the active column alone it said
+   only which way the table was ordered, and Manage shows carries four tables
+   whose head rows read alike with the headers of three of them inert — so a
+   control and a label were the same pixels until a pointer was on one. */
+thead th a {
+  color: inherit;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+thead th a:hover { color: var(--ink); }
+thead th[aria-sort] { color: var(--ink); }
+thead th .chev { transition: transform 160ms var(--ease); }
+thead th[aria-sort="ascending"] .chev { transform: rotate(-90deg); }
+thead th[aria-sort="descending"] .chev { transform: rotate(90deg); }
+
+/* Pagination. Nothing is held back from the add-from-sources table any more,
+   so this is the whole of how a reader reaches row 500. A control that does not
+   apply is left out rather than drawn disabled — the platform has no disabled
+   anchor, and "First" on page 2 is "Previous" wearing a different word. */
+.pages {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0.85rem 0 1.75rem;
+}
+
+/* TVDB calling the show something else is the one thing on a row worth a
+   second look — it is how a wrong match gets spotted — so it is the only part
+   rendered in full ink. A count is a measurement, so it takes the fixed-pitch
+   face. Both were scoped to the flex row once and belong to the tables now. */
+.tvdb { font-family: var(--font-mono); font-size: 0.75rem; color: var(--ink-faint); }
+.renamed { color: var(--ink); font-weight: 500; }
+
+/* ...which needs a ground to be full ink *against*, and in a table cell there
+   is not one by default. In the flex row the worklists used to be, this sat in
+   dim ink at 13px — so the emphasis was a real step and a colour one, which is
+   what survives greyscale. Dropped into a `td` where the cell is body ink and
+   the link rule above hands every anchor --ink, both halves of the signal went
+   and what was left was a 100-weight step on 14px text, across a hundred rows
+   of a page whose stated job is catching the wrong one. So the TVDB column
+   gets the dim ground back and the name that disagrees is the only thing in
+   it at full ink. Base, then the emphasis, then hover: three selectors at the
+   same specificity, so the order is what decides, and hover has to win on
+   both kinds of name. */
+tbody td.tvdb-cell,
+tbody td.tvdb-cell a:not(.btn) { color: var(--ink-dim); }
+tbody td.tvdb-cell a.renamed { color: var(--ink); }
+tbody td.tvdb-cell a:not(.btn):hover { color: var(--accent); }
+
+/* --- state pills ---------------------------------------------------------- */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.1rem 0.45rem 0.1rem 0.35rem;
+  border-radius: 3px;
+  border: 1px solid;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  margin: 0 0.25rem 0.2rem 0;
+  background: var(--surface-2);
+  border-color: var(--line-strong);
+  color: var(--ink-dim);
+}
+.pill .i { width: 0.85em; height: 0.85em; }
+.pill-grabbed, .pill-dry-run, .pill-x265 { background: var(--ok-fill); border-color: var(--ok-edge); color: var(--ok-ink); }
+/* killed is a video that went over the download queue's cap: a problem, so it
+   is red with the rest of them */
+.pill-rejected, .pill-parse-mismatch, .pill-unimported, .pill-failed, .pill-refused, .pill-killed { background: var(--bad-fill); border-color: var(--bad-edge); color: var(--bad-ink); }
+/* queue-full is budget's twin: found, and held back for want of a place.
+   queued, downloading and a manual cancelled have no semantic weight and stay
+   on the resting style, told apart by their mark and their word */
+/* x264 is the quality fallback's grab that is still waiting for its x265: in, and not yet
+   what was wanted, which is the same thing amber says about budget */
+.pill-budget, .pill-queue-full, .pill-x264 { background: var(--warn-fill); border-color: var(--warn-edge); color: var(--warn-ink); }
+/* In the catalogue now, absent at the previous scan — Manage shows' one list.
+   The accent, because this is the only pill on the site that is not a verdict
+   about a download: nothing is wrong with these rows, they are simply the ones
+   worth looking at first, which is the same thing the accent says everywhere
+   else here. It carries the word "New" and they sort to the top of the list, so
+   the colour is the third way of saying it rather than the only one. */
+.pill-new { background: #f28c3818; border-color: #f28c3859; color: var(--accent-lift); }
+
+/* --- progress rules ------------------------------------------------------- */
+.bar {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+  margin-top: 0.35rem;
+  min-width: 72px;
+}
+/* One neutral fill, complete or not: the figure above says which, and a colour
+   on every row would be asking for attention nothing here needs. 3.8:1 against
+   its own track. */
+.bar > span { display: block; height: 100%; background: var(--bar); border-radius: 999px; }
+
+/* --- disclosure ----------------------------------------------------------- */
+details { margin: 0.35rem 0 0; }
+summary {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  /* 24px to hit: "Show 14 More" and "12 Still Missing" were 20px (UI review T4) */
+  min-height: 1.5rem;
+  gap: 0.35rem;
+  color: var(--ink-dim);
+  font-size: 0.8125rem;
+  list-style: none;
+  border-radius: 3px;
+  transition: color 140ms var(--ease);
+}
+summary::-webkit-details-marker { display: none; }
+summary:hover { color: var(--ink); }
+summary .chev { transition: transform 160ms var(--ease); color: var(--ink-faint); }
+details[open] > summary { color: var(--ink); }
+details[open] > summary .chev { transform: rotate(90deg); }
+details.quiet > summary { color: var(--ink-faint); }
+details.quiet[open] > summary { color: var(--ink-dim); }
+details > .body { padding: 0.4rem 0 0.3rem 1.1rem; }
+details.season { margin-left: 1rem; }
+
+/* --- a source region -------------------------------------------------------
+   A whole section of a page behind one summary. On Manage shows these are the
+   two supporting sections — the arrivals and the Sonarr-side worklist — and
+   they ship closed, which is why the count in the summary is load-bearing: a
+   click that tells you nothing is not a disclosure.
+
+   These regions are the page's structure, so the summary holds a real heading
+   rather than looking like one — collapsing a section should not cost the page
+   its outline, and the heading takes the section's own rank. Everything else
+   on the line is the same disclosure as anywhere else: the chevron, the ink
+   shift on open, no enclosure.
+
+   No max-width: the body holds a table now, and tables run to the content
+   rail (a table in a 58rem region beside one at 1180px is two tables). */
+/* the Episode splitter's pictures either side of a cut: evidence for an approval, not decoration,
+   so they sit in the row they belong to at a fixed width, and a missing one is said in words */
+.frames { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.35rem 0 0; }
+.frames figure { margin: 0; }
+.frames img { display: block; width: 240px; max-width: 100%; height: auto; border-radius: 3px;
+  border: 1px solid var(--line); background: var(--surface); }
+.frames figcaption { color: var(--ink-faint); font-size: 0.8125rem; margin-top: 0.2rem; }
+/* Episode verification: the series picker, the buttons that each post a form of their own, each
+   kind of evidence a column, and the description with the words the dialogue has too marked. The
+   mark is weight and an underline in the accent, not a highlighter: it is read beside a still */
+.picker input[type="search"], .picker select { display: block; width: 100%; max-width: 32rem; }
+.picker select { margin-top: 0.35rem; }
+.crumbs { margin: 0 0 0.25rem; font-size: 0.875rem; }
+.actions form { margin: 0; display: flex; gap: 0.6rem; align-items: center; }
+.actions select { margin-top: 0; width: auto; }
+/* Settings' tabs: a ruled row of words, the open one in full ink over an accent rule */
+nav.tabs { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin: 1.25rem 0 0;
+  border-bottom: 1px solid var(--line); }
+nav.tabs a { padding: 0.6rem 0; margin-bottom: -1px; color: var(--ink-dim); text-decoration: none;
+  border-bottom: 2px solid transparent; }
+nav.tabs a:hover { color: var(--ink); }
+nav.tabs a[aria-current] { color: var(--ink); font-weight: 600; border-bottom-color: var(--accent); }
+.tabpanel { margin-top: 1.25rem; }
+.tabpanel[hidden] { display: none; }
+#panel-providers:not([hidden]) { display: grid; gap: 0 2rem; align-items: start;
+  grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr)); }
+ul.plain { list-style: none; margin: 0; padding: 0; }
+td.splits { min-width: 17rem; }
+/* Episode verification: an episode a row, the rows of one file joined by a hairline instead of the
+   table's rule; a picture of the file set beside the TVDB still it is compared with */
+/* an episode's title and synopsis are a row of their own (tr.ep-title) */
+table.verify td.title-cell { width: 13rem; min-width: 10rem; }
+table.verify td.resolved-cell { width: 15rem; min-width: 11rem; }
+table.verify tr.ep-title td.synopsis-cell { border-bottom: none; padding-bottom: 0.15rem; }
+table.verify .ep-name { font-weight: 600; color: var(--ink); }
+table.verify td.synopsis-cell .synopsis { max-width: 68ch; }
+/* a kind's column holds an episode, or two ("3x21 + 3x22") on one line */
+table.verify td.kind-cell { min-width: 7rem; white-space: nowrap; }
+/* the Show line sits apart from the buttons above it */
+p.show-line { margin-top: 1.5rem; }
+table.verify tr.file-more td { border-top: 1px dashed var(--line); }
+.pair { display: grid; grid-template-columns: repeat(2, 160px); gap: 0.5rem; }
+/* pictures under their verdict, one 160px wide */
+table.verify td.kind-cell .pair { grid-template-columns: 160px; margin-top: 0.5rem; }
+table.verify td.still-cell, table.verify td.card-cell { min-width: calc(160px + 1.4rem); }
+table.verify td.verdict-cell { min-width: 9rem; }
+/* "Still + Audio" on one line */
+table.verify td.method-cell { min-width: 8rem; }
+table.verify select.reimport-target { display: block; width: 100%; }
+/* the verify table takes the whole width of the window: five columns, two of them pictures, are
+   cramped inside the 1180px rail the other pages read in */
+.rail-wrap:has(table.verify) { max-width: none; }
+@media (max-width: 860px) {
+  .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  table.verify td.still-cell, table.verify td.card-cell, table.verify td.title-cell, table.verify td.verdict-cell, table.verify td.method-cell, table.verify td.resolved-cell, table.verify td.kind-cell { min-width: 0; width: auto; }
+}
+.pair + .pair { margin-top: 0.6rem; }
+.pair figure { margin: 0; }
+.pair img { display: block; width: 100%; height: auto; border-radius: 3px; border: 1px solid var(--line);
+  background: var(--surface); }
+.pair figcaption { color: var(--ink-faint); font-size: 0.8125rem; margin-top: 0.2rem; }
+.pair figure.none { display: grid; place-items: center; aspect-ratio: 16 / 9; border: 1px dashed var(--line);
+  border-radius: 3px; }
+td.splits li + li { margin-top: 0.45rem; }
+td.splits .hint { display: block; }
+.description { margin: 0.4rem 0 0; color: var(--ink-dim); max-width: 40rem; }
+.description mark { background: none; color: var(--ink); font-weight: 600;
+  border-bottom: 1px solid var(--accent); }
+td .synopsis { font-size: 0.875rem; font-weight: 400; }
+details.region { margin: 1.75rem 0 0; }
+details.region > summary { display: block; padding: 0; }
+/* full ink open or closed: these are sections, peers of the plain <h2>s */
+details.region > summary > h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0 0.1rem 0.4rem;
+  border-bottom: 1px solid var(--line-strong);
+  color: var(--ink);
+  transition: border-color 140ms var(--ease);
+}
+details.region > summary:hover > h2 { border-bottom-color: var(--line-hover); }
+/* a count is a measurement, so it takes the fixed-pitch face */
+details.region > summary > h2 .count {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+/* the rows carry their own rules and their own inset; the body adds neither */
+details.region > .body { padding: 0; }
+details.region > .body > .hint { margin: 0.7rem 0 0; }
+
+.problem {
+  font-size: 0.8125rem;
+  color: var(--ink-dim);
+  padding: 0.15rem 0;
+  font-variant-numeric: tabular-nums;
+}
+.problem .id { font-family: var(--font-mono); color: var(--ink); }
+/* Fetch now, at the end of an episode's row: on the same line, as quiet as the row */
+.problem form.inline { display: inline; margin-left: 0.5rem; }
+
+/* --- buttons -------------------------------------------------------------- */
+button, .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.8125rem;
+  padding: 0.42rem 0.85rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease);
+}
+button:hover, .btn:hover { background: var(--accent-lift); border-color: var(--accent-lift); color: var(--accent-ink); }
+button:active, .btn:active { background: var(--accent-dim); border-color: var(--accent-dim); }
+button.secondary, .btn.secondary {
+  background: transparent;
+  border-color: var(--control);
+  color: var(--ink-dim);
+}
+button.secondary:hover, .btn.secondary:hover {
+  background: var(--surface-2);
+  border-color: var(--line-hover);
+  color: var(--ink);
+}
+button.small, .btn.small { padding: 0.24rem 0.6rem; font-size: 0.75rem; }
+button[disabled], button[disabled]:hover {
+  background: var(--surface-2);
+  border-color: var(--line);
+  color: var(--ink-faint);
+  cursor: not-allowed;
+}
+.btn.link {
+  background: none;
+  border: none;
+  color: var(--ink-dim);
+  padding: 0.24rem 0;
+  font-weight: 500;
+}
+.btn.link:hover { background: none; color: var(--ink); }
+.actions { display: flex; gap: 0.6rem; align-items: center; margin-top: 1.5rem; }
+/* verifypage.correct */
+.score { font-weight: 600; }
+.score.good { color: var(--ok-ink); }
+.score.fair { color: var(--warn-ink); }
+.score.bad { color: var(--bad-ink); }
+fieldset.methods { display: grid; gap: 0.4rem; margin: 0; padding: 0; }
+.estimate { margin-top: 1rem; }
+.status-row { display: flex; gap: 0.6rem; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+
+/* --- forms ---------------------------------------------------------------- */
+fieldset {
+  border: none;
+  border-top: 1px solid var(--line);
+  margin: 2.25rem 0 0;
+  padding: 1.1rem 0 0;
+}
+legend {
+  padding: 0 0.5rem 0 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+label { display: block; margin-top: 1rem; font-weight: 600; font-size: 0.8125rem; }
+label .hint {
+  display: block;
+  font-weight: 400;
+  margin-top: 0.15rem;
+  /* the field's own width, not the page's: a hint running to 1160px over a
+     34rem input is two different documents stacked on each other */
+  max-width: 34rem;
+}
+label.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 400;
+  font-size: 0.875rem;
+}
+/* a checkbox's hint cannot live inside its label the way every other field's
+   does — the label is a flex row, so a nested hint sits beside the text
+   instead of under it. Same width limit as label .hint, and for the same
+   reason. */
+label.checkbox + .hint {
+  display: block;
+  margin-top: 0.3rem;
+  max-width: 34rem;
+}
+input[type=text], input[type=number], input[type=password], input[type=search],
+input[type=url], select, textarea {
+  /* search was the one type these rules never selected, so Manage shows' filter
+     took the UA's border, radius and font instead of the palette's */
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  max-width: 34rem;
+  padding: 0.42rem 0.6rem;
+  margin-top: 0.3rem;
+  font: inherit;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--control);
+  border-radius: var(--radius);
+  transition: border-color 140ms var(--ease), background 140ms var(--ease);
+}
+input:hover, select:hover, textarea:hover { border-color: var(--line-hover); }
+input:focus, select:focus, textarea:focus { border-color: var(--accent); background: var(--surface); }
+input::placeholder { color: var(--ink-faint); }
+input[type=checkbox] { width: 0.95rem; height: 0.95rem; margin: 0; }
+input[type=search]::-webkit-search-cancel-button { appearance: none; -webkit-appearance: none; }
+.field-row { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: flex-start; }
+.field-row > * { flex: 1 1 12rem; }
+/* the one place the hidden attribute meets an author display rule (label is
+   block, .field-row is flex): without this a source card's hidden field shows */
+[hidden] { display: none !important; }
+
+/* --- source cards (the series form) ---------------------------------------
+   The one sanctioned exception to the rule that nothing is enclosed in a card: a series'
+   sources are peers, read side by side to compare, so each is a card in a
+   grid that tiles across a wide page and stacks on a narrow one. The card is
+   the surface tone with a hairline, never a shadow, and what is inside it is
+   the form's ordinary fields.
+
+   Every card has the same ten slots, and each slot is pinned to its own row
+   of a subgrid, so a field sits level with the same field on the card beside
+   it whatever the cards above it hold. A slot a card hides (a type that
+   does not use it) leaves its row empty there, and a row no card uses is no
+   height at all. Without subgrid the cards are ordinary blocks. */
+.rail-wrap:has(.sources) { max-width: 1760px; }
+.sources {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  column-gap: 1rem;
+  row-gap: 0;
+  margin-top: 2.25rem;
+}
+.source-card {
+  grid-row: span 10;
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 0;
+  align-content: start;
+  margin-bottom: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.85rem 1rem 1rem;
+  min-width: 0;
+}
+@supports not (grid-template-rows: subgrid) {
+  .source-card { display: block; }
+}
+.source-card > .slot { min-width: 0; }
+.slot-head    { grid-row: 1; display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
+.slot-type    { grid-row: 2; }
+.slot-address { grid-row: 3; }
+.slot-check   { grid-row: 4; }
+.slot-season  { grid-row: 5; }
+.slot-label   { grid-row: 6; }
+.slot-strip   { grid-row: 7; }
+.slot-catalogue { grid-row: 8; }
+.slot-regex   { grid-row: 9; }
+.slot-ytdlp   { grid-row: 10; }
+/* the fieldset legend's role, on a card that is a role=group instead: a
+   fieldset cannot be a grid, and the legend of one is never a grid item */
+.source-card .legend {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.slot-check:empty { display: none; }
+.slot-check .verdict { border-bottom: 0; padding-bottom: 0; margin-top: 0.6rem; }
+.slot-check > .verdict { border-top: 1px solid var(--line); padding-top: 0.6rem; }
+.slot-ytdlp { margin-top: 0.85rem; }
+/* a card past the filled ones, closed behind its button: the empty state's
+   dashed edge, and nothing but its head */
+.source-card.collapsed { background: transparent; border-style: dashed; border-color: var(--line-strong); }
+.source-card.collapsed > .slot:not(.slot-head) { display: none; }
+.source-card input, .source-card select { max-width: none; }
+.source-card label .hint { max-width: none; }
+.source-card input[readonly] {
+  color: var(--ink-dim);
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+
+/* --- source verdicts ------------------------------------------------------ */
+.verdicts { border-top: 1px solid var(--line); padding-top: 1.1rem; margin-bottom: 1.75rem; }
+/* A ruled row with its mark in the gutter, not a card. What this used to be was
+   the only thing on the surface that contradicted "nothing on any page is
+   enclosed in a card" - and it was the refused shape exactly: icon plus bold
+   label plus text in a raised radiused box. */
+.verdict {
+  display: grid;
+  grid-template-columns: 1.25rem 1fr;
+  gap: 0.55rem;
+  padding: 0.6rem 0 0.7rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.8125rem;
+}
+.verdict > .i { margin-top: 0.2rem; }
+.verdict.good > .i { color: var(--ok); }
+.verdict.warn > .i { color: var(--warn); }
+.verdict.bad  > .i { color: var(--bad); }
+/* a source's playback line, nested in that source's row: a gutter and mark of
+   its own, so it sits one gutter in from the row's mark, under the prose it
+   qualifies, and no second rule under it, because it belongs to the row above.
+   A check that did not happen is no state at all, so its mark is a resting
+   icon's ink. */
+.verdict .verdict { padding: 0.35rem 0 0; border-bottom: 0; }
+.verdict.none > .i { color: var(--ink-faint); }
+
+/* the list runs to four figures and the page serves it a page at a time, so
+   without this reaching one show means paging to it */
+.filter { display: flex; gap: 0.5rem; align-items: center; margin: 0 0 1rem; max-width: 32rem; }
+.filter input { margin-top: 0; max-width: none; flex: 1 1 auto; }
+/* The list the filter replaces, while its replacement is in flight. A hundred
+   rows are fetched and swapped in one go, and on a slow answer the old rows sat
+   there reading as the result for what had just been typed. Dimmed rather than
+   emptied or spinner'd: the rows underneath are still the last true answer, and
+   a list that blanked on every keystroke would flicker through six of them on
+   the way to one word. */
+[aria-busy="true"] { opacity: 0.5; transition: opacity 120ms var(--ease); }
+
+/* --- empty states teach the interface rather than saying "nothing here" --- */
+.empty {
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  padding: 1.5rem 1.25rem;
+  color: var(--ink-dim);
+  font-size: 0.8125rem;
+  max-width: 60ch;
+}
+.empty strong { color: var(--ink); display: block; margin-bottom: 0.3rem; font-size: 0.875rem; }
+
+/* named for a screen reader, drawn for nobody — the actions column has no
+   visible header because the buttons say what they do */
+.vh {
+  position: absolute; width: 1px; height: 1px;
+  padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.skip { position: absolute; left: -999rem; }
+.skip:focus { left: 0.5rem; top: 0.5rem; z-index: 5; padding: 0.4rem 0.7rem; background: var(--surface-2); }
+/* what Sonarr or a download said, in the reading face: mono is for names and ids */
+.detail { color: var(--ink-dim); font-size: 0.8125rem; overflow-wrap: anywhere; }
+.warn-text { color: var(--warn); }
+
+/* A question asked before something that can't be taken back by pressing again: the browser's
+   own dialog, so Escape, the focus and the page behind it are its. */
+dialog.confirm {
+  box-sizing: border-box; width: min(36rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); overflow-y: auto;
+  padding: 1.25rem 1.4rem; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line-strong); border-radius: var(--radius);
+}
+dialog.confirm::backdrop { background: #000000b3; }
+dialog.confirm h2 { margin: 0 0 0.35rem; padding: 0; border: 0; }
+dialog.confirm .hint { overflow-wrap: anywhere; }
+dialog.confirm li + li { margin-top: 0.7rem; }
+dialog.confirm .frames { margin: 0.9rem 0; }
+dialog.confirm .frames figure { flex: 1 1 12rem; max-width: 240px; }
+.split-open { margin-top: 0.35rem; }
+.bad-text { color: var(--bad); }
+time.rel { color: inherit; }
+
+/* --- responsive: structural, never fluid type ----------------------------- */
+@media (max-width: 860px) {
+  .app { flex-direction: column; align-items: stretch; }
+  .rail {
+    width: auto;
+    flex: 0 0 auto;
+    height: auto;
+    position: static;
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+    padding: 0.7rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.15rem;
+    flex-wrap: wrap;
+  }
+  .rail .mark { padding: 0 0.9rem 0 0; }
+  .rail a.nav { margin-bottom: 0; }
+  /* a bar of nine links has room for the counts that want somebody, not for
+     how many shows are new */
+  .rail a.nav .n:not(.due) { display: none; }
+  .main { padding: 0 1rem 3rem; }
+  .strip, .strip-now { flex-wrap: wrap; row-gap: 0.2rem; }
+  .strip .right { margin-left: 0; flex-basis: 100%; }
+}
+@media (max-width: 560px) {
+  /* Icons only - but the label stays in the accessibility tree rather than
+     being removed, or these are four links with no accessible name at all. */
+  .rail a.nav > span:not(.n) {
+    position: absolute; width: 1px; height: 1px;
+    padding: 0; margin: -1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+  .rail a.nav { padding: 0.44rem 0.5rem; position: relative; }
+  /* Touch: the nine icons share the bar's width rather than each keeping its
+     own, so every one is 44px tall and the bar still fits on one line. */
+  .rail { flex-wrap: nowrap; gap: 0; padding-left: 0.6rem; padding-right: 0.6rem; }
+  .rail .mark { padding-right: 0.5rem; }
+  .rail a.nav { flex: 1 1 0; min-width: 2rem; min-height: 2.75rem; justify-content: center; }
+  /* Links and disclosures inside a row are text-sized. The hit area is
+     widened with an unpainted pseudo-element so the row's layout stays put. */
+  .tracked a.title, summary { position: relative; }
+  .tracked a.title::after, summary::after {
+    content: ""; position: absolute; inset: -0.6rem -0.3rem;
+  }
+  /* A count beside an icon would take the room of an icon and push the bar
+     onto a second line, so it sits on the icon's corner instead, the way a
+     phone's own badges do. Only the counts that want somebody are drawn
+     below 860px, so a count being there at all is what the alert mark says
+     above it, and the mark goes; the warning ink and the word behind it
+     stay. 11px, the foot of the ramp. */
+  .rail a.nav .n { position: absolute; top: 0.1rem; right: 0.1rem; margin: 0; font-size: 0.6875rem; line-height: 1; }
+  .rail a.nav .n .i { display: none; }
+  .rail a.nav[aria-current="page"] { padding-left: calc(0.5rem - 1px); }
+
+  /* A 46rem table on a 380px screen shows the columns that answer nothing and
+     hides Status entirely - while still paying for its height, so the series
+     with the most state rendered as 150px of empty row. Stack instead: one
+     block per series, every field labelled with the header it lost. */
+  .scroll, .scroll.tracked-scroll { overflow-x: visible; }
+  .scroll > table, .scroll.tracked-scroll > table { min-width: 0; }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+  /* ...except the one head that is a control rather than a set of labels.
+     Clipping a head of labels costs nothing, because every label it was
+     carrying is back in front of its own value; clipping Manage shows' sort
+     header threw the control away. A phone was left in Missing-descending
+     with nothing on screen saying so, and the five links stayed in the tab
+     order drawing the focus ring inside a 1x1 box — five stops that painted
+     nothing before the first Fetch button.
+
+     Same markup, same five links, laid out for the width: a wrapped row of
+     chips above the stacked blocks, in the label type the blocks use for
+     their own gutter. Nothing scrolls sideways and nothing is duplicated.
+
+     aria-sort is no worse off and no better: the head row is flex here, so
+     it is not a row and the headers are not columnheaders — and the clip did
+     the same thing, because position:absolute blockifies a
+     table-header-group. The stacked layout has flattened this table either
+     way; aria-sort is for the widths where it is still a table. */
+  table.sortable thead {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+  }
+  table.sortable thead tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    padding: 0.55rem 0 0.7rem;
+    border-bottom: 1px solid var(--line-strong);
+  }
+  /* the head's own rules are for a table head - the shadow that seats it over
+     the rows, the hairline under it, the cell inset. A wrapped row of chips
+     takes none of them; the hairline moves to the row above. */
+  table.sortable thead th {
+    display: block;
+    padding: 0;
+    border: none;
+    box-shadow: none;
+  }
+  table.sortable thead th a { border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 0.3rem 0.55rem; }
+  table.sortable thead th[aria-sort] a { color: var(--ink); border-color: var(--line-hover); }
+  /* the sixth header, which is .vh over an action cell: no control in it, so
+     as one of these it is an empty box */
+  table.sortable thead th.act { display: none; }
+
+  tbody tr { display: block; padding: 0.75rem 0 0.85rem; border-bottom: 1px solid var(--line-strong); }
+  tbody tr:hover { background: none; }
+  tbody td { display: block; border: none; padding: 0.1rem 0; }
+  tbody td.num, tbody td.act, thead th.num { text-align: left; width: auto; }
+  /* This cell can hold more than one control now — /discover puts a "Fetch
+     from iview" beside "Add a source" wherever a scan already found the
+     address — and the nowrap that keeps the table's own layout tidy would push
+     the second one off a phone. */
+  tbody td.act {
+    margin-top: 0.55rem;
+    white-space: normal;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  /* The gutter is a min-width, so it only ever works while every label in the
+     build fits inside it — "Cutoff Unmet" is the first that did not, and it
+     rendered as CUTOFF UNMET9 with its value welded on. The padding fixed the
+     welding; it did not fix the gutter, and a label that overflows still
+     pushes its own value further right than the labels above it, so the two
+     figures of a stacked Sonarr block stopped lining up as a column — which
+     is the whole of why those rows are a table.
+
+     6.5rem measured against CUTOFF UNMET at this face and size (about 90px,
+     ~14px of headroom for a wider system stack elsewhere). It is still a
+     min-width and it still has to fit the longest label in the build, which
+     is what test_manage_shows pins so the next one gets measured. */
+  tbody td[data-label]::before {
+    content: attr(data-label);
+    display: inline-block;
+    min-width: 6.5rem;
+    padding-right: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--ink-faint);
+  }
+  tbody td.title-cell { font-size: 1rem; font-weight: 600; margin-bottom: 0.35rem; }
+  tbody td.title-cell::before { display: none; }
+  /* a facts table's title cell already names its row, stacked: no second label */
+  table.facts tbody td[data-label]::before { display: none; }
+  /* ...and it stays a row of two: a label and a short value. Stacked like a
+     series, each fact became a 16px heading over its value, so Manage Shows'
+     five one-word facts took the whole first screen of a phone and a
+     verification series' Now and Found read as section headings. The label
+     takes the Label type the stacked blocks use for theirs. */
+  /* an episode's title block and its evidence block are one episode: no rule between them */
+  table.verify tbody tr.ep-title { border-bottom: none; padding-bottom: 0; }
+  table.facts tbody tr { display: grid; grid-template-columns: minmax(6.5rem, 40%) minmax(0, 1fr);
+    gap: 0 0.6rem; padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
+  table.facts tbody td.title-cell { font-size: 0.75rem; font-weight: 600; color: var(--ink-faint);
+    margin: 0; padding-top: 0.15rem; }
+  .bar { display: inline-block; vertical-align: middle; margin: 0 0 0 0.6rem; width: 5rem; }
+}
+
+/* --- the tracked-series page: what landed, and what stands ---------------
+   The page's question is whether the episodes landed, so it leads with the
+   answer in figures and gives each series the reason it needs somebody, on its
+   own row, before any click. Every figure and every state still carries a
+   drawn mark and a word: colour is the third way of saying it. */
+.page-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.2rem 0.85rem; margin: 0 0 1rem; }
+.page-head h1, .page-head .hint { margin: 0; }
+
+.figs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2.25rem;
+  padding: 0 0 1.1rem;
+  margin: 0 0 0.4rem;
+  border-bottom: 1px solid var(--line);
+}
+.figs .rule { width: 1px; align-self: stretch; background: var(--line); }
+.figs .cap { margin: 0 0 0.35rem; font-size: 0.75rem; color: var(--ink-faint); }
+.figs .cap span { margin-left: 0.45rem; }
+.figs .row { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; }
+/* the one size above the ramp's 23px: these five numbers are the page's answer */
+.fig .v { display: block; font-size: 1.75rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; }
+.fig .k { display: flex; align-items: center; gap: 0.4rem; margin-top: 0.2rem; }
+.fig .d { display: block; font-size: 0.75rem; color: var(--ink-faint); margin-top: 0.05rem; }
+.fig.none .v { color: var(--ink-faint); }
+
+.figs .i.ok, .tracked .i.ok { color: var(--ok); }
+.figs .i.bad, .tracked .i.bad { color: var(--bad); }
+.figs .i.warn, .tracked .i.warn { color: var(--warn); }
+.figs .i.quiet, .tracked .i.quiet { color: var(--ink-faint); }
+.tracked .i.live { color: var(--accent); }
+
+.tracked thead th.num { text-align: right; }
+.tracked a.title { color: var(--ink); font-weight: 600; font-size: 0.9375rem; text-decoration: none; }
+.tracked a.title:hover { text-decoration: underline; text-decoration-color: var(--line-hover); text-underline-offset: 3px; }
+.tracked .chip {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.15rem;
+  color: var(--ink-dim);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  vertical-align: 0.08em;
+}
+
+/* the reason a row wants somebody: mark, the state in a word, the episode in
+   mono, and what was said about it, clamped where Sonarr's joined reasons run
+   long. The rest of the row's problems are one click below it. */
+.tracked .why { display: flex; align-items: flex-start; gap: 0.45rem; margin-top: 0.3rem;
+  font-size: 0.8125rem; font-weight: 400; color: var(--ink-dim); }
+.tracked .why > .i { margin-top: 0.2rem; }
+.tracked .why .txt { max-width: 64ch; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.tracked .why .txt b { color: var(--ink); font-weight: 600; }
+.tracked .why .id, .tracked .why .txt .id { font-family: var(--font-mono); color: var(--ink); }
+.tracked .why .since { color: var(--ink-faint); }
+.tracked .why form.inline { flex: none; margin: 0; }
+.tracked details.more { margin-left: 1.3rem; }
+.tracked button.link {
+  background: none;
+  border: 1px solid transparent;
+  color: var(--ink-dim);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--line-hover);
+  text-underline-offset: 3px;
+}
+.tracked button.link:hover { background: var(--surface-2); color: var(--ink); }
+
+.tracked .say { display: flex; flex-direction: column; gap: 0.15rem; }
+.tracked .say span { display: inline-flex; align-items: center; gap: 0.45rem; white-space: nowrap; font-size: 0.8125rem; }
+.tracked .say .soft { color: var(--ink-dim); }
+.tracked td.zero { color: var(--ink-faint); }
+
+/* A row's two actions, on every row, would be the loudest column on the page,
+   so they rest as words and take their edge when the row is pointed at or
+   focused. The one filled run button is a series that has never run. (No
+   button's label in this comment: a page's tests look for those words.) */
+.tracked button.quiet, .tracked .btn.quiet { background: transparent; border-color: transparent; color: var(--ink-dim); }
+.tracked tr:hover button.quiet, .tracked tr:hover .btn.quiet,
+.tracked button.quiet:focus-visible, .tracked .btn.quiet:focus-visible { border-color: var(--line-strong); color: var(--ink); }
+.tracked button.quiet:hover, .tracked .btn.quiet:hover { background: var(--surface-2); border-color: var(--line-hover); color: var(--ink); }
+@media (hover: none) {
+  .tracked button.quiet, .tracked .btn.quiet { border-color: var(--line-strong); }
+}
+
+/* A row's fortnight of downloads, a bar a day and bottom-aligned (mock A's
+   strip). Height carries what colour does, so greyscale keeps it: full for a
+   day an episode landed, half for one of downloads that did not, a 3px tick for
+   a day of none, and nothing for a day before the history began, which is not
+   the same as a day nothing happened. The tick is a rule colour on purpose: it
+   is the track the bars stand on, the way the progress rule's track is. */
+.tracked th.days-head, .tracked td.days-cell { white-space: nowrap; }
+.tracked .days { display: inline-flex; align-items: flex-end; gap: 3px; height: 1rem; margin-top: 0.2rem; vertical-align: top; }
+.tracked .days i { display: block; width: 5px; border-radius: 2px; }
+.tracked .days i.imported { height: 100%; background: var(--ok); }
+.tracked .days i.missed { height: 55%; background: var(--bad); }
+.tracked .days i.none { height: 3px; background: var(--line-strong); }
+.tracked .days i.unknown { height: 3px; }
+.tracked .days-none { color: var(--ink-faint); }
+
+/* Rows ticked to run together: a narrow first column with the box level with
+   the title's first line, and the head's button at the head's right end. The
+   button is pulled into the head's own line height with negative margins, so
+   the head does not grow when the script shows it on the first tick and the
+   rows under it do not jump. */
+.tracked th.pick, .tracked td.pick { width: 1%; padding-right: 0; }
+/* 24px, the least a thumb is asked to hit, as a ticked list's boxes are: the
+   global 0.95rem box was 15px (UI review T2) */
+.tracked th.pick input[type="checkbox"], .tracked td.pick input[type="checkbox"] { width: 1.5rem; height: 1.5rem; }
+.tracked td.pick input { margin-top: 0; }
+.tracked thead th.act { text-align: right; }
+.tracked thead th.act button { margin: -0.3rem 0; }
+
+/* A list ticked a row at a time, then acted on together (form.picks): the splitter's Proposal
+   and Ignored lists, and any page that wants the same. A narrow first column holds each row's
+   box, and above the table sits an action bar that stays on screen while the rows go by, so a
+   phone never scrolls past the whole table to find the buttons. The bar takes the head's ground
+   and a hairline and casts no shadow: the sticky head under it owns the build's one. The head
+   stays inside its own scroll box, so it never sticks under the bar; the bar has a fixed height
+   and does not wrap.
+   The select-all boxes are drawn only once the script has marked the form (.pick-js), because
+   without it they would do nothing; the rows' boxes and the buttons work without it. Boxes are
+   24px, the least a thumb can be asked to hit. The select-all in the head goes with the head
+   below 560px, so the bar carries a second one at that width. A row that cannot be ticked has an
+   empty box cell, and stacked it is gone. */
+.picks { --pick-bar: 3rem; }
+.pick-bar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  box-sizing: border-box;
+  height: var(--pick-bar);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line-strong);
+}
+.picks .scroll { margin-top: 0; }
+.picks th.pick, .picks td.pick { width: 1%; padding-right: 0; }
+.picks input[type="checkbox"] { width: 1.5rem; height: 1.5rem; margin: 0; vertical-align: middle; }
+.picks td.pick input { margin-top: -0.1rem; }
+.picks .pick-all, .picks .pick-all-bar { display: none; }
+.picks.pick-js th.pick .pick-all { display: inline-block; }
+.pick-bar button .pick-n:not(:empty) { margin-left: 0.3em; }
+.pick-all-bar { align-items: center; gap: 0.4rem; font-size: 0.8125rem; color: var(--ink-dim); margin-right: auto; }
+@media (max-width: 560px) {
+  .picks.pick-js .pick-all-bar { display: inline-flex; }
+  .picks.pick-js .pick-all-bar .pick-all { display: inline-block; }
+  .picks td.pick { display: block; padding-bottom: 0; }
+  .pick-bar { height: auto; min-height: var(--pick-bar); flex-wrap: wrap; padding: 0.35rem 0; }
+  /* select-all on a row of its own, the actions side by side under it */
+  .picks.pick-js .pick-all-bar { flex-basis: 100%; }
+}
+
+/* The target episode's select under a verdict on a series' verification page, and, stacked, the
+   empty box cell of a row that cannot be reimported, gone. */
+select.reimport-target { width: auto; max-width: 100%; margin-top: 0.35rem; }
+@media (max-width: 860px) {
+  .picks td.pick:empty { display: none; }
+}
+
+@media (max-width: 860px) {
+  .figs .rule { display: none; }
+  .figs .grp { flex: 1 1 100%; }
+  .figs .row { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); }
+}
+@media (max-width: 560px) {
+  .fig .v { font-size: 1.4375rem; }
+    .tracked .say { flex-direction: row; flex-wrap: wrap; gap: 0.2rem 0.9rem; }
+  .tracked .why .txt { -webkit-line-clamp: 4; }
+  .tracked td.act button, .tracked td.act .btn { min-height: 2.75rem; padding-left: 0.9rem; padding-right: 0.9rem; }
+  /* A stacked block keeps its own run button; ticking blocks to run together
+     is a desk's way of working, and the strip's button is there for all of them */
+  .tracked .pick, .tracked thead th.act { display: none; }
+  /* the head is a row of sort chips at this width (table.sortable), and a
+     label with no control in it would be a chip that does nothing */
+  .tracked thead th.days-head { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; }
+}
+</style>
+</head>
+<body>
+
+{#- A drawn icon set, one stroke weight, no emoji and no unicode glyphs
+    standing in for icons. Small on purpose: eighteen shapes cover the whole
+    app, and every state colour below is paired with one of them so the page
+    survives being read without colour. -#}
+<svg class="sprite" aria-hidden="true" focusable="false"><defs>
+  <symbol id="i-series" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></symbol>
+  <symbol id="i-manage" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></symbol>
+  <symbol id="i-add" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h6M14 7h6M4 17h10M18 17h2"/><circle cx="12" cy="7" r="2.2"/><circle cx="16" cy="17" r="2.2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 9 17 19.5 6.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5 17.5 17.5M17.5 6.5 6.5 17.5"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5.5 12h13"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.2V12l3.4 2"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6 21 19.4H3z"/><path d="M12 9.4v4.4"/><path d="M12 16.8h.01"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M9.7 9.4a2.4 2.4 0 1 1 3.4 2.2c-.7.4-1.1 1-1.1 1.8v.3"/><path d="M12 17.2h.01"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7.5 4.8 19 12 7.5 19.2z"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L20.2 7.8 16.2 3.8 4 16z"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12h14M13 6.5l5.5 5.5L13 17.5"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4.5h5.5V10M19.5 4.5 11.5 12.5"/><path d="M17.5 14v5.5h-13v-13H10"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></symbol>
+  {#- the seventeenth: one line forking into two, for the Episode splitter. No existing shape
+      says "one into two", and the reuse that kept Manual grab and Quality fallback to the
+      sixteen only holds where the verb is already drawn -#}
+  <symbol id="i-split" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h5.5l5-5H20M9.5 12l5 5H20"/></symbol>
+  {#- the eighteenth: a pulse, for Activity. The clock is waiting and the bars are a list; neither
+      says "what it has been doing" -#}
+  <symbol id="i-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4.5L10 5l4 14 2.5-7H21"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5v12M6.5 11 12 16.5 17.5 11"/><path d="M4.5 20h15"/></symbol>
+</defs></svg>
+
+<div class="app">
+
+{#- aria-current comes from nav_page, which web._NAV_PAGE answers per
+    endpoint, rather than from this template testing endpoint names. A name
+    tested here is a name nothing checks: the index link tested
+    `new_series_form`, which is not what any route in this app is called, so the
+    mark was missing from every add-a-source form — and a refused save
+    re-renders its page from a POST endpoint, which is the other half of the
+    same bug. See _NAV_PAGE. -#}
+{#- A rail link's count of what waits on its page (web._rail_counts): mono
+    figures after the label, and nothing for none. A `due` count wants somebody,
+    so it takes the alert mark and warning ink as well as its number. Its word
+    is in the title and, for a screen reader, in the link's own name, since
+    there is no room for it beside the label. Past 999 it says "999+". -#}
+{% macro rail_count(n, word, said, due=false) -%}
+{%- if n %}<span class="n{% if due %} due{% endif %}" title="{{ n }} {{ said }}">{% if due %}<svg class="i" aria-hidden="true"><use href="#i-alert"></use></svg>{% endif %}{{ n|counted }}<span class="vh"> {{ word }}</span></span>{% endif -%}
+{%- endmacro %}
+<a class="skip" href="#main">Skip to Content</a>
+<nav class="rail" aria-label="Sections">
+  <a class="mark" href="{{ url_for('index') }}">Reef<b>arr</b></a>
+  <a class="nav" href="{{ url_for('index') }}" {% if nav_page == "index" %}aria-current="page"{% endif %}>
+    <svg class="i"><use href="#i-series"></use></svg><span>Tracked Series</span>
+  </a>
+  <a class="nav" href="{{ url_for('manage') }}" {% if nav_page == "manage" %}aria-current="page"{% endif %}>
+    {#- the symbol's id follows the page, its glyph does not: a magnifier still
+        reads as "look through the catalogue", which is what this page's scan
+        does. Nothing was drawn, so the sixteen this app is built from is
+        still sixteen. -#}
+    <svg class="i"><use href="#i-manage"></use></svg><span>Manage Shows</span>{{ rail_count(rail_counts.manage, "new", "new since the last scan") }}
+  </a>
+  <a class="nav" href="{{ url_for('discover') }}" {% if nav_page == "discover" %}aria-current="page"{% endif %}>
+    <svg class="i"><use href="#i-add"></use></svg><span>Add from Sonarr</span>
+  </a>
+  <a class="nav" href="{{ url_for('grab') }}" {% if nav_page == "grab" %}aria-current="page"{% endif %}>
+    {#- the download arrow, not a new symbol. "Grab this one thing" is the same
+        verb the strip uses while a run is fetching, and the sixteen this app is
+        drawn from stays sixteen. -#}
+    <svg class="i"><use href="#i-down"></use></svg><span>Manual Grab</span>
+  </a>
+  <a class="nav" href="{{ url_for('fallback_page') }}" {% if nav_page == "fallback" %}aria-current="page"{% endif %}>
+    {#- the clock, not a new symbol: the fallback is waiting out a grace period, which is what
+        the clock means everywhere else here -#}
+    <svg class="i"><use href="#i-clock"></use></svg><span>Quality Fallback</span>{{ rail_count(rail_counts.fallback, "past the grace period", "past the grace period and still missing", due=true) }}
+  </a>
+  <a class="nav" href="{{ url_for('split_page') }}" {% if nav_page == "split" %}aria-current="page"{% endif %}>
+    <svg class="i"><use href="#i-split"></use></svg><span>Episode Splitter</span>
+  </a>
+  <a class="nav" href="{{ url_for('verify_page') }}" {% if nav_page == "verify" %}aria-current="page"{% endif %}>
+    {#- the tick, not a new symbol: the page says whether each file is what it is named -#}
+    <svg class="i"><use href="#i-check"></use></svg><span>Episode Verification</span>{{ rail_count(rail_counts.verify, "to look at", "that look like another episode, or carry another's subtitles", due=true) }}
+  </a>
+  <a class="nav" href="{{ url_for('activity') }}" {% if nav_page == "activity" %}aria-current="page"{% endif %}>
+    <svg class="i"><use href="#i-activity"></use></svg><span>Activity</span>
+  </a>
+  <a class="nav" href="{{ url_for('settings') }}" {% if nav_page == "settings" %}aria-current="page"{% endif %}>
+    <svg class="i"><use href="#i-settings"></use></svg><span>Settings</span>
+  </a>
+</nav>
+
+<main class="main" id="main">
+<div class="rail-wrap">
+
+{#- Two facts — is anything running, and when is the next run — in the same
+    cells on every page, so "is this thing alive" never needs reading for.
+    Repainted in place by the tick at the foot; a whole-page refresh would slam
+    shut every <details> the reader had open.
+
+    The tick repaints #strip and nothing beside it, so a page's own control in
+    the strip (the tracked-series page's Run now, strip_action) sits outside
+    it: inside, it would be drawn afresh every three seconds while a run goes,
+    and a keyboard's focus on it lost each time. -#}
+<div class="strip"><div class="strip-now" id="strip">{% include "_strip.html" %}</div>{% block strip_action %}{% endblock %}</div>
+
+{% block body %}{% endblock %}
+
+</div>
+</main>
+</div>
+
+<script>
+// The strip is the only live thing on the page, so it is the only thing
+// repainted. The markup it draws is the same shape _strip.html renders on the
+// server — one less thing to keep in step would be nice, but a page that
+// refreshed itself would be worse.
+(function () {
+  var box = document.getElementById("strip");
+  if (!box) return;
+  var esc = function (s) {
+    var d = document.createElement("div");
+    d.textContent = s == null ? "" : String(s);
+    return d.innerHTML;
+  };
+  // the server's `sentence` filter: a line starts with a capital, and a codec
+  // (x264, x265) stays as it is spelled
+  var cap = function (s) {
+    s = String(s);
+    return s.indexOf("x26") === 0 ? s : s.charAt(0).toUpperCase() + s.slice(1);
+  };
+  var icon = function (name, klass) {
+    return '<span class="state ' + klass + '"><svg class="i"><use href="#i-' + name +
+           '"></use></svg>';
+  };
+  // A percentage as a number from 0 to 100, or null. It goes into a style
+  // attribute unescaped, so what arrives is never trusted to be a number:
+  // Number() and a clamp, and anything that is not one is null, which draws as
+  // "?" over an empty meter. For every real percentage the output is what it
+  // was before this was here.
+  var pctOf = function (v) {
+    if (v == null) return null;
+    var n = Number(v);
+    return isFinite(n) ? Math.min(Math.max(n, 0), 100) : null;
+  };
+  var meter = function (n) {
+    return '<div class="meter" role="progressbar" aria-label="Download Progress" aria-valuemin="0" aria-valuemax="100"' +
+           (n == null ? "" : ' aria-valuenow="' + n + '"') +
+           '><span style="width:' + (n == null ? 0 : n) + '%"></span></div>' +
+           '<span>' + esc(n == null ? "?" : n) + "%</span>";
+  };
+  // " · 3 waiting", or nothing for none. Counts go through Number() too.
+  var more = function (n, words) {
+    n = Number(n) || 0;
+    return n > 0 ? ' <span class="sep">·</span> ' + n + words : "";
+  };
+  // The first four of _strip.html's branches, in its order; the rest stay as
+  // the server rendered them. `d` is the download queue's half of the
+  // snapshot, absent whenever there is no queue or nothing in it, and every
+  // branch then paints exactly what it did before the queue existed.
+  // An attribute's value: esc() and the quote, which esc() leaves alone.
+  var attr = function (s) { return esc(s).replace(/"/g, "&quot;"); };
+  var paint = function (p) {
+    var right = box.querySelector(".right");
+    var tail = right ? right.outerHTML : "";
+    var d = p && p.downloads;
+    var running = d ? Number(d.running) || 0 : 0;
+    if (p && p.state === "downloading" && p.current) {
+      var c = p.current;
+      box.innerHTML =
+        icon("down", "live") + "<strong>Downloading Now</strong></span>" +
+        '<span class="sep">/</span>' + esc(c.series) + " " +
+        '<span class="mono">' + esc(c.ident) + "</span>" +
+        meter(pctOf(c.percent)) + more(running, " more downloading") + tail;
+      return;
+    }
+    if (p && p.state === "running") {
+      box.innerHTML =
+        icon("play", "live") + "<strong>Running Now</strong></span>" +
+        '<span class="sep">/</span>' + esc(p.series) +
+        (p.stage ? ' <span class="sep">·</span> ' + esc(cap(p.stage)) : "") +
+        more(running, " downloading") + tail;
+      return;
+    }
+    if (running === 1 && d.one) {
+      var o = d.one;
+      box.innerHTML =
+        icon("down", "live") + "<strong>Downloading Now</strong></span>" +
+        '<span class="sep">/</span>' + esc(o.series) + " " +
+        '<span class="mono">' + esc(o.ident) + "</span>" +
+        meter(pctOf(o.percent)) + more(d.waiting, " waiting") +
+        (o.no_data_for ? ' <span class="sep">·</span> no data for ' + esc(o.no_data_for) : "") +
+        tail;
+      return;
+    }
+    if (running > 1) {
+      // no meter: two downloads have no one percentage between them
+      box.innerHTML =
+        icon("down", "live") + "<strong>Downloading Now</strong></span>" +
+        '<span class="sep">/</span><a href="{{ url_for('grab', _anchor='downloads') }}">' +
+        running + " at once</a>" + more(d.waiting, " waiting") + tail;
+      return;
+    }
+    // idle: leave whatever the server rendered, which already knows the
+    // schedule. Only clear a *stale* running state — to what is still queued,
+    // if anything is, so the last download finishing does not read as nothing
+    // left to do. The time the next can start stays the server's to say: it
+    // is on the page at the next load. Idle says when the run finished and
+    // what it took, as _strip.html's idle line does, from `finished`
+    // (web._finished); the right side's own "last run" goes, as the server's
+    // does beside that line.
+    if (box.querySelector(".state.live")) {
+      var waiting = d ? Number(d.waiting) || 0 : 0;
+      var f = p && p.finished;
+      if (waiting === 0 && f && f.at) {
+        var last = right && right.querySelector(".last");
+        if (last) { last.parentNode.removeChild(last); tail = right.outerHTML; }
+      }
+      box.innerHTML = waiting > 0
+        ? icon("clock", "") + "Waiting to Download</span>" +
+          '<span class="sep">/</span>' + waiting + " queued" +
+          (d.holding ? ' <span class="sep">·</span> ' + esc(d.holding) : "") + tail
+        : icon("clock", "") + "Idle</span>" +
+          (f && f.at ? '<span class="sep">/</span>Last run finished ' +
+            '<time class="rel" datetime="' + attr(f.at) + '" title="' + attr(f.local) + '">' +
+            esc(f.ago) + "</time>" + (f.took ? " and took " + esc(f.took) : "") : "") + tail;
+    }
+  };
+  setInterval(function () {
+    fetch("{{ url_for('progress_json') }}", { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(paint)
+      .catch(function () { /* the fetch loop's container being down is not an error here */ });
+  }, 3000);
+})();
+
+// The tracked-series page's ticked rows, run together (web.run_picked).
+//
+// The form works without this: its button posts whatever is ticked, and a
+// press with nothing ticked comes back saying so. This adds what a script can:
+// the select-all box in the head (hidden until now, since without a script it
+// would do nothing), the count in the button, and the button kept out of the
+// way until a box is ticked. Selection is the page's own state and nothing is
+// fetched, so there is nothing here to go stale or fail.
+(function () {
+  var all = document.getElementById("pick-all");
+  var run = document.getElementById("pick-run");
+  var boxes = document.querySelectorAll('input[form="pick"][name="tvdb_id"]');
+  if (!all || !run || !boxes.length) return;
+  var count = run.querySelector(".pick-n");
+  var sync = function () {
+    var n = 0;
+    for (var i = 0; i < boxes.length; i++) if (boxes[i].checked) n++;
+    all.checked = n === boxes.length;
+    all.indeterminate = n > 0 && n < boxes.length;
+    run.hidden = n === 0;
+    if (count) count.textContent = String(n);
+    run.setAttribute("aria-label", "Run " + n + " selected series");
+  };
+  all.hidden = false;
+  all.addEventListener("change", function () {
+    for (var i = 0; i < boxes.length; i++) boxes[i].checked = all.checked;
+    sync();
+  });
+  for (var i = 0; i < boxes.length; i++) boxes[i].addEventListener("change", sync);
+  // ticks a browser kept through Back are ticks, and the button says so
+  window.addEventListener("pageshow", sync);
+  sync();
+})();
+
+// Forms of ticked rows (form.picks, the splitter's lists). The form works without this: every
+// box and button posts as it is, and a press with nothing ticked comes back saying so. This
+// adds the select-all boxes (drawn once the form carries .pick-js), the count in each button
+// (.pick-n, empty until now), and the buttons kept off until something is ticked. A button
+// marked data-off stays off whatever is ticked. One with data-pick counts boxes of that name only. Selection is the page's own state and nothing
+// is fetched, so there is nothing to go stale. Select-all takes the rows on this page only.
+(function () {
+  var forms = document.querySelectorAll("form.picks");
+  Array.prototype.forEach.call(forms, function (form) {
+    var boxes = form.querySelectorAll("input.pick-box");
+    var alls = form.querySelectorAll("input.pick-all");
+    var acts = form.querySelectorAll("button.pick-act");
+    if (!boxes.length) return;
+    var sync = function () {
+      var n = 0;
+      for (var i = 0; i < boxes.length; i++) if (boxes[i].checked) n++;
+      for (var j = 0; j < alls.length; j++) {
+        alls[j].checked = n === boxes.length;
+        alls[j].indeterminate = n > 0 && n < boxes.length;
+      }
+      for (var k = 0; k < acts.length; k++) {
+        var only = acts[k].getAttribute("data-pick"), mine = n;
+        if (only) {
+          mine = 0;
+          for (var b = 0; b < boxes.length; b++) if (boxes[b].checked && boxes[b].name === only) mine++;
+        }
+        var count = acts[k].querySelector(".pick-n");
+        if (count) count.textContent = mine ? "(" + mine + ")" : "";
+        acts[k].disabled = mine === 0 || acts[k].hasAttribute("data-off");
+      }
+    };
+    form.classList.add("pick-js");
+    Array.prototype.forEach.call(alls, function (all) {
+      all.addEventListener("change", function () {
+        for (var i = 0; i < boxes.length; i++) boxes[i].checked = all.checked;
+        sync();
+      });
+    });
+    for (var i = 0; i < boxes.length; i++) boxes[i].addEventListener("change", sync);
+    // ticks a browser kept through Back are ticks, and the buttons say so
+    window.addEventListener("pageshow", sync);
+    sync();
+  });
+})();
+
+// A control that names a dialog (data-dialog) opens it and goes nowhere. Without a script, or a
+// browser with no <dialog>, it is the link it is written as. The address carries the open one's id,
+// so a page that reloads itself while something runs comes back with it open.
+(function () {
+  var open = function (id) {
+    var dialog = document.getElementById(id);
+    if (!dialog || !dialog.showModal || !dialog.matches("dialog.confirm")) return false;
+    dialog.addEventListener("close", function () {
+      history.replaceState(null, "", location.pathname + location.search);
+    }, { once: true });
+    dialog.showModal();
+    history.replaceState(null, "", "#" + id);
+    return true;
+  };
+  document.addEventListener("click", function (event) {
+    var opener = event.target.closest && event.target.closest("[data-dialog]");
+    if (!opener || event.ctrlKey || event.metaKey || event.shiftKey || event.button) return;
+    if (open(opener.getAttribute("data-dialog"))) event.preventDefault();
+  });
+  if (location.hash.length > 1) open(location.hash.slice(1));
+})();
+
+// Which edge of each table's sideways scroller has more table past it, for the
+// fade on that edge (the .scroll[data-more] rules above). Worked out when the page loads,
+// as each box scrolls, and when the window changes, because the same box
+// scrolls at 900px and fits at 1200. Written only when it changes: a scroll
+// event comes every frame, and an attribute set to what it already says still
+// costs the box its styles. A pixel of slack either side, for the fractions a
+// zoomed page reports.
+(function () {
+  var boxes = document.querySelectorAll(".scroll");
+  if (!boxes.length) return;
+  var mark = function (box) {
+    var left = box.scrollLeft > 1;
+    var right = box.scrollLeft + box.clientWidth < box.scrollWidth - 1;
+    var more = left && right ? "both" : left ? "left" : right ? "right" : null;
+    if (box.getAttribute("data-more") === more) return;
+    if (more) box.setAttribute("data-more", more);
+    else box.removeAttribute("data-more");
+  };
+  var each = function () {
+    for (var i = 0; i < boxes.length; i++) mark(boxes[i]);
+  };
+  for (var i = 0; i < boxes.length; i++) {
+    boxes[i].addEventListener("scroll", function (event) { mark(event.currentTarget); },
+                              { passive: true });
+  }
+  window.addEventListener("resize", each);
+  each();
+})();
+
+// A relative time goes wrong just by being looked at for long enough — "next
+// run in 43m" is a lie forty-four minutes after the page loaded. So they get
+// recomputed from the datetime attribute the server left on each element,
+// which also means they read in the *viewer's* clock rather than the
+// container's. The thresholds here are the same five as web/__init__.py's
+// _magnitude(); keep them in step or the text jumps on the first tick.
+(function () {
+  var magnitude = function (seconds) {
+    seconds = Math.abs(seconds);
+    if (seconds < 60) return "";
+    if (seconds < 3600) return Math.floor(seconds / 60) + "m";
+    if (seconds < 172800) return Math.floor(seconds / 3600) + "h";
+    return Math.floor(seconds / 86400) + "d";
+  };
+  var repaint = function () {
+    var now = Date.now();
+    var els = document.querySelectorAll("time.rel");
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i], at = Date.parse(el.getAttribute("datetime"));
+      if (isNaN(at)) continue;
+      if (el.getAttribute("data-dir") === "future") {
+        var left = (at - now) / 1000, m = magnitude(left);
+        el.textContent = left > 0 && m ? "in " + m : "due now";
+      } else {
+        var m2 = magnitude((now - at) / 1000);
+        el.textContent = m2 ? m2 + " ago" : "just now";
+      }
+    }
+  };
+  setInterval(repaint, 15000);
+})();
+
+// Manage shows' add-from-sources list, filtered as it is typed into.
+//
+// The filtering itself stays on the server, which is the whole reason this
+// fetches rows instead of hiding the ones already on screen: the list is paged
+// at a hundred rows, so most of a real catalogue is not in the document, and a
+// filter over the DOM would only ever search the page being looked at. What
+// comes back is the same fragment the page embeds (_addable.html), so nothing
+// here knows how to draw a row.
+//
+// Nothing on the page depends on this script: the Filter button is a plain GET
+// and works with it gone. So every failure path below ends by leaving the list
+// as it was for the button to answer properly.
+(function () {
+  var field = document.getElementById("q");
+  var box = document.getElementById("addable");
+  var form = document.getElementById("filter");
+  if (!field || !box || !form || !field.getAttribute("data-rows")) return;
+  var rows = field.getAttribute("data-rows");
+  // Two facts, not one, and conflating them broke this control twice.
+  //
+  // `showing` is what the list on screen is a list OF. It only ever moves when
+  // an answer actually draws, which is what makes the Filter button a retry
+  // after a failed fetch: advanced on the way out instead, one failure left
+  // the field saying "bluey" over the unfiltered rows and the button — the
+  // only way out — did nothing at all, because the submit handler prevents the
+  // plain GET and swap() saw the query it thought it was already showing.
+  //
+  // `asking` is the query of the request in flight, or null. It is what stops
+  // a second identical request, and it has to be separate: with `showing`
+  // doing both jobs, a reader who backed out of a query while it was in flight
+  // (a typo, or the search field's own clear button) got no corrective request
+  // at all — the abandoned answer drew itself over the list and put its own
+  // query in the address bar, under a field that said something else.
+  var timer = null, seq = 0, showing = field.value.trim(), asking = null;
+  var swap = function () {
+    var q = field.value.trim();
+    if (q === asking) return;                       // already asking for this
+    if (q === showing && asking === null) return;   // already showing it
+    // Answers can come back out of order — "blue" is a longer query than "bl"
+    // but a smaller answer — and the wrong one landing last leaves the list
+    // disagreeing with the field until the next keystroke. Only the newest is
+    // allowed to draw.
+    var mine = ++seq;
+    // The other two parameters the page is holding. They belong to the Sonarr
+    // table above rather than to this list, but every link and every button in
+    // what comes back carries them onward — so a fragment fetched without them
+    // answered a press with a redirect that had silently dropped the sort the
+    // reader had set. The address bar keeps them for the same reason.
+    var here = new URLSearchParams(location.search);
+    var carry = ["sort", "dir"].filter(function (k) { return here.get(k); })
+      .map(function (k) { return "&" + k + "=" + encodeURIComponent(here.get(k)); }).join("");
+    asking = q;
+    box.setAttribute("aria-busy", "true");
+    try {
+      fetch(rows + "?q=" + encodeURIComponent(q) + carry, { cache: "no-store" })
+        .then(function (r) { return r.ok ? r.text() : Promise.reject(r.status); })
+        .then(function (html) {
+          // an answer to a question that has already been superseded: a newer
+          // request owns `asking` and the busy state, so leave both alone
+          if (mine !== seq) return;
+          box.innerHTML = html;
+          box.removeAttribute("aria-busy");
+          showing = q;
+          asking = null;
+          // the form's Clear, outside the list this replaces: shown while what is
+          // drawn is filtered, the way the page draws it on a load with a query
+          var clear = document.getElementById("filter-clear");
+          if (clear) clear.hidden = !q;
+          // ...and the address bar follows, so a reload — or the button —
+          // answers with what is on screen. `page` goes, because the list it
+          // numbered has just been replaced.
+          var params = new URLSearchParams(location.search);
+          params.delete("page");
+          if (q) { params.set("q", q); } else { params.delete("q"); }
+          var query = params.toString();
+          history.replaceState(null, "", location.pathname + (query ? "?" + query : ""));
+        })
+        .catch(function () {
+          // The rows on screen are still the last true answer and the field
+          // still says what was typed, so the button is the way out and it has
+          // to work: `showing` was never advanced and `asking` is cleared, so
+          // pressing it asks again.
+          if (mine === seq) { asking = null; box.removeAttribute("aria-busy"); }
+        });
+    } catch (e) {
+      // fetch itself missing or refused outright — neither the dim nor the
+      // in-flight marker may outlive it
+      asking = null;
+      box.removeAttribute("aria-busy");
+    }
+  };
+  field.addEventListener("input", function () {
+    clearTimeout(timer);
+    // long enough that a typed word is one request rather than five, short
+    // enough to feel like the list is following the field
+    timer = setTimeout(swap, 250);
+  });
+  // Enter, or the button, with a query the list is already showing: nothing to
+  // do, and a whole-page reload to show what is already on screen would be
+  // worse than nothing. After a failed fetch it is a retry, which is the whole
+  // reason `showing` is not advanced until an answer draws. It still submits
+  // normally when this script is not running.
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    clearTimeout(timer);
+    swap();
+  });
+})();
+</script>
+</body>
+</html>

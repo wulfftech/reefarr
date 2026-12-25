@@ -1,0 +1,76 @@
+# What reefarr knows about each provider: one entry per source type in
+# reefarr/sources/__init__.py's REGISTRY, and no other. This is the reference the
+# code reads its per-provider facts from, so adding a provider is a class in
+# reefarr/sources/, a line in REGISTRY, and an entry here. Shipped with the code
+# and read-only: config.yml overrides the pacing (providers.<name>.gap_minutes,
+# max_concurrent) and a source's year_seasons; nothing writes this file.
+# tests/test_provider_reference.py holds it to REGISTRY and to the classes.
+#
+# Each [providers.<type>]:
+#   name            what a page calls the provider
+#   gap_minutes     minutes from one download's start to the next. Guesses:
+#                   YouTube's rate limit is the only one anybody has measured.
+#   max_concurrent  how many downloads may run at once. Left out: no cap of its
+#                   own (the queue's limit still is one)
+#   hosts           hosts that are this provider's, exactly as written
+#   domains         domains that are this provider's, with any host under them
+#   login           the login's service (the name yt-dlp's extractor gives its
+#                   netrc machine, the class's NETRC_SERVICE) and the two
+#                   environment variables that beat the stored one. Left out: no login.
+#   networks        what TVDB badges this provider's own shows as, lower case.
+#                   Weak evidence, used only to break a tie between shows that
+#                   share a title exactly (manage.find_in_tvdb).
+#   year_seasons    whether a source of this type numbers its seasons by year
+#                   ("2026" for Sonarr's season 14) unless the source says
+#                   otherwise. A source's own `year_seasons:` in config.yml beats
+#                   this. See "Seasons numbered by year" in docs/matching.md.
+
+[providers.youtube]
+name = "YouTube"
+gap_minutes = 10
+hosts = ["youtu.be"]
+domains = ["youtube.com", "youtube-nocookie.com"]
+networks = []
+year_seasons = false
+
+[providers.iview]
+name = "ABC iview"
+gap_minutes = 5
+hosts = []
+domains = ["iview.abc.net.au"]
+networks = ["abc tv", "abc iview", "abc me", "abc kids", "australian broadcasting corporation"]
+year_seasons = false
+
+[providers.curiositystream]
+name = "CuriosityStream"
+# the paid account, and the one to go easiest on: one account, one stream
+gap_minutes = 30
+max_concurrent = 1
+hosts = []
+domains = ["curiositystream.com"]
+login = { service = "curiositystream", env = ["CURIOSITYSTREAM_USERNAME", "CURIOSITYSTREAM_PASSWORD"] }
+networks = ["curiositystream"]
+year_seasons = false
+
+[providers.tenplay]
+name = "Network 10"
+# one account too, and free. One at a time also keeps the two segments of a
+# half-hour, two entries at one address, from downloading side by side.
+gap_minutes = 15
+max_concurrent = 1
+# exactly the hosts yt-dlp's 10play extractor takes, 10.com.au and the
+# 10play.com.au it moved from. Not domains: this is also the gate the 10 login
+# goes by, and another host under them would go to yt-dlp's generic extractor
+# with that login in hand.
+hosts = ["10.com.au", "www.10.com.au", "10play.com.au", "www.10play.com.au"]
+domains = []
+# "10play" can't start an environment variable's name, so these say tenplay
+login = { service = "10play", env = ["TENPLAY_USERNAME", "TENPLAY_PASSWORD"] }
+networks = ["network 10", "10", "10 peach", "10 bold", "10 shake", "channel 10"]
+# some 10 shows name a season by its year (Have You Been Paying Attention?'s
+# "2026"), others by its number (MasterChef's "S18"). Off until a source says.
+year_seasons = false
+
+# a pasted address on nobody's site above: somebody's server we know nothing about
+[other]
+gap_minutes = 10

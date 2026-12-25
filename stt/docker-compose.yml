@@ -1,0 +1,25 @@
+# The speech-to-text service for episode verification, on a machine with an NVIDIA GPU. See
+# docs/verification.md. config.yml's verify.stt_url
+# points at it: http://<this machine>:8610.
+services:
+  reefarr-stt:
+    build: .
+    image: reefarr-stt:latest
+    container_name: reefarr-stt
+    restart: unless-stopped
+    init: true
+    # the GPU by CDI (nvidia-ctk's spec in /var/run/cdi), not a `deploy` device request: with Docker's systemd cgroup driver, a systemd reload
+    # can strip a request's device nodes from a running container. CDI puts them in the
+    # container's own spec
+    # STT_GPU in .env picks one card by UUID (nvidia.com/gpu=GPU-...); unset, it gets every GPU
+    devices:
+      - ${STT_GPU:-nvidia.com/gpu=all}
+    ports:
+      - "8610:8610"
+    # Whisper small and one upload at a time; the card is shared, so the container is held to
+    # what that needs
+    mem_limit: 4g
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"

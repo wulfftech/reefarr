@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Reefarr — {{ failed.heading }}{% endblock %}
+{#- Any page that needs Sonarr, when Sonarr did not answer, answered with an
+    error status, or answered with something that is not its API
+    (web.SonarrDown). The heading and what to check follow which, and which
+    status (web._sonarr_failed). Every route asks Sonarr before it writes
+    anything, so after a form or a button this says nothing was changed, the
+    way manage.html's problem line does. -#}
+{% block body %}
+
+<p class="error"><svg class="i"><use href="#i-x"></use></svg><span>{% if posted %}Nothing changed: {% endif %}{{ failed.said }}.</span></p>
+
+<h1>{{ failed.heading }}</h1>
+
+<div class="empty">
+  <strong>This page needs Sonarr.</strong>
+  {{ failed.check }}, then reload.
+  Works without it:
+  <a href="{{ url_for('index') }}">Tracked Series</a>,
+  <a href="{{ url_for('manage') }}">Manage Shows</a>.
+</div>
+
+{% endblock %}

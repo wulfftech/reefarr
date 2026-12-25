@@ -1,0 +1,1255 @@
+{
+  "about": "The whole @mrmenofficial /videos listing recorded on 2026-09-28: 215 videos, newest first, as yt-dlp's flat listing returned them. And the classic Mr Men series (tvdb 81339), which had that channel as a source, as skyhook gave it on 2026-09-29: its 28 episodes in seasons 1 and 2, with TVDB's titles and air dates. Its 10 specials are left out, because Sonarr's wanted() never returns a special. The classic episodes are the 'Mr Men, <episode>' videos at indexes 125 to 214, and 27 of the 28 are there: TVDB's 'Mr Topsy Turvy' is the channel's 'Mr Topsy Turvey', and 'Mr Dizzy' is not on the channel. An index counts from 0.",
+  "channel": "https://www.youtube.com/@mrmenofficial",
+  "series": {
+    "tvdb_id": 81339,
+    "title": "Mr Men"
+  },
+  "episodes": [
+    {
+      "season": 1,
+      "number": 1,
+      "title": "Mr Happy",
+      "air_date": "1974-01-01"
+    },
+    {
+      "season": 1,
+      "number": 2,
+      "title": "Mr Silly",
+      "air_date": "1974-01-02"
+    },
+    {
+      "season": 1,
+      "number": 3,
+      "title": "Mr Jelly",
+      "air_date": "1974-01-03"
+    },
+    {
+      "season": 1,
+      "number": 4,
+      "title": "Mr Snow",
+      "air_date": "1974-01-04"
+    },
+    {
+      "season": 1,
+      "number": 5,
+      "title": "Mr Bounce",
+      "air_date": "1974-01-05"
+    },
+    {
+      "season": 1,
+      "number": 6,
+      "title": "Mr Forgetful",
+      "air_date": "1974-01-06"
+    },
+    {
+      "season": 1,
+      "number": 7,
+      "title": "Mr Funny",
+      "air_date": "1974-01-07"
+    },
+    {
+      "season": 1,
+      "number": 8,
+      "title": "Mr Bump",
+      "air_date": "1974-01-08"
+    },
+    {
+      "season": 1,
+      "number": 9,
+      "title": "Mr Tickle",
+      "air_date": "1974-01-09"
+    },
+    {
+      "season": 1,
+      "number": 10,
+      "title": "Mr Small",
+      "air_date": "1974-01-10"
+    },
+    {
+      "season": 1,
+      "number": 11,
+      "title": "Mr Messy",
+      "air_date": "1974-01-11"
+    },
+    {
+      "season": 1,
+      "number": 12,
+      "title": "Mr Greedy",
+      "air_date": "1974-01-12"
+    },
+    {
+      "season": 1,
+      "number": 13,
+      "title": "Mr Sneeze",
+      "air_date": "1974-01-13"
+    },
+    {
+      "season": 2,
+      "number": 1,
+      "title": "Mr Strong",
+      "air_date": "1974-01-14"
+    },
+    {
+      "season": 2,
+      "number": 2,
+      "title": "Mr Daydream",
+      "air_date": "1974-01-15"
+    },
+    {
+      "season": 2,
+      "number": 3,
+      "title": "Mr Fussy",
+      "air_date": "1974-01-16"
+    },
+    {
+      "season": 2,
+      "number": 4,
+      "title": "Mr Worry",
+      "air_date": "1974-01-17"
+    },
+    {
+      "season": 2,
+      "number": 5,
+      "title": "Mr Uppity",
+      "air_date": "1974-01-18"
+    },
+    {
+      "season": 2,
+      "number": 6,
+      "title": "Mr Dizzy",
+      "air_date": "1974-01-19"
+    },
+    {
+      "season": 2,
+      "number": 7,
+      "title": "Mr Topsy Turvy",
+      "air_date": "1974-01-20"
+    },
+    {
+      "season": 2,
+      "number": 8,
+      "title": "Mr Muddle",
+      "air_date": "1974-01-21"
+    },
+    {
+      "season": 2,
+      "number": 9,
+      "title": "Mr Mean",
+      "air_date": "1974-01-22"
+    },
+    {
+      "season": 2,
+      "number": 10,
+      "title": "Mr Nosey",
+      "air_date": "1974-01-23"
+    },
+    {
+      "season": 2,
+      "number": 11,
+      "title": "Mr Chatterbox",
+      "air_date": "1974-01-24"
+    },
+    {
+      "season": 2,
+      "number": 12,
+      "title": "Mr Noisy",
+      "air_date": "1974-01-25"
+    },
+    {
+      "season": 2,
+      "number": 13,
+      "title": "Mr Impossible",
+      "air_date": "1974-01-26"
+    },
+    {
+      "season": 2,
+      "number": 14,
+      "title": "Mr Lazy",
+      "air_date": "1974-01-27"
+    },
+    {
+      "season": 2,
+      "number": 15,
+      "title": "Mr Grumpy",
+      "air_date": "1974-01-28"
+    }
+  ],
+  "videos": [
+    {
+      "id": "_N1j1Koi0W0",
+      "duration": 27,
+      "title": "Mr. Men Little Miss x Agatha Christie - The Tale of Walter Ackroyd & A Surprise is announced!"
+    },
+    {
+      "id": "SdISYZ4TEsM",
+      "duration": 150,
+      "title": "Little Miss Birthday \ud83c\udf82  - Mr. Men Little Miss Mini Adventures - Season 2"
+    },
+    {
+      "id": "3exIqv3fgyI",
+      "duration": 150,
+      "title": "Little Miss Busy \ud83e\udee8 - Mr. Men Little Miss Mini Adventures - Season 2"
+    },
+    {
+      "id": "mI_ScAIZe70",
+      "duration": 150,
+      "title": "Mr. Funny \ud83e\udd23 - Mr. Men Little Miss Mini Adventures - Season 2"
+    },
+    {
+      "id": "vagOJDzHUpg",
+      "duration": 150,
+      "title": "Walter the Worm \ud83d\udd73\ufe0f - Mr. Men Little Miss Mini Adventures - Season 2"
+    },
+    {
+      "id": "J23cBhX8xDU",
+      "duration": 150,
+      "title": "Little Miss Hug \u2764\ufe0f  - Mr. Men Little Miss Mini Adventures - Season 2"
+    },
+    {
+      "id": "lAioLyRUHWM",
+      "duration": 150,
+      "title": "Mr. Messy \ud83e\udd2f  - Mr. Men Little Miss Mini Adventures - Season 2"
+    },
+    {
+      "id": "iAgMJma0A6c",
+      "duration": 150,
+      "title": "Little Miss Chatterbox \ud83d\ude19 - Mr. Men Little Miss Mini Adventures - Season 2"
+    },
+    {
+      "id": "AOX-mtx3Iz4",
+      "duration": 150,
+      "title": "Little Miss Shy \ud83e\udd7a - Mr. Men Little Miss Mini Adventures - Season 2"
+    },
+    {
+      "id": "YK7Jxub5K94",
+      "duration": 150,
+      "title": "Mr. Happy \ud83d\ude03 - Mr. Men Little Miss Mini Adventures - Season 2"
+    },
+    {
+      "id": "dfZMYNAUcek",
+      "duration": 150,
+      "title": "Mr. Fib \ud83e\udd25 - Mr. Men Little Miss Mini Adventures - Season 2"
+    },
+    {
+      "id": "JIT_g3yc4I8",
+      "duration": 150,
+      "title": "Little Miss Splendid \u2728 - Mr. Men Little Miss Mini Adventures - Season 2"
+    },
+    {
+      "id": "kVQ9lYCi4xA",
+      "duration": 150,
+      "title": "Mr. Tall \u2b06\ufe0f - Mr. Men Little Miss Mini Adventures - Season 2"
+    },
+    {
+      "id": "fxlBv6OoU8M",
+      "duration": 39,
+      "title": "Mr. Men Little Miss Mini Adventures - SEASON 2 TRAILER"
+    },
+    {
+      "id": "IDiC-2s7mtA",
+      "duration": 27,
+      "title": "Mr. Men Little Miss x Agatha Christie - Bump in The Library & Mystery on the Opulent Express!"
+    },
+    {
+      "id": "VO-3SIv3Mss",
+      "duration": 42,
+      "title": "Little Miss Marple and Mr. Poirot - Mr. Men Little Miss x Agatha Christie \ud83d\udd0d\ud83d\udcda"
+    },
+    {
+      "id": "66Ia_dpKYAw",
+      "duration": 146,
+      "title": "Little Miss Surprise - Mr. Men Little Miss Mini Adventures"
+    },
+    {
+      "id": "CXBzox7RvzY",
+      "duration": 146,
+      "title": "Little Miss Princess - Mr. Men Little Miss Mini Adventures"
+    },
+    {
+      "id": "u74G9yYgAy8",
+      "duration": 147,
+      "title": "Little Miss Naughty - Mr. Men Little Miss Mini Adventures"
+    },
+    {
+      "id": "HPTiGNHving",
+      "duration": 146,
+      "title": "Little Miss Inventor - Mr. Men Little Miss Mini Adventures"
+    },
+    {
+      "id": "OPKuXF3Kw8A",
+      "duration": 146,
+      "title": "Mr. Tickle - Mr. Men Little Miss Mini Adventures"
+    },
+    {
+      "id": "L-DHibEYZgI",
+      "duration": 146,
+      "title": "Mr. Strong - Mr. Men Little Miss Mini Adventures"
+    },
+    {
+      "id": "Jad-tMvtOYs",
+      "duration": 143,
+      "title": "Mr. Bump - Mr. Men Little Miss Mini Adventures"
+    },
+    {
+      "id": "PDgYkersbn4",
+      "duration": 143,
+      "title": "Little Miss Brave - Mr. Men Little Miss Mini Adventures"
+    },
+    {
+      "id": "y_YySo8SRco",
+      "duration": 143,
+      "title": "Mr. Calm - Mr. Men Little Miss Mini Adventures"
+    },
+    {
+      "id": "OrL1Q1fDLpo",
+      "duration": 143,
+      "title": "Little Miss Sunshine - Mr. Men Little Miss Mini Adventures"
+    },
+    {
+      "id": "t6IQgqbkXjI",
+      "duration": 144,
+      "title": "Mr. Grumpy - Mr. Men Little Miss Mini Adventures"
+    },
+    {
+      "id": "-S8OnsSrNxI",
+      "duration": 143,
+      "title": "Mr. Impossible - Mr. Men Little Miss Mini Adventures"
+    },
+    {
+      "id": "dN1kl1CjctE",
+      "duration": 38,
+      "title": "Mr. Men Little Miss Mini Adventures \ud83d\udca5 - Trailer"
+    },
+    {
+      "id": "2cx7jRPwhSQ",
+      "duration": 18,
+      "title": "Mr. Men. Little Miss Mini Adventures \u2728Teaser"
+    },
+    {
+      "id": "UCqbUsAQZ0Q",
+      "duration": 421,
+      "title": "Try Again - Mr. Men Little Miss Discover You - Storytelling Read Aloud Video"
+    },
+    {
+      "id": "g2fLgDMGkQ8",
+      "duration": 464,
+      "title": "Worries - Mr. Men Little Miss Discover You - Storytelling Read Aloud Video"
+    },
+    {
+      "id": "703_Codvc3w",
+      "duration": 496,
+      "title": "Sharing - Mr. Men Little Miss Discover You - Storytelling Read Aloud Video"
+    },
+    {
+      "id": "nTp3zLGFq5Q",
+      "duration": 554,
+      "title": "I Am Angry - Mr. Men Little Miss Discover You - Storytelling Read Aloud Video"
+    },
+    {
+      "id": "Ega9LhoaIas",
+      "duration": 408,
+      "title": "Be Kind - Mr. Men Little Miss Discover You - Storytelling Read Aloud Video"
+    },
+    {
+      "id": "iFHrKTlsJZE",
+      "duration": 521,
+      "title": "All Different - Mr. Men Little Miss Discover You - Storytelling Read Aloud Video"
+    },
+    {
+      "id": "WKOAwb6Z-Qs",
+      "duration": 32,
+      "title": "Introducing Little Miss Surprise and Mr. Fib!"
+    },
+    {
+      "id": "pOEeZca8w3c",
+      "duration": 452,
+      "title": "Find Calm - Mr. Men Little Miss Discover You - Storytelling Read Aloud Video"
+    },
+    {
+      "id": "v6OpPby44Nk",
+      "duration": 423,
+      "title": "Caring - Mr. Men Little Miss Discover You - Storytelling Read Aloud Video"
+    },
+    {
+      "id": "iQnjoTzhBis",
+      "duration": 428,
+      "title": "Feeling Sad - Mr. Men Little Miss Discover You - Storytelling Read Aloud Video"
+    },
+    {
+      "id": "LiIDn9WDDwI",
+      "duration": 578,
+      "title": "Ask the Expert! - Mr. Men Little Miss Discover You"
+    },
+    {
+      "id": "qrtcZynIpQw",
+      "duration": 375,
+      "title": "Be Yourself - Mr. Men Little Miss Discover You - Storytelling Read Aloud Video"
+    },
+    {
+      "id": "vE8MA4X9p3g",
+      "duration": 64,
+      "title": "Mr. Men Little Miss - Discover You"
+    },
+    {
+      "id": "4zDrYR8S7YY",
+      "duration": 45,
+      "title": "Mr. Men Little Miss Discover You - It's all about...Feelings!"
+    },
+    {
+      "id": "unHPq9VNXcQ",
+      "duration": 40,
+      "title": "Mr. Men Little Miss Discover You - It's all about...Thinking!"
+    },
+    {
+      "id": "3W3nG3lxHww",
+      "duration": 46,
+      "title": "Mr. Men Little Miss Discover You - It's all about...Connecting!"
+    },
+    {
+      "id": "HIeuXzgIn20",
+      "duration": 36,
+      "title": "Mr. Men Little Miss Discover You - It's all about...talking!"
+    },
+    {
+      "id": "AbSkPSbRMFM",
+      "duration": 438,
+      "title": "Story time with Adam Hargreaves - Mr. Men Little Miss \u2018Adventure with Mini Beasts\u2019"
+    },
+    {
+      "id": "0ilxuWrVMc4",
+      "duration": 222,
+      "title": "Drawing a Mr. Men book with Adam Hargreaves"
+    },
+    {
+      "id": "1LZK_-YZw98",
+      "duration": 248,
+      "title": "Learn how to draw Mr. Tickle with Mr. Men illustrator Adam Hargreaves"
+    },
+    {
+      "id": "P9xiV0ZXbiQ",
+      "duration": 57,
+      "title": "Mr. Men Little Miss On Stage Trailer"
+    },
+    {
+      "id": "qK-22XyXhl8",
+      "duration": 80,
+      "title": "Cooking with the Mr. Men - Mr. Strong stuffed jacket potatoes recipe"
+    },
+    {
+      "id": "CjmIZmSmp6Q",
+      "duration": 68,
+      "title": "Cooking with the Mr. Men - Mr. Strong vegetable frittata recipe"
+    },
+    {
+      "id": "VFspxd_VZzE",
+      "duration": 58,
+      "title": "Cooking with the Mr. Men - Mr. Strong savoury cheese muffins recipe"
+    },
+    {
+      "id": "TaWQICkcG-I",
+      "duration": 80,
+      "title": "Cooking with the Mr. Men - Mr. Strong apple & blueberry muffins recipe"
+    },
+    {
+      "id": "s08hFoF23Sk",
+      "duration": 60,
+      "title": "Little Miss Inventor Launch Event March 2018 - Manchester Museum of Science and Industry"
+    },
+    {
+      "id": "VcgDiQ91fBM",
+      "duration": 693,
+      "title": "The Mr Men Show \"Surprises\" (S2 E49)"
+    },
+    {
+      "id": "m6jAdMJBtkc",
+      "duration": 94,
+      "title": "Create your own Mr. Men Little Miss Family Portrait!"
+    },
+    {
+      "id": "4kcuomSfesw",
+      "duration": 664,
+      "title": "The Mr Men Show \"Hats\" (S2 E13)"
+    },
+    {
+      "id": "14psQZLIeQY",
+      "duration": 663,
+      "title": "The Mr Men Show \"Gifts\" (S2 E18)"
+    },
+    {
+      "id": "hqs5fEweLmQ",
+      "duration": 664,
+      "title": "The Mr Men Show \"Library\" (S2 E35)"
+    },
+    {
+      "id": "wDPHOXA7234",
+      "duration": 664,
+      "title": "The Mr Men Show \"Game Shows\" (S2 E8)"
+    },
+    {
+      "id": "m1orz73HbOI",
+      "duration": 664,
+      "title": "The Mr Men Show \"Sneezes & Hiccups\" (S2 E23)"
+    },
+    {
+      "id": "bpAhWD4vvJg",
+      "duration": 664,
+      "title": "The Mr Men Show \"Outer Space\" (S2 E3)"
+    },
+    {
+      "id": "pwAEJawqCKs",
+      "duration": 664,
+      "title": "The Mr Men Show \"Arts and Crafts\" (S2 E7)"
+    },
+    {
+      "id": "W3RDZrILt8g",
+      "duration": 664,
+      "title": "The Mr Men Show \"Airports\" (S2 E5)"
+    },
+    {
+      "id": "m1LAnA46ie4",
+      "duration": 664,
+      "title": "The Mr Men Show \"Driving\" (S2 E2)"
+    },
+    {
+      "id": "et70JI9R1G0",
+      "duration": 663,
+      "title": "The Mr Men Show \"Parties\" (S2 E15)"
+    },
+    {
+      "id": "knd1LQg1T34",
+      "duration": 651,
+      "title": "The Mr Men Show \"Parade\" (S1 E52)"
+    },
+    {
+      "id": "aJ5XpGZ1C1o",
+      "duration": 664,
+      "title": "The Mr Men Show \"Machines\" (S2 E42)"
+    },
+    {
+      "id": "FdGASSsv0FY",
+      "duration": 651,
+      "title": "The Mr Men Show \"Lawns\" (S1 E51)"
+    },
+    {
+      "id": "6sIku2mwMJE",
+      "duration": 664,
+      "title": "The Mr Men Show \"Clocks\" (S2 E30)"
+    },
+    {
+      "id": "5Crkp4NTS7A",
+      "duration": 651,
+      "title": "The Mr Men Show \"The Dark\" (S1 E50)"
+    },
+    {
+      "id": "RQvcfzWA58Q",
+      "duration": 664,
+      "title": "The Mr Men Show  \"Skyscrapers\" (S2 E27)"
+    },
+    {
+      "id": "M2Q9SqpAlKQ",
+      "duration": 651,
+      "title": "The Mr Men Show \"Sightseeing\" (S1 E49)"
+    },
+    {
+      "id": "T1thYwBOfz4",
+      "duration": 664,
+      "title": "The Mr Men Show \"Washing & Drying\" (S2 E22)"
+    },
+    {
+      "id": "7iTB-AD7KCI",
+      "duration": 772,
+      "title": "The Mr Men Show \"Carwash\" (S1 E48)"
+    },
+    {
+      "id": "TO66oJSBh5Q",
+      "duration": 664,
+      "title": "The Mr Men Show \"Toys\" (S2 E11)"
+    },
+    {
+      "id": "afhjgx0Z1i4",
+      "duration": 651,
+      "title": "The Mr Men Show \"Heatwave\" (S1 E46)"
+    },
+    {
+      "id": "Gn6UNwdZAu0",
+      "duration": 664,
+      "title": "The Mr Men Show \"Bad Weather\" (S1 E51)"
+    },
+    {
+      "id": "1ikx9F8kTkA",
+      "duration": 651,
+      "title": "The Mr Men Show \"Full Moon\" (S1 E45)"
+    },
+    {
+      "id": "_T_ctEhrWVI",
+      "duration": 690,
+      "title": "The Mr Men Show \"Radio\" (S2 E25)"
+    },
+    {
+      "id": "Wr6vTrqaAiE",
+      "duration": 650,
+      "title": "The Mr Men Show \"Collecting\" (S1 E44)"
+    },
+    {
+      "id": "aJu2z6E_C78",
+      "duration": 664,
+      "title": "The Mr Men Show \"Reptiles\" (S2 E12)"
+    },
+    {
+      "id": "VhhtG_yzdHg",
+      "duration": 655,
+      "title": "The Mr Men Show \"Night\" (S1 E43)"
+    },
+    {
+      "id": "omNko5Zg8lU",
+      "duration": 658,
+      "title": "The Mr Men Show \"Eyeglasses\" (S2 E10)"
+    },
+    {
+      "id": "DQf9ZrAHoRc",
+      "duration": 650,
+      "title": "The Mr Men Show \"Cooking\" (S1 E42)"
+    },
+    {
+      "id": "9qGguYwRBRU",
+      "duration": 664,
+      "title": "The Mr Men Show \"Robots\" (S2 E14)"
+    },
+    {
+      "id": "L6Rm8y8k7CQ",
+      "duration": 649,
+      "title": "The Mr Men Show \"Canned Goods\" (S1 E40)"
+    },
+    {
+      "id": "VIZwLYro8kY",
+      "duration": 664,
+      "title": "The Mr Men Show \"Parks\" (S2 E48)"
+    },
+    {
+      "id": "lfcezqQwluo",
+      "duration": 651,
+      "title": "The Mr Men Show \"Cars\" (S1 E39)"
+    },
+    {
+      "id": "WDoJGCDEBlE",
+      "duration": 664,
+      "title": "The Mr Men Show \"Birds\" (S2 E45)"
+    },
+    {
+      "id": "spdu71Uvw2o",
+      "duration": 650,
+      "title": "The Mr Men Show \"Gardens\" (S1 E28)"
+    },
+    {
+      "id": "jlwArsmbRTM",
+      "duration": 664,
+      "title": "The Mr Men Show \"Fairies and Gnomes\" (S2 E43)"
+    },
+    {
+      "id": "E9LDaGyBpBQ",
+      "duration": 651,
+      "title": "The Mr Men Show \"Circus\" (S1 E37)"
+    },
+    {
+      "id": "lqTibqtl5bU",
+      "duration": 664,
+      "title": "The Mr Men Show \"Trains & Planes\" (S2 E38)"
+    },
+    {
+      "id": "xkP9uS-5N2E",
+      "duration": 650,
+      "title": "The Mr Men Show \"Bugs\" (S1 E36)"
+    },
+    {
+      "id": "v4oHEX9EfKA",
+      "duration": 664,
+      "title": "The Mr Men Show \"Fruit\" (S2 E24)"
+    },
+    {
+      "id": "oDYTH0C6_Fk",
+      "duration": 650,
+      "title": "The Mr Men Show \"Restaurants\" (S1 E35)"
+    },
+    {
+      "id": "M26IdbLGlDQ",
+      "duration": 664,
+      "title": "The Mr Men Show \"Garages\" (S2 E9)"
+    },
+    {
+      "id": "18uIV3Sp33o",
+      "duration": 680,
+      "title": "The Mr Men Show \"Telephone\" (S2 E20)"
+    },
+    {
+      "id": "4yDzxx-9iuE",
+      "duration": 31,
+      "title": "Mr. Men Little Miss Mini Museum - Adam Hargreaves explains how Mr. Tickle came to be"
+    },
+    {
+      "id": "RwkfpmAiCsg",
+      "duration": 121,
+      "title": "Mr. Men Little Miss Mini Museum"
+    },
+    {
+      "id": "FNOnTBfWR6c",
+      "duration": 650,
+      "title": "The Mr Men Show \"Food\" (S1 E33)"
+    },
+    {
+      "id": "fSA3zkKOEkQ",
+      "duration": 664,
+      "title": "The Mr Men Show \"Next Door\" (S2 E40)"
+    },
+    {
+      "id": "7ayGEFWAJyY",
+      "duration": 650,
+      "title": "The Mr Men Show \"Chores\" (S1 E31)"
+    },
+    {
+      "id": "WpWF0ArY-Vs",
+      "duration": 101,
+      "title": "Upfest 2016 - Bristol street art festival x Mr. Men Little Miss x CHEO"
+    },
+    {
+      "id": "lU-jNtkA9ik",
+      "duration": 664,
+      "title": "The Mr Men Show \"Cinema\" (S2 E28)"
+    },
+    {
+      "id": "W_0d2gQJDDA",
+      "duration": 651,
+      "title": "The Mr Men Show \"Games\" (S1 E29)"
+    },
+    {
+      "id": "Y0S0-zkI3B4",
+      "duration": 664,
+      "title": "The Mr Men Show \"Pirates\" (S2 E36)"
+    },
+    {
+      "id": "MaxHIN965Vg",
+      "duration": 650,
+      "title": "The Mr Men Show \"Dillydale Day\" (S1 E28)"
+    },
+    {
+      "id": "Mpdkch8w1yc",
+      "duration": 664,
+      "title": "The Mr Men Show \"Trees\" (S2 E34)"
+    },
+    {
+      "id": "RBJGsgBNZTI",
+      "duration": 650,
+      "title": "The Mr Men Show \"Rainy Day\" (S1 E27)"
+    },
+    {
+      "id": "7kLW3rdp1QM",
+      "duration": 693,
+      "title": "The Mr Men Show \"Lunch\" (S2 E41)"
+    },
+    {
+      "id": "7R4UyNQRlms",
+      "duration": 648,
+      "title": "The Mr Men Show \"Adventure\" (S1 E26)"
+    },
+    {
+      "id": "yaS45CgWZpo",
+      "duration": 664,
+      "title": "The Mr Men Show \"Home Improvement\" (S2 E44)"
+    },
+    {
+      "id": "657CpOg_fY4",
+      "duration": 649,
+      "title": "The Mr Men Show \"Amusement Park\" (S1 E25)"
+    },
+    {
+      "id": "lkAyY0p91V4",
+      "duration": 664,
+      "title": "The Mr Men Show \"Up and Down\" (S2 E16)"
+    },
+    {
+      "id": "pNoGAkCSnAY",
+      "duration": 650,
+      "title": "The Mr Men Show \"Inventions\" (S1 E24)"
+    },
+    {
+      "id": "NAknTS1hBqI",
+      "duration": 663,
+      "title": "The Mr Men Show \"Getting around\" (S2 E29)"
+    },
+    {
+      "id": "uuY4W5cMS7Y",
+      "duration": 650,
+      "title": "The Mr Men Show \"Dance\" (S1 E23)"
+    },
+    {
+      "id": "W73XRLOUXf0",
+      "duration": 660,
+      "title": "The Mr Men Show \"Sun and Moon\" (S2 E19)"
+    },
+    {
+      "id": "IRmc449rIxc",
+      "duration": 650,
+      "title": "The Mr Men Show \"Fair\" (S1 E21)"
+    },
+    {
+      "id": "ztLk3AfW5IU",
+      "duration": 664,
+      "title": "The Mr Men Show \"Clean Teeth\" (S2 E4)"
+    },
+    {
+      "id": "K3BgVn2XxMo",
+      "duration": 650,
+      "title": "The Mr Men Show \"Hobbies\" (S1 E20)"
+    },
+    {
+      "id": "8wanaz8aj2g",
+      "duration": 452,
+      "title": "Mr Men, Mr Worry"
+    },
+    {
+      "id": "Bw1R1UHN7eg",
+      "duration": 651,
+      "title": "The Mr Men Show \"Trains\" (S1 E19)"
+    },
+    {
+      "id": "DTQQsGQbs-w",
+      "duration": 448,
+      "title": "Mr Men, Mr Strong"
+    },
+    {
+      "id": "8RcR0xXm-jQ",
+      "duration": 651,
+      "title": "The Mr Men Show \"Jobs\" (S1 E18)"
+    },
+    {
+      "id": "WDNH9z_hJAw",
+      "duration": 450,
+      "title": "Mr Men, Mr Uppity"
+    },
+    {
+      "id": "XcwvUTGFg2M",
+      "duration": 650,
+      "title": "The Mr Men Show \"Construction\" (S1 E17)"
+    },
+    {
+      "id": "QEk4A91OGYg",
+      "duration": 439,
+      "title": "Mr Men, Mr Muddle"
+    },
+    {
+      "id": "oOIPDwwGH8s",
+      "duration": 651,
+      "title": "The Mr Men Show \"Paint\" (S1 E16)"
+    },
+    {
+      "id": "-RlTjS0Q3NA",
+      "duration": 470,
+      "title": "Mr Men, Little Miss Helpful"
+    },
+    {
+      "id": "hiGlyPIM2a8",
+      "duration": 651,
+      "title": "The Mr Men Show \"Fish\" (S1 E15)"
+    },
+    {
+      "id": "nXNnKqMjvzA",
+      "duration": 446,
+      "title": "Mr Men, Mr Mean"
+    },
+    {
+      "id": "fastYgXXi2k",
+      "duration": 651,
+      "title": "The Mr Men Show \"Books\" (S1 E12)"
+    },
+    {
+      "id": "n5rU8acZ07Q",
+      "duration": 467,
+      "title": "Mr Men, Little Miss Neat"
+    },
+    {
+      "id": "MzsqTzlyfRQ",
+      "duration": 803,
+      "title": "The Mr Men Show \"Superstore\" (S1 E11)"
+    },
+    {
+      "id": "Hq2vAyzA2T8",
+      "duration": 455,
+      "title": "Mr Men, Mr Grumpy"
+    },
+    {
+      "id": "LhRsjjK5Ut4",
+      "duration": 650,
+      "title": "The Mr Men Show \"Boats\" (S1 E10)"
+    },
+    {
+      "id": "IhgPyDirRrM",
+      "duration": 449,
+      "title": "Mr Men, Mr Topsy Turvey"
+    },
+    {
+      "id": "TqmL2lSRnoM",
+      "duration": 650,
+      "title": "The Mr Men Show \"Birthday\" (S1 E9)"
+    },
+    {
+      "id": "G1GkNLJCyQs",
+      "duration": 437,
+      "title": "Mr Men, Mr Chatterbox"
+    },
+    {
+      "id": "2KekzD1ej70",
+      "duration": 650,
+      "title": "The Mr Men Show \"Mall\" (S1 E8)"
+    },
+    {
+      "id": "l45l66j6lPw",
+      "duration": 419,
+      "title": "Mr Men, Mr Funny"
+    },
+    {
+      "id": "eGDDjisxA1U",
+      "duration": 651,
+      "title": "The Mr Men Show \"Beach\" (S1 E6)"
+    },
+    {
+      "id": "BpiOlWEVjGs",
+      "duration": 427,
+      "title": "Mr Men, Mr Forgetful"
+    },
+    {
+      "id": "eZfTF_s_cPE",
+      "duration": 651,
+      "title": "The Mr Men Show \"Lake\" (S1 E5)"
+    },
+    {
+      "id": "a4XUrZXj2Us",
+      "duration": 43,
+      "title": "Clich\u00e9 x Mr Men - Brad McClain"
+    },
+    {
+      "id": "RmSoDtsjN8w",
+      "duration": 445,
+      "title": "Mr Men, Mr Silly"
+    },
+    {
+      "id": "CAanOfpp-X4",
+      "duration": 650,
+      "title": "The Mr Men Show \"Farm\" (S1 E4)"
+    },
+    {
+      "id": "wIgFOhSDo_o",
+      "duration": 772,
+      "title": "The Mr Men Show \"Wildlife\" (S1 E34)"
+    },
+    {
+      "id": "yxTpA5_T-fU",
+      "duration": 650,
+      "title": "The Mr Men Show \"Physical\" (S1 E3)"
+    },
+    {
+      "id": "dfww43zkcOw",
+      "duration": 658,
+      "title": "The Mr Men Show \"Music\" (S1 E2)"
+    },
+    {
+      "id": "UOIRKOxPirY",
+      "duration": 649,
+      "title": "The Mr Men Show \"Flying\" (S1 E1)"
+    },
+    {
+      "id": "_Kzo9s_HrdI",
+      "duration": 647,
+      "title": "The Mr Men Show \"Camping\" (S1 E13)"
+    },
+    {
+      "id": "dZOsISNdhlQ",
+      "duration": 649,
+      "title": "The Mr Men Show \"Ships\" (S1 E41)"
+    },
+    {
+      "id": "-4DsthChLo4",
+      "duration": 648,
+      "title": "The Mr Men Show \"Hotel\" (S1 E30)"
+    },
+    {
+      "id": "sX9Z3PiDt4s",
+      "duration": 2246,
+      "title": "Mr Men Little Miss Series Compilation 6"
+    },
+    {
+      "id": "yZsiLe5VvE4",
+      "duration": 103,
+      "title": "Everyone needs a hug!"
+    },
+    {
+      "id": "ObdS04Wfioo",
+      "duration": 650,
+      "title": "The Mr Men Show \"Science\" (S1 E14)"
+    },
+    {
+      "id": "eY-VmlryUpM",
+      "duration": 647,
+      "title": "The Mr Men Show \"Sleep\" (S1 E47)"
+    },
+    {
+      "id": "Goizc0YFaeM",
+      "duration": 1861,
+      "title": "Mr Men Little Miss Series Compilation 2"
+    },
+    {
+      "id": "ww-t-K3fOls",
+      "duration": 650,
+      "title": "The Mr Men Show \"Booboos\" (S1 E7)"
+    },
+    {
+      "id": "5iADd5nWTa8",
+      "duration": 2338,
+      "title": "Mr Men Little Miss Series Compilation 1"
+    },
+    {
+      "id": "OUxdK0h0bHI",
+      "duration": 1329,
+      "title": "Mr Men Little Miss, The Christmas Letter"
+    },
+    {
+      "id": "7i7TOzvcPNE",
+      "duration": 438,
+      "title": "Mr Men, Mr Snow"
+    },
+    {
+      "id": "IYjuBDGmKRM",
+      "duration": 652,
+      "title": "The Mr Men Show \"Snow\" (S1 E32)"
+    },
+    {
+      "id": "_8tTSjdFwfE",
+      "duration": 3181,
+      "title": "The Mr Men Show - Compilation 3"
+    },
+    {
+      "id": "Iwyu87Ts_nk",
+      "duration": 3192,
+      "title": "The Mr Men Show - Compilation 4"
+    },
+    {
+      "id": "wuO-NYWGa_Y",
+      "duration": 3176,
+      "title": "The Mr Men Show - Compilation 2"
+    },
+    {
+      "id": "WJ0Bjg3YYpI",
+      "duration": 650,
+      "title": "The Mr Men Show \"Movies\" (S1 E22)"
+    },
+    {
+      "id": "v9xMHXUiuk8",
+      "duration": 499,
+      "title": "Mr Men, Little Miss Tiny"
+    },
+    {
+      "id": "R5vMGau5fag",
+      "duration": 664,
+      "title": "The Mr Men Show \"Goo\" (S2 E37)"
+    },
+    {
+      "id": "iuwaof31MsY",
+      "duration": 450,
+      "title": "Mr Men, Mr Small"
+    },
+    {
+      "id": "1cs1OrGUtBY",
+      "duration": 3182,
+      "title": "The Mr Men Show - Compilation 1"
+    },
+    {
+      "id": "N04MDE1Squo",
+      "duration": 651,
+      "title": "The Mr Men Show \"Dining Out\" (S2 E17)"
+    },
+    {
+      "id": "78UQ14QPRBw",
+      "duration": 450,
+      "title": "Mr Men, Mr Sneeze"
+    },
+    {
+      "id": "cXnHZtGCtqc",
+      "duration": 664,
+      "title": "The Mr Men Show \"Supermarket\" (S2 E26)"
+    },
+    {
+      "id": "hy7ygp3-f9s",
+      "duration": 466,
+      "title": "Mr Men, Little Miss Plump"
+    },
+    {
+      "id": "R4WLajnZ8r8",
+      "duration": 444,
+      "title": "Mr Men, Mr Noisy"
+    },
+    {
+      "id": "z9qV4040rHw",
+      "duration": 39,
+      "title": "Welcome to the Mr Men Little Miss family!"
+    },
+    {
+      "id": "2qHZph8XfDg",
+      "duration": 460,
+      "title": "Mr Men, Little Miss Late"
+    },
+    {
+      "id": "guryNGCNOB0",
+      "duration": 418,
+      "title": "Mr Men, Mr Lazy"
+    },
+    {
+      "id": "woOHgrBM1to",
+      "duration": 30,
+      "title": "Mr Men: Mishaps & Mayhem"
+    },
+    {
+      "id": "yYJY5WuIKFE",
+      "duration": 445,
+      "title": "Mr Men, Mr Impossible"
+    },
+    {
+      "id": "iI8Im9PK1u0",
+      "duration": 472,
+      "title": "Mr Men, Little Miss Trouble"
+    },
+    {
+      "id": "qjWbI-vQakI",
+      "duration": 441,
+      "title": "Mr Men, Mr Bounce"
+    },
+    {
+      "id": "pV343pYsL8A",
+      "duration": 464,
+      "title": "Mr Men, Little Miss Shy"
+    },
+    {
+      "id": "6B5EB9fuIz0",
+      "duration": 449,
+      "title": "Mr Men, Mr Jelly"
+    },
+    {
+      "id": "Qr31goa3U54",
+      "duration": 448,
+      "title": "Mr Men, Mr Greedy"
+    },
+    {
+      "id": "ubp8VKJVSsg",
+      "duration": 664,
+      "title": "The Mr Men Show \"Post Office\" (S2 E31)"
+    },
+    {
+      "id": "IMoD8_jlSqA",
+      "duration": 664,
+      "title": "The Mr Men Show \"Shoes\" (S2 E6)"
+    },
+    {
+      "id": "UmFZkio8Qoo",
+      "duration": 664,
+      "title": "The Mr Men Show \"Bath and Bubbles\" (S2 E46)"
+    },
+    {
+      "id": "WxuAHulx46s",
+      "duration": 449,
+      "title": "Mr Men, Mr Fussy"
+    },
+    {
+      "id": "UI_tQumfGwE",
+      "duration": 465,
+      "title": "Mr Men, Little Miss Scatterbrain"
+    },
+    {
+      "id": "NFT0LrpJrec",
+      "duration": 450,
+      "title": "Mr Men, Mr Messy"
+    },
+    {
+      "id": "91LOLpcxf_U",
+      "duration": 662,
+      "title": "The Mr Men Show \"Dance, Dance, Dance\" (S2 E33)"
+    },
+    {
+      "id": "1BF0I3KPORI",
+      "duration": 449,
+      "title": "Mr Men, Mr Nosey"
+    },
+    {
+      "id": "-03stm-KFRY",
+      "duration": 448,
+      "title": "Mr Men, Mr Daydream"
+    },
+    {
+      "id": "NjYVRZt6bzc",
+      "duration": 477,
+      "title": "Mr Men, Little Miss Magic"
+    },
+    {
+      "id": "jKMtW9td7Vw",
+      "duration": 468,
+      "title": "Mr Men, Little Miss Splendid"
+    },
+    {
+      "id": "Qf86-ijMqlM",
+      "duration": 664,
+      "title": "The Mr Men Show  \"Out to Sea\" (S2 E39)"
+    },
+    {
+      "id": "Iu_EHcay9B8",
+      "duration": 461,
+      "title": "Mr Men, Little Miss Bossy"
+    },
+    {
+      "id": "xXUBU0z2Mwc",
+      "duration": 664,
+      "title": "The Mr Men Show \"Seashore\" (S2 E21)"
+    },
+    {
+      "id": "tuQ3Yo-bPK0",
+      "duration": 664,
+      "title": "The Mr Men Show \"Picnics\" (S2 E1)"
+    },
+    {
+      "id": "RiEzPz3vey0",
+      "duration": 664,
+      "title": "The Mr Men Show \"Travel\" (S2 E50)"
+    },
+    {
+      "id": "vwmvWeefyus",
+      "duration": 664,
+      "title": "The Mr Men Show \"Sand and Surf\" (S2 E47)"
+    },
+    {
+      "id": "h0rTT2X-XGM",
+      "duration": 664,
+      "title": "The Mr Men Show \"Pets\" (S2 E32)"
+    },
+    {
+      "id": "c4lblXQ_qrY",
+      "duration": 479,
+      "title": "Mr Men, Little Miss Sunshine"
+    },
+    {
+      "id": "ZkDJpiPwDH4",
+      "duration": 471,
+      "title": "Mr Men, Little Miss Naughty"
+    },
+    {
+      "id": "gPC3MmdTb-E",
+      "duration": 448,
+      "title": "Mr Men, Mr Tickle"
+    },
+    {
+      "id": "h_BsCrqeLVY",
+      "duration": 450,
+      "title": "Mr Men, Mr Bump"
+    },
+    {
+      "id": "FMYzPBn63Ic",
+      "duration": 450,
+      "title": "Mr Men, Mr Happy"
+    }
+  ]
+}

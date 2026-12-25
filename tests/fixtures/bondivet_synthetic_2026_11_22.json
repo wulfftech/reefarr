@@ -1,0 +1,360 @@
+{
+  "about": "Synthetic, built on 2026-11-22 from what is recorded about Bondi Vet (tvdb 158701) on a re-upload channel, because the channel can't be listed from here. Recorded there: the uploader labels its videos 'Season N Ep M', and from season 7 the labels drift from TVDB's numbers, so its 'Season 7 Ep 8', Cook Islands, is TVDB's S07E10; TVDB has placeholder titles in that season ('Episode 3', 'Episode 8'); the channel carries 2-hour 'Marathon' compilations; and two videos, kept here with their ids, titles and what they are: 'Dog Jumps Out Of Moving Car | Season 3 Ep 9' is TVDB's S03E09, and the 2368-second 'Vet Rescues Malnourished Penguin Washed Ashore | Full Episodes' is S01E01 then S01E05 back to back. Invented: every other video and title, TVDB's titles but those two placeholders and Cook Islands, every other duration, the air dates, seasons 1, 3 and 7 standing for the rest, and how the drift comes about, which here is that the uploader has no video for TVDB's two placeholder episodes, so its numbers run one behind TVDB's from S07E04 and two behind from S07E09. The invented videos carry 'Bondi Vet' in the label and TVDB's name before it, which the two recorded titles do not: a title that doesn't name the series has its number ignored (matcher.names_series), so the finding that Cook Islands would go onto S07E08 holds only for titles that do. Every episode is monitored and has no file. A video's 'is' is the TVDB episodes it holds, in order; the Marathon's are not recorded.",
+  "series": {
+    "tvdb_id": 158701,
+    "title": "Bondi Vet"
+  },
+  "episodes": [
+    {
+      "season": 1,
+      "number": 1,
+      "title": "Puppy Love",
+      "air_date": "2009-02-02",
+      "has_file": false,
+      "monitored": true
+    },
+    {
+      "season": 1,
+      "number": 2,
+      "title": "The Python",
+      "air_date": "2009-02-09",
+      "has_file": false,
+      "monitored": true
+    },
+    {
+      "season": 1,
+      "number": 3,
+      "title": "Wombat Rescue",
+      "air_date": "2009-02-16",
+      "has_file": false,
+      "monitored": true
+    },
+    {
+      "season": 1,
+      "number": 4,
+      "title": "Snake Bite",
+      "air_date": "2009-02-23",
+      "has_file": false,
+      "monitored": true
+    },
+    {
+      "season": 1,
+      "number": 5,
+      "title": "Lost Kitten",
+      "air_date": "2009-03-02",
+      "has_file": false,
+      "monitored": true
+    },
+    {
+      "season": 1,
+      "number": 6,
+      "title": "Fishing Line",
+      "air_date": "2009-03-09",
+      "has_file": false,
+      "monitored": true
+    },
+    {
+      "season": 3,
+      "number": 9,
+      "title": "Kelpie on the Road",
+      "air_date": "2011-04-04",
+      "has_file": false,
+      "monitored": true
+    },
+    {
+      "season": 7,
+      "number": 1,
+      "title": "Shark Bay",
+      "air_date": "2015-07-06",
+      "has_file": false,
+      "monitored": true
+    },
+    {
+      "season": 7,
+      "number": 2,
+      "title": "Blue Tongue",
+      "air_date": "2015-07-13",
+      "has_file": false,
+      "monitored": true
+    },
+    {
+      "season": 7,
+      "number": 3,
+      "title": "Episode 3",
+      "air_date": "2015-07-20",
+      "has_file": false,
+      "monitored": true
+    },
+    {
+      "season": 7,
+      "number": 4,
+      "title": "Koala Hospital",
+      "air_date": "2015-07-27",
+      "has_file": false,
+      "monitored": true
+    },
+    {
+      "season": 7,
+      "number": 5,
+      "title": "Parrot Fever",
+      "air_date": "2015-08-03",
+      "has_file": false,
+      "monitored": true
+    },
+    {
+      "season": 7,
+      "number": 6,
+      "title": "Night Shift",
+      "air_date": "2015-08-10",
+      "has_file": false,
+      "monitored": true
+    },
+    {
+      "season": 7,
+      "number": 7,
+      "title": "Broken Wing",
+      "air_date": "2015-08-17",
+      "has_file": false,
+      "monitored": true
+    },
+    {
+      "season": 7,
+      "number": 8,
+      "title": "Episode 8",
+      "air_date": "2015-08-24",
+      "has_file": false,
+      "monitored": true
+    },
+    {
+      "season": 7,
+      "number": 9,
+      "title": "Greyhound",
+      "air_date": "2015-08-31",
+      "has_file": false,
+      "monitored": true
+    },
+    {
+      "season": 7,
+      "number": 10,
+      "title": "Cook Islands",
+      "air_date": "2015-09-07",
+      "has_file": false,
+      "monitored": true
+    },
+    {
+      "season": 7,
+      "number": 11,
+      "title": "Tick Season",
+      "air_date": "2015-09-14",
+      "has_file": false,
+      "monitored": true
+    },
+    {
+      "season": 7,
+      "number": 12,
+      "title": "Back to Bondi",
+      "air_date": "2015-09-21",
+      "has_file": false,
+      "monitored": true
+    }
+  ],
+  "videos": [
+    {
+      "id": "7HJhJJT1d9s",
+      "title": "Vet Rescues Malnourished Penguin Washed Ashore | Full Episodes",
+      "duration": 2368,
+      "is": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          5
+        ]
+      ]
+    },
+    {
+      "id": "bv-s1-ep2",
+      "title": "The Python | Bondi Vet Season 1 Ep 2",
+      "duration": 1304,
+      "is": [
+        [
+          1,
+          2
+        ]
+      ]
+    },
+    {
+      "id": "bv-s1-ep3",
+      "title": "Wombat Rescue | Bondi Vet Season 1 Ep 3",
+      "duration": 1311,
+      "is": [
+        [
+          1,
+          3
+        ]
+      ]
+    },
+    {
+      "id": "bv-s1-ep4",
+      "title": "Snake Bite | Bondi Vet Season 1 Ep 4",
+      "duration": 1318,
+      "is": [
+        [
+          1,
+          4
+        ]
+      ]
+    },
+    {
+      "id": "bv-s1-ep5",
+      "title": "Lost Kitten | Bondi Vet Season 1 Ep 5",
+      "duration": 1325,
+      "is": [
+        [
+          1,
+          5
+        ]
+      ]
+    },
+    {
+      "id": "bv-s1-ep6",
+      "title": "Fishing Line | Bondi Vet Season 1 Ep 6",
+      "duration": 1332,
+      "is": [
+        [
+          1,
+          6
+        ]
+      ]
+    },
+    {
+      "id": "EOqeapbRLec",
+      "title": "Dog Jumps Out Of Moving Car | Season 3 Ep 9",
+      "duration": 1301,
+      "is": [
+        [
+          3,
+          9
+        ]
+      ]
+    },
+    {
+      "id": "bv-s7-ep1",
+      "title": "Shark Bay | Bondi Vet Season 7 Ep 1",
+      "duration": 2606,
+      "is": [
+        [
+          7,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "bv-s7-ep2",
+      "title": "Blue Tongue | Bondi Vet Season 7 Ep 2",
+      "duration": 2612,
+      "is": [
+        [
+          7,
+          2
+        ]
+      ]
+    },
+    {
+      "id": "bv-s7-ep3",
+      "title": "Koala Hospital | Bondi Vet Season 7 Ep 3",
+      "duration": 2618,
+      "is": [
+        [
+          7,
+          4
+        ]
+      ]
+    },
+    {
+      "id": "bv-s7-ep4",
+      "title": "Parrot Fever | Bondi Vet Season 7 Ep 4",
+      "duration": 2624,
+      "is": [
+        [
+          7,
+          5
+        ]
+      ]
+    },
+    {
+      "id": "bv-s7-ep5",
+      "title": "Night Shift | Bondi Vet Season 7 Ep 5",
+      "duration": 2630,
+      "is": [
+        [
+          7,
+          6
+        ]
+      ]
+    },
+    {
+      "id": "bv-s7-ep6",
+      "title": "Broken Wing | Bondi Vet Season 7 Ep 6",
+      "duration": 2636,
+      "is": [
+        [
+          7,
+          7
+        ]
+      ]
+    },
+    {
+      "id": "bv-s7-ep7",
+      "title": "Greyhound | Bondi Vet Season 7 Ep 7",
+      "duration": 2642,
+      "is": [
+        [
+          7,
+          9
+        ]
+      ]
+    },
+    {
+      "id": "bv-s7-ep8",
+      "title": "Cook Islands | Bondi Vet Season 7 Ep 8",
+      "duration": 2648,
+      "is": [
+        [
+          7,
+          10
+        ]
+      ]
+    },
+    {
+      "id": "bv-s7-ep9",
+      "title": "Tick Season | Bondi Vet Season 7 Ep 9",
+      "duration": 2654,
+      "is": [
+        [
+          7,
+          11
+        ]
+      ]
+    },
+    {
+      "id": "bv-s7-ep10",
+      "title": "Back to Bondi | Bondi Vet Season 7 Ep 10",
+      "duration": 2660,
+      "is": [
+        [
+          7,
+          12
+        ]
+      ]
+    },
+    {
+      "id": "bv-s7-marathon",
+      "title": "2 Hour Marathon | Full Episodes",
+      "duration": 7200,
+      "is": null
+    }
+  ]
+}

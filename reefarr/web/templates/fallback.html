@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+{% block title %}Reefarr — Quality Fallback{% endblock %}
+{#- A run is most of an hour of one search a minute, and this page is for watching it, so it
+    reloads itself while one is going. Nothing here is a form you could lose half-typed: the
+    one button is a single press. -#}
+{% block head %}{% if fb.status == "running" %}<meta http-equiv="refresh" content="30">{% endif %}{% endblock %}
+
+{% macro when(stamp) -%}
+{% if stamp %}<time class="rel" datetime="{{ stamp }}" title="{{ stamp|local }}">{{ stamp|ago }}</time>{% else %}&mdash;{% endif %}
+{%- endmacro %}
+
+{% macro pill(words, klass, mark) -%}
+<span class="pill {{ klass }}"><svg class="i"><use href="#i-{{ mark }}"></use></svg>{{ words|cap }}</span>
+{%- endmacro %}
+
+{% block body %}
+
+{% if asked_now and fb.asked %}<p class="banner"><svg class="i"><use href="#i-check"></use></svg><span>
+  Queued.</span></p>{% endif %}
+{% if refused_off %}<p class="note"><svg class="i"><use href="#i-alert"></use></svg><span>
+  Not queued: Quality Fallback is off. Turn it on in
+  <a href="{{ url_for('settings', _anchor='fallback') }}">Settings</a>.</span></p>{% endif %}
+{% if refused_write %}<p class="error"><svg class="i"><use href="#i-x"></use></svg><span>
+  Not queued: config directory is not writable.</span></p>{% endif %}
+
+<h1>Quality Fallback</h1>
+
+<div class="scroll">
+<table class="facts">
+  <thead class="vh-head"><tr><th>Field</th><th>Value</th></tr></thead>
+  <tbody>
+    <tr><td class="title-cell">Now</td>
+      <td data-label="Now">
+      {%- if fb.status == "never" %}Not started: <span class="mono">reefarr-fallback</span>
+      {%- elif fb.status == "quiet" %}{{ pill("not answering", "pill-failed", "x") }} <span class="mono">reefarr-fallback</span>, last seen {{ when(fb.updated) }}
+      {%- elif fb.status == "off" %}{{ pill("off", "", "minus") }} Turn on in <a href="{{ url_for('settings', _anchor='fallback') }}">Settings</a>
+      {%- elif fb.status == "running" %}{{ pill("running", "pill-new", "play") }} {{ fb.progress }}
+      {%- else %}Waiting.{% if fb.next_run %} Next run <time class="rel" datetime="{{ fb.next_run }}" data-dir="future" title="{{ fb.next_run|local }}">{{ fb.next_run|until }}</time>.{% endif %}{% if fb.asked %} Run queued.{% endif %}
+      {%- endif %}</td></tr>
+    <tr><td class="title-cell">Settings</td>
+      <td data-label="Settings">Wait {{ fb.grace }} d &middot; look back {{ fb.window }} d &middot;
+      max {{ fb.spec.max_grabs }} per run &middot; daily at {{ fb.spec.run_at }}{% if fb.spec.skip_profiles %} &middot;
+      skips {{ fb.spec.skip_profiles|join(", ") }}{% endif %} &middot;
+      <a href="{{ url_for('settings', _anchor='fallback') }}">Change</a></td></tr>
+    {#- config.yml's alone: the Settings page has no field for it, so the key is named -#}
+    <tr><td class="title-cell">Stuck Magnets</td>
+      <td data-label="Magnets">
+      {%- if fb.stalls.on %}{{ fb.stalls.minutes }} min without metadata{% if fb.stalls.checked %} &middot; checked {{ when(fb.stalls.checked) }}{% endif %}
+      {%- else %}Off. Set <span class="mono">fallback: clear_metadata_stalls</span> in config.yml.
+      {%- endif %}</td></tr>
+    <tr><td class="title-cell">Stalled Downloads</td>
+      <td data-label="Stalled">
+      {%- if fb.stalls.stalled_on %}{{ fb.stalls.hours }} h without progress &middot; under {{ fb.stalls.near_done }}% done &middot; max {{ fb.stalls.replacements }} replacements
+      {%- else %}Off. Set <span class="mono">fallback: clear_stalled_downloads</span> in config.yml.
+      {%- endif %}</td></tr>
+    <tr><td class="title-cell">Left-Behind Torrents</td>
+      <td data-label="Left Behind">
+      {%- if fb.leftovers.on %}<a href="#leftovers">After {{ fb.leftovers.hours }} h</a> &middot; {{ fb.leftovers.category }} category
+      {%- else %}Off. Set <span class="mono">leftover_torrents</span> in config.yml.
+      {%- endif %}</td></tr>
+  </tbody>
+</table>
+</div>
+
+{% if fb.status in ("idle", "running", "off") %}
+<form method="post" action="{{ url_for('fallback_run') }}">
+  <div class="actions">
+    {#- disabled rather than hidden, so the reason sits where the button would be -#}
+    <button type="submit" {{ "disabled" if fb.status != "idle" or fb.asked }}><svg class="i"><use href="#i-play"></use></svg>Run Now</button>
+    {% if fb.asked %}<span class="hint">Queued {{ when(fb.asked) }}</span>{% endif %}
+  </div>
+</form>
+{% endif %}
+
+<h2>Last Run</h2>
+{% if not fb.run %}
+<div class="empty"><strong>No run yet.</strong></div>
+{% else %}
+{% set r = fb.run %}
+{% if r.note %}<p class="note"><svg class="i"><use href="#i-alert"></use></svg><span>{{ r.note }}</span></p>{% endif %}
+<div class="scroll">
+<table>
+  <thead><tr><th>Started</th><th>Finished</th><th>Why</th><th>Past Grace</th><th>In Grace</th><th>Searched</th><th>x265</th><th>x264</th><th>None Usable</th><th>Errors</th></tr></thead>
+  <tbody><tr>
+    <td class="nowrap" data-label="Started">{{ when(r.started) }}</td>
+    <td class="nowrap" data-label="Finished">{% if r.finished %}{{ when(r.finished) }}{% else %}Still going{% endif %}</td>
+    <td data-label="Why">{{ {"schedule": "Scheduled", "asked": "Run Now", "by hand": "By Hand"}.get(r.trigger, "—") }}{% if r.dry_run %}, dry run{% endif %}</td>
+    <td data-label="Past Grace">{{ r.past_grace }}</td>
+    <td data-label="In Grace">{{ r.in_grace }}</td>
+    <td data-label="Searched">{{ r.searched }}</td>
+    <td data-label="x265">{{ r.grabbed_x265 }}</td>
+    <td data-label="x264">{{ r.grabbed_x264 }}</td>
+    <td data-label="None Usable">{{ r.nothing }}</td>
+    <td data-label="Errors">{{ r.errors }}</td>
+  </tr></tbody>
+</table>
+</div>
+{% endif %}
+
+<h2>Grabs</h2>
+{% if not fb.grabs %}
+<div class="empty"><strong>Nothing grabbed yet.</strong></div>
+{% else %}
+<div class="scroll">
+<table>
+  <thead><tr><th>When</th><th>Series</th><th>Episode</th><th>Release</th><th>Quality</th><th>Size</th><th>Progress</th></tr></thead>
+  <tbody>
+  {% for g in fb.grabs %}
+  <tr>
+    <td class="nowrap" data-label="When">{{ when(g.at) }}</td>
+    <td class="title-cell" data-label="Series">{{ g.series }}</td>
+    <td class="nowrap" data-label="Episode"><span class="mono">{{ g.code }}</span></td>
+    <td data-label="Release"><span class="mono break">{{ g.release }}</span></td>
+    <td class="nowrap" data-label="Quality">{{ g.quality }}</td>
+    <td class="nowrap" data-label="Size">{{ g.size|gigabytes }}</td>
+    <td data-label="Progress">{{ pill(g.status[0], g.status[1], g.status[2]) }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+
+<h2>Past the Grace Period, Still Missing</h2>
+{% if not fb.stuck %}
+<div class="empty"><strong>Nothing.</strong></div>
+{% else %}
+<div class="scroll">
+<table>
+  <thead><tr><th>Series</th><th>Episode</th><th>Aired</th><th>Result</th><th>Why</th></tr></thead>
+  <tbody>
+  {% for e in fb.stuck %}
+  <tr>
+    <td class="title-cell" data-label="Series">{{ e.series }}</td>
+    <td data-label="Episode"><span class="mono">{{ e.code }}</span>{% if e.title %} &mdash; {{ e.title }}{% endif %}</td>
+    <td class="nowrap" data-label="Aired">{{ when(e.aired) }}</td>
+    <td data-label="Result">{{ pill(e.said[0], e.said[1], e.said[2]) }}</td>
+    <td data-label="Why">{{ e.detail|sentence }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+
+<h2>Waiting for x265</h2>
+{% if not fb.waiting %}
+<div class="empty"><strong>Nothing.</strong></div>
+{% else %}
+<div class="scroll">
+<table>
+  <thead><tr><th>Series</th><th>Episode</th><th>Aired</th><th>x264 Allowed</th></tr></thead>
+  <tbody>
+  {% for e in fb.waiting %}
+  <tr>
+    <td class="title-cell" data-label="Series">{{ e.series }}</td>
+    <td data-label="Episode"><span class="mono">{{ e.code }}</span>{% if e.title %} &mdash; {{ e.title }}{% endif %}</td>
+    <td class="nowrap" data-label="Aired">{{ when(e.aired) }}</td>
+    <td class="nowrap" data-label="x264 Allowed">{% if e.allowed %}<time class="rel" datetime="{{ e.allowed }}" data-dir="future" title="{{ e.allowed|local }}">{{ e.allowed|until }}</time>{% else %}&mdash;{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+
+{% if fb.stalls.on or fb.stalls.stalled_on or fb.stalls.cleared %}
+<h2>Cleared Downloads</h2>
+{% if not fb.stalls.cleared %}
+<div class="empty"><strong>Nothing cleared yet.</strong></div>
+{% else %}
+<div class="scroll">
+<table>
+  <thead><tr><th>When</th><th>Series</th><th>Episode</th><th>Release</th><th>Why</th><th>Result</th><th>Detail</th></tr></thead>
+  <tbody>
+  {% for c in fb.stalls.cleared %}
+  <tr>
+    <td class="nowrap" data-label="When">{{ when(c.at) }}</td>
+    <td class="title-cell" data-label="Series">{{ c.series or "—" }}</td>
+    <td class="nowrap" data-label="Episode"><span class="mono">{{ c.codes }}</span></td>
+    <td data-label="Release"><span class="mono break">{{ c.release }}</span></td>
+    <td data-label="Why">{{ c.said|sentence }}</td>
+    <td data-label="Result">{% if c.searched %}{{ pill("replaced" if c.kind == "stalled" else "searching again", "pill-grabbed", "check") }}{% else %}{{ pill("search failed", "pill-failed", "x") }}{% endif %}</td>
+    <td data-label="Detail">{{ c.detail|sentence }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endif %}
+
+{% if fb.leftovers.on %}
+{% set l = fb.leftovers %}
+<span id="leftovers"></span>
+<h2>Left-Behind Torrents</h2>
+<p class="hint">{{ l.category }} category &middot; over {{ l.hours }} h{% if l.checked %} &middot; checked {{ when(l.checked) }}{% endif %}</p>
+{% if l.failed %}<p class="note"><svg class="i"><use href="#i-alert"></use></svg><span>
+  Check failing since {{ when(l.failed.at) }}: {{ l.failed.line }}. Check <span class="mono">qbittorrent_url</span>
+  in config.yml and qBittorrent&rsquo;s subnet whitelist.</span></p>{% endif %}
+{% if l.unread %}<p class="note"><svg class="i"><use href="#i-alert"></use></svg><span>
+  {{ l.unread }} entr{{ "y" if l.unread == 1 else "ies" }} from qBittorrent unreadable.</span></p>{% endif %}
+{% if l.checked and not l.total %}
+<div class="empty"><strong>Nothing left behind.</strong></div>
+{% elif l.checked %}
+{% for kind, heading, rows, count in (
+     ("finished", "Finished, Still There", l.finished, l.finished_n),
+     ("unfinished", "Added, Not Finished", l.unfinished, l.unfinished_n)) %}
+<h3>{{ heading }}</h3>
+{% if not count %}
+<div class="empty"><strong>None.</strong></div>
+{% elif rows %}
+<div class="scroll">
+<table>
+  <thead><tr><th>Torrent</th><th>{{ "Finished" if kind == "finished" else "Added" }}</th>{% if kind == "unfinished" %}<th>Done</th>{% endif %}<th>Size</th><th>State</th></tr></thead>
+  <tbody>
+  {% for t in rows %}
+  <tr>
+    <td class="title-cell" data-label="Torrent"><span class="mono break">{{ t.name }}</span></td>
+    {%- if kind == "finished" %}
+    <td class="nowrap" data-label="Finished">{% if t.finished %}{{ when(t.finished) }}{% else %}&mdash; (added {{ when(t.added) }}){% endif %}</td>
+    {%- else %}
+    <td class="nowrap" data-label="Added">{{ when(t.added) }}</td>
+    <td data-label="Done">{% if t.percent is not none %}{{ t.percent }}%{% else %}&mdash;{% endif %}</td>
+    {%- endif %}
+    <td class="nowrap" data-label="Size">{{ t.size|gigabytes }}</td>
+    <td data-label="State"><span class="mono">{{ t.state or "—" }}</span></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="hint">{{ count }} not listed.</p>
+{% endif %}
+{% endfor %}
+{% if l.more %}<p class="hint">{{ l.more }} more</p>{% endif %}
+{% endif %}
+{% endif %}
+
+<h2>Log</h2>
+{% if not fb.log %}
+<div class="empty"><strong>Nothing logged yet.</strong></div>
+{% else %}
+<div class="scroll">
+<table>
+  <thead><tr><th>When</th><th>What</th></tr></thead>
+  <tbody>
+  {% for line in fb.log %}
+  <tr>
+    <td class="nowrap" data-label="When">{{ when(line.at) }}</td>
+    <td data-label="What">{{ line.line|sentence }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+
+{% endblock %}

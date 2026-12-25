@@ -1,0 +1,4 @@
+# autocrlf is on for this checkout, which is fine for Python but not for a
+# POSIX shell script, which gets CRLF line endings and then fails to run at all
+# on a Linux or mac clone. Pin the ones that are executed as scripts.
+scripts/*.sh text eol=lf

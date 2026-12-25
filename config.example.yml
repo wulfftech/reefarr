@@ -1,0 +1,653 @@
+# copy to config/config.yml and edit. the api key does NOT go in here.
+
+sonarr:
+  url: http://sonarr:8989
+  # api_key comes from the SONARR_API_KEY environment variable
+
+  # optional, and the only Sonarr address ever rendered into a page. url: above
+  # is what the containers ask — on the arr network, where `sonarr` resolves and
+  # your browser doesn't — and it may carry a proxy login, so it is never put in
+  # a link. This is the address YOUR browser opens Sonarr at, with Sonarr's URL
+  # Base on the end if it has one. Leave it unset and no Sonarr links are shown
+  # at all. http:// or https:// only, and no login in it. The Settings page in
+  # the web UI writes this key, so you don't have to come back here for it.
+  # web_url: http://192.0.2.10:8989
+
+# the same directory, named twice, because the arr stack mounts /media/downloads
+# under a different name in each container. get these wrong and Sonarr will
+# report a successful scan of a path that has nothing in it.
+staging_dir: /staging                     # where this container writes
+sonarr_staging_dir: /downloads/reefarr   # where Sonarr sees those same files
+
+dry_run: false
+max_per_run: 5          # per run, across all series. your first run will want this low.
+                        # with the queue on (queue:, below), it's how many one scan may add to it.
+catalogue_limit: 40     # how deep into a source's listing to look. the series form's Save checks
+                        # no deeper than 500 of it; the fetch loop reads all of it
+fuzzy_threshold: 0.82   # title similarity needed before a fuzzy match counts. it is also how alike a
+                        # video's own title and another episode's must be before a printed S1E7 is
+                        # refused for naming that other episode. a "no source has it" row says what
+                        # its nearest listed title scored against it
+
+# two or more different videos in one listing dated an episode's day: the date
+# pass takes the first, unless this is true, when it takes none and the episode
+# waits for a title, a number or another source. A tie that looks like one video
+# listed twice (one length, one title) takes the first either way. Off: it changes
+# what matches. A season TVDB dates all on one day (Superwog's third) is where it
+# matters; tools/measure_matching.py counts what turning it on would change.
+refuse_date_ties: false
+
+# episode titles that name nothing, on top of the ones always known ("Episode 3",
+# TBA, TBD, Untitled). TVDB leaves some episodes "Unknown", which otherwise reads
+# as a title: a date match then sees it disagree with the video's and refuses the
+# video. A title listed here can't veto a match and is never matched on. Empty: it
+# changes what matches. On 2026-11-03 "Unknown" was 3 missing episodes in tracked
+# series (Planet America 2, Junior Vets 1).
+placeholder_titles: []
+
+# a video held to the clip floor its own source's listing justified, rather than the
+# highest any of the series' sources justified (a full-episode playlist raises the
+# floor on a channel of shorts beside it). min_duration still wins. Off: it changes
+# what matches.
+floor_per_source: false
+
+# the fuzzy pass refuses a pick whose episode title has a word the video's lacks
+# ("Pups Save the Bears" <- "Pups Save The Beavers"), unless the video spells it
+# another way. Off: across every configured series it would refuse 104 fuzzy picks
+# on 2026-11-03, two thirds wrong and a third right. A series can set its own
+# fuzzy_words_veto (and its own fuzzy_threshold) instead, for a show whose titles
+# follow a formula.
+fuzzy_words_veto: false
+
+# how far a YouTube upload date may sit from Sonarr's air date when the titles
+# matched *exactly*. TVDB dates a web series by whatever convention its
+# volunteers picked (Tom Scott's entries all run exactly 7 days ahead of the
+# actual uploads), and a character-for-character title match is better evidence
+# than either date. Fuzzy title matches never get this slack — only exact ones.
+title_match_drift_days: 14
+
+# probes (full yt-dlp extractions) are the expensive part. a video's air date and
+# codecs don't change, so results get cached here forever — otherwise an episode
+# no source will ever have gets re-probed hourly, until the end of time.
+probe_cache: /config/.probe-cache.json
+probe_retry_days: 7     # a failed probe might un-fail later (video unlisted) — recheck it, just not every run
+max_probes_per_run: 25  # per run, across all series. caps the sweep so one missing episode can't cost dozens of probes
+
+# when the web UI checks a series' sources before saving, also probe one of each
+# source's videos (metadata, not the video: nothing is kept, though yt-dlp may
+# fetch a few seconds of a stream to test a format, as the runner's probe does)
+# under that source's own yt_dlp: block, its provider's and its login, to see
+# whether yt-dlp can actually play it. a listing can be perfect while every
+# video in it fails: ZeeKay did exactly that before its player_client override.
+# a second video is tried only if the first won't play, and a save makes two
+# probes at most, across all its sources, so later sources can go unchecked.
+# what they find is only ever a warning, never a refusal. off by default: it
+# adds seconds to a save (each probe gets 10s of silence and no retries before
+# it gives up), and it neither reads nor writes probe_cache. a save's checks,
+# these included, stop at 45 seconds, and a source still being checked then
+# stops the whole save: no Save anyway, and nothing is written. a connection
+# that stalls on every read is about 20s a probe on YouTube, so two of them
+# (about 41s) behind a listing of more than a few seconds run out the 45.
+validate_playability: false
+
+# a source's *listing* (not a probe) can survive across runs too. This is the
+# default every source inherits, and a source can set its own catalogue_ttl_hours
+# below. 0 here means always re-list — today's behaviour — so this default is
+# safe to leave alone. A listing is kept for the entry that listed it, and reused
+# only while that entry's address, catalogue_limit, title_strip, title_regex,
+# season and yt_dlp block (and its provider's) are what it was listed with: change
+# one and that source is listed again.
+catalogue_cache: /config/.catalogue-cache.json
+catalogue_ttl_hours: 0
+
+# last-run outcome per series (grabbed/no-match/rejected/...), overwritten each
+# time that series is processed. the web UI's tracked-series list reads this.
+status_cache: /config/.status.json
+
+# how many episodes of each series are below their quality cutoff, for Manage
+# Shows' Cutoff Unmet column. Sonarr has no per-series endpoint for this, only a
+# library-wide query that took it 29 seconds on an instance of a few hundred series — which
+# was the whole of what that page cost to load. So the fetch loop asks once a
+# cycle and writes the answer here, the web UI only reads it, and the page says
+# how old the counts are. Nothing to set unless /config is somewhere else.
+cutoff_cache: /config/.cutoff.json
+
+# one POST to a webhook the first time a file gets stuck in staging (Sonarr
+# won't import it), and one when it finally leaves — Home Assistant or ntfy,
+# see docs/notifications.md. OFF, and it takes two things to turn on: this, and
+# NOTIFY_WEBHOOK_URL in the .env beside docker-compose.yml. The address does
+# NOT go in this file: a Home Assistant webhook id or an ntfy topic is a
+# password shaped like a URL. What has been sent is remembered in
+# .notified.json beside status_cache.
+notify:
+  enabled: false
+
+# a live snapshot of what's downloading right now, rewritten about once a second
+# while bytes are moving. the web UI runs in its own container, so this file is
+# the only way it can know. nothing here is durable — losing it costs nothing.
+progress_file: /config/.progress.json
+
+# when the last cycle finished and when the next one is due, so the web UI can
+# say "next run in 43m" instead of guessing at the --interval this was started
+# with. a next_run that's slid into the past is how the page notices the fetch
+# loop isn't running at all, so it's shown rather than hidden.
+schedule_file: /config/.schedule.json
+
+# the other direction: the web UI's "run now" button leaves a note here, and the
+# fetch loop reads it every few seconds while it waits for the next cycle. the
+# web container can't download anything itself and isn't meant to be able to.
+# a row's button asks for one series; the strip's asks for the next cycle to
+# start now, for every series.
+request_file: /config/.requests.json
+
+# the same direction for the same reason, carrying a whole grab: the Manual grab
+# page leaves a pasted address here, pointed at one episode, for the fetch loop
+# to download, and the last few outcomes come back the same way so the page can
+# say whether it worked.
+manual_file: /config/.manual.json
+
+# the download queue (queue:, below): what's waiting, what's downloading, when
+# each provider last started one, the videos being skipped (killed twice, or
+# cancelled by hand on the Manual grab page), and the last thirty results.
+# only the fetch loop writes it, and it keeps the queue in memory while
+# it runs, so edit this by hand only with the fetch loop stopped — a change made
+# under a running one is written over at its next step.
+downloads_file: /config/.downloads.json
+
+# logins for the sources that need one (CuriosityStream and 10). Not in this
+# file, for the same reason the Sonarr API key isn't: set them on the Settings
+# page in the web UI, or as CURIOSITYSTREAM_USERNAME / CURIOSITYSTREAM_PASSWORD
+# and TENPLAY_USERNAME / TENPLAY_PASSWORD in the .env beside
+# docker-compose.yml. The environment wins over the file.
+credentials_file: /config/.credentials.json
+
+# names this box's DNS won't answer usefully (an ad blocker's 0.0.0.0), looked
+# up over DNS-over-HTTPS instead, Cloudflare's then Google's: for these names
+# alone, and only when the box's own answer is no use. Empty is off. Every 10
+# stream comes through pubads.g.doubleclick.net, so on a network that blocks
+# ads, 10 needs it here; see docs/sources/tenplay.md.
+dns_fallback: []
+
+# the weekly "what's on iview that Sonarr has never heard of" scan, and the
+# settings behind the Manage shows page. This block was called `recon:`; a
+# config.yml that still says so is refused by name rather than read as an
+# absent block, because absent means on with every default.
+manage:
+  enabled: true
+  interval_days: 7
+  # curiositystream needs no login to scan — the catalogue lists the same
+  # shows either way, measured. It does need one to *download*, and it costs
+  # ~120 requests and two minutes a scan against iview's single request,
+  # because there is no sitemap and no way to ask for more than a dozen at a
+  # time. tenplay is 10's shows index, also with no login (about 80 requests,
+  # 955 shows on 2026-11-04). All three: platforms: [iview, curiositystream,
+  # tenplay]. It has to be a list of
+  # names, and an empty one reads as [iview]; `enabled: false` above is how the
+  # scan is turned off. `platforms: iview` on its own, or a blank or non-text
+  # entry in the list, stops config.yml loading.
+  platforms: [iview]
+  state_file: /config/.manage.json
+
+  # A scan also works out what each show *is* and which TVDB series it maps to,
+  # because "not in Sonarr" is not the same question as "could be added to
+  # Sonarr" — 45% of what iview files under /show/ is a film, and Sonarr holds
+  # television. Answers are cached for good (a film does not become a series),
+  # so these two ceilings are a first-fill rate, not a recurring cost.
+  #
+  # The seconds cap is the one that really binds. A request per show to the
+  # platform is cheap, but each series then needs a TVDB lookup through Sonarr,
+  # and those average 3.3s — so 250 of them is fourteen minutes. This scan rides
+  # the same loop that answers "Run now", and is not allowed to sit on it for a
+  # quarter of an hour. Whichever ceiling comes first wins; the rest fills in on
+  # the next scan.
+  resolve_budget: 250
+  resolve_seconds: 300
+  # `reefarr scan --resolve-all` ignores both. iview's first full sweep is
+  # about 55 minutes; afterwards only genuinely new shows cost anything.
+
+  # Some CuriosityStream collections put their season in the title — "Deadly
+  # Science (Season 2)" — and TVDB has no series called that. On, the lookup
+  # asks for "Deadly Science" instead, believes it only if TVDB's series (and
+  # the one in your Sonarr) really has a season 2, and the `sources:` entry a
+  # button writes says `season: 2`. Only a trailing "(Season N)", and only on
+  # CuriosityStream, so it does nothing until `platforms:` above has
+  # curiositystream in it. Turning it on re-asks about those titles once each,
+  # within the ceilings above, so it can take a few scans; --resolve-all does
+  # them now.
+  # Turned off again, nothing it read is offered or written. Off by default.
+  # tools/probe_cs_seasons.py shows what it would read and resolve against your
+  # own stored scan first, and writes nothing — see docs/scanning.md.
+  read_seasons: false
+
+  # The only thing here that writes anything by itself, and it only ever writes
+  # `sources:` entries — never a series into Sonarr. Your library is your
+  # statement of what you want; this fills in where to fetch it from.
+  #
+  # When it is on, each scan wires up to ten series Sonarr already has: a
+  # second source for one that already has one (appended, so the existing
+  # source keeps first refusal), or the first for one nothing fetches at all.
+  # Only where the show resolved through the platform's own title to exactly
+  # that series — a name match alone is never enough, because iview's
+  # `would-i-lie-to-you` matches both the UK show and the Australian one.
+  # Never a season read off a CuriosityStream title (read_seasons, above):
+  # nothing checks that season is the show's (the matcher's title check only
+  # helps where the collection's titles are TVDB's), so those wait for a
+  # person to press the button on /manage.
+  #
+  # A config.yml it can't append a whole series to (`series:  # mine` with a
+  # one-line series first in it that has a note of its own) is asked once a
+  # scan, not once a row: the log says how many rows were left, and that
+  # the file needs a hand edit. Sources for series you already fetch go on,
+  # except for a series whose own `sources:` list has that shape: each of those
+  # is tried and logged on its own, and counts toward the ten a scan writes.
+  #
+  # OFF by default, because each entry it writes is a series the runner starts
+  # fetching.
+  auto_source: false
+  # There was an `auto_add` here that created Sonarr series for whatever turned
+  # up on a platform and resolved cleanly. It is gone, and the line is ignored
+  # with a warning if you still have it. What it did in practice was put a
+  # Channel 4 documentary about Tony Blair in a library off a weekly timer:
+  # "new on iview, one exact TVDB match" is a fact about iview, not an answer
+  # to whether anybody wanted it. Adding a series is a button on /manage.
+  #
+  # These two are for that button, which needs somewhere to put a new series.
+  quality_profile: "Streaming Rip"
+  root_folder: /tv
+  # An add that writes the show's sources: entry arrives monitored anyway (the
+  # fetch loop skips what Sonarr doesn't monitor), with "none" read as "all";
+  # future/firstSeason monitor fewer. "none" holds for an add with no source,
+  # which then stays inert: unmonitored, so Sonarr's indexers leave it alone.
+  monitor: none             # sonarr's addOptions.monitor
+
+# the download queue. OFF, and while it's off (and empty) nothing in this
+# block does anything: a scan downloads what it matched then and there, one at
+# a time, which is how one day-long download holds up every show behind it
+# until it ends. On, a scan adds what it matched to a queue instead, and the
+# fetch loop starts them from there, paced per provider, each in a process of
+# its own. It looks at the queue between the steps of a cycle and every few
+# seconds while it waits for the next one, not in the middle of a scan, so a
+# start or a kill can wait for a scan to finish; the cap below is backed up by
+# the download killing itself a quarter of an hour past it if the loop is
+# stuck.
+#
+# limit is how many places the queue has, counting what's waiting and what's
+# downloading. One that has finished downloading and is being imported by Sonarr
+# isn't talking to the provider any more, so it holds no place. A full queue
+# takes nothing new, and the next scan tries again. A grab from the Manual grab
+# page goes in at the front and may go over the limit: a person asked for it.
+#
+# downloads from one provider start a gap apart, measured start to start, so a
+# long one doesn't hold its provider hostage — once the gap has passed the next
+# starts beside it. The gap is gap_minutes under providers: (below), and
+# without one it's 10 minutes for youtube, 5 for iview, 30 for
+# curiositystream and 15 for tenplay. Those are guesses: YouTube's rate limit
+# is the only one anybody has measured. curiositystream and tenplay also run
+# one download at a time (max_concurrent: 1) unless you say otherwise, because
+# each is one account.
+#
+# max_hours is the cap: a download still going that many hours after it
+# started is killed, and its partial files are deleted. It gets one more try
+# from the start; killed a second time, that video is skipped for
+# probe_retry_days (above) and a scan looks for another upload of the episode.
+# A download that fails the ordinary way — an error, no file — isn't a kill
+# and isn't skipped: the next scan queues it again.
+#
+# Turned off again (false here, or unticked on the Settings page), new
+# downloads go back to the old way and anything already queued still runs,
+# paced and capped, until the queue is empty. The two directions land at
+# different moments: on waits for the start of the fetch loop's next cycle,
+# where the queue is set up, while off applies to the very next thing that
+# downloads, a cycle's, a Run now's or a manual grab's.
+queue:
+  enabled: false
+  limit: 5          # 1 to 50
+  max_hours: 24     # 1 to 336
+
+# the quality fallback (the reefarr-fallback container). OFF. For a Sonarr whose
+# release profile requires x265: once a day, for each monitored episode that aired
+# between grace_days and window_days ago and is still missing, it runs Sonarr's own
+# search and grabs the best release whose only problem is that it isn't x265. Every
+# other rule Sonarr has still applies, and it never takes a season pack. With the
+# quality profile scoring x265 above x264 and its cutoff there, Sonarr swaps in an
+# x265 when one turns up. See docs/quality-fallback.md.
+#
+# run_at is local time on the container's clock (TZ in docker-compose.yml). A run is
+# about a minute an episode, since each search waits on every indexer.
+# skip_profiles names Sonarr quality profiles whose series are left alone; the
+# Settings page sets everything here but that and the last four.
+#
+# clear_metadata_stalls, OFF, is a switch of its own and works with enabled: false:
+# every five minutes the same container looks at Sonarr's queue for torrents that
+# have sat at qBittorrent's "downloading metadata" (a magnet nobody is sharing) for
+# metadata_minutes since they were first seen there, whoever grabbed them. Each is
+# removed from qBittorrent, blocklisted, and its episodes searched for again, at most
+# twice an episode in a week. See
+# "Magnets that never get their metadata" in docs/quality-fallback.md.
+#
+# clear_stalled_downloads, OFF, its own switch too: a torrent stalled with no
+# connections whose size left hasn't gone down for stalled_hours is replaced, but only
+# when Sonarr's search has a release of that episode it would take but for the stalled
+# one in its queue (the same release from another indexer, or one on Sonarr's blocklist,
+# doesn't count). The best of those is grabbed, then the stalled one removed. Without
+# one, or if Sonarr won't take the grab, it stays and is looked at again a day later.
+# Never at 90% done or more, never after two replacements of an episode with nothing
+# imported, single episodes only. See "Downloads stalled with no progress" in docs/quality-fallback.md.
+fallback:
+  enabled: false
+  grace_days: 3     # 0 to 365
+  window_days: 60   # 1 to 3650, and more than grace_days
+  run_at: "03:30"
+  max_grabs: 25     # 1 to 200 a run
+  skip_profiles: [Streaming Rip]
+  clear_metadata_stalls: false
+  metadata_minutes: 30   # 10 to 10080 (a week)
+  clear_stalled_downloads: false
+  stalled_hours: 48      # 6 to 720 (a month)
+
+# torrents left behind in one qBittorrent category. OFF. For a program that hands
+# qBittorrent torrents of its own and removes them itself: when it fails to, the
+# torrent seeds on and nothing in Sonarr's queue shows it. Every five minutes the
+# reefarr-fallback container (whatever fallback: above says) asks qBittorrent for
+# that category and lists, on the tracked-series and Quality fallback pages, what
+# has been there longer than `hours`: finished that long ago and still there, and
+# added that long ago and still not finished. It only reads: nothing is removed,
+# paused or changed. See "Torrents left behind" in docs/quality-fallback.md.
+#
+# No login is sent, so qBittorrent has to let the container in without one (its
+# subnet whitelist), and an address with a login in it is refused.
+leftover_torrents:
+  enabled: false
+  qbittorrent_url: http://qbittorrent:8080
+  category: ""        # the category's name, exactly; needed once enabled
+  hours: 24           # 1 to 8760 (a year)
+
+# the episode splitter (the reefarr-episodemgr container). OFF. Files in the library
+# that Sonarr has mapped to more than one episode, cut into one file per episode
+# by stream copy and imported by Sonarr's ManualImport, each for its own episode.
+# Switched on, it measures every such file once (hours, for a big library) and
+# proposes the cuts on the Episode splitter page; nothing in the library changes
+# until a series is approved there. See docs/splitting.md.
+#
+# lead_seconds is how much of the episode before a piece may open with when no
+# keyframe is inside the black between them. hold_original keeps a copy of each
+# original in staging until its pieces are checked: Sonarr recycles the original
+# as soon as the first piece imports, and its recycle bin is emptied after a week.
+#
+# smart_cut: OFF. A file with no keyframe near its black is left out unless this is
+# on; on, the piece after the black is re-encoded from the middle of it to its next
+# keyframe (15 s at most), set up to match the original's video, and stream-copied
+# from there. H.264, HEVC, MPEG-2 and MPEG-4; interlaced, HDR, MPEG-4 with
+# B-frames and HEVC in an MP4 tagged hvc1 are refused with the reason on the page.
+# Only true or false; anything else is refused by name. See "Smart cuts" in
+# docs/splitting.md.
+#
+# series: holds a rule per TVDB id, which the page writes. A series with none is
+# cut at the moment nearest each episode's share of the file (rule: middle).
+# two_cuts is for a stretch between the stories (Arthur's "A Word From Us Kids"):
+# the moment nearest `at` seconds from the start, then the first one gap_min to
+# gap_max seconds after it, with the stretch on the first episode, the second, or
+# dropped. fixed cuts at `at` (or the middle) with no moment needed, for a series
+# that goes straight from one story's last shot to the next one's title card.
+split:
+  enabled: false
+  lead_seconds: 2        # 0 to 10
+  hold_original: true
+  smart_cut: false
+  series: {}
+  # series:
+  #   79327:             # Arthur
+  #     rule: two_cuts
+  #     at: 757.2
+  #     gap_min: 60
+  #     gap_max: 150
+  #     stretch: first   # first, second or dropped
+  #   320849:            # Ready Jet Go!: one-frame blacks, music straight over
+  #     rule: two_cuts
+  #     at: 725.8
+  #     gap_max: 130
+  #     min_black: 0.04  # 0.02 to 5
+  #     needs_silence: false
+  #   295:
+  #     rule: fixed
+  #     at: 675
+  #     leave_out: [116547]   # Sonarr file ids ignored (the page's Ignore Selected writes this)
+
+# episode verification (the reefarr-episodemgr container). OFF. On the Episode
+# verification page's ask, a series' files are checked against what TVDB says each
+# episode is: the file's keyframes against TVDB's still, and its dialogue (the
+# subtitle file beside it, or speech-to-text of the audio) against TVDB's
+# description. It says which look misnamed and which subtitle files are another
+# episode's. A check changes nothing; a reimport you ask for on a series' page puts a
+# misfiled file on the episode it is, through Sonarr (fixing subtitles is Bazarr's). Switched on, it fetches TVDB's stills from the internet for each
+# season it checks. See docs/verification.md.
+#
+# stt_url is the speech-to-text service (stt/ in this repo), on a machine with a
+# GPU. Left out, the dialogue comes from subtitle files alone. Audio goes there
+# and nowhere else.
+#
+# same_video compares each season's files with each other, for one video filed as
+# two episodes. OFF: it decodes the files the stills don't need (every file of a
+# season with no stills, and once each file checked before it was on).
+#
+# openrouter_gap is the fewest seconds between two calls to one OpenRouter model
+# reading title cards (OPENROUTER_API_KEY and VISION_OPENROUTER_MODELS in the
+# .env), 0 to 60. A free model (":free") is never asked sooner than every 3.1 s.
+verify:
+  enabled: false
+  # stt_url: http://192.0.2.10:8610
+  # same_video: false
+  # openrouter_gap: 0
+
+# the Manual grab page and 10. OFF. With tenplay_login true, an address pasted
+# there that is exactly a 10 episode's (https://10.com.au/<show>/episodes/
+# <season>/<episode>/tpv...) gets the 10 login (Settings, or TENPLAY_USERNAME /
+# TENPLAY_PASSWORD in the .env), for its look-up and its download; anything else
+# pasted gets no login, as before. The web UI has no login, so this lets anyone
+# who can reach it fetch 10 episodes on that account. true or false only:
+# anything else stops the file loading. Not on the Settings page, on purpose. See
+# "Pasting an episode on Manual grab" in docs/sources/tenplay.md.
+manual_grab:
+  tenplay_login: false
+
+# settings that belong to a *service* rather than to one show. The middle of
+# three layers: global (here, above), provider (this), source (in a `sources:`
+# entry). Managed from the Settings page in the web UI.
+providers:
+  curiositystream:
+    # this run may take twenty episodes in total, and no more than three of
+    # them from here. Without a per-provider number, a single global budget is
+    # spent by whichever series is processed first — so a run that finds thirty
+    # YouTube episodes never reaches the paid source at all, which is exactly
+    # the one you wanted to go easy on. Omit for "no limit of its own".
+    #
+    # With the queue on it's how many new downloads one scan may add to the
+    # queue from here, not how many it downloads. 0 still turns the provider
+    # off, and then also holds whatever a scan or Run now had already queued
+    # from it. A Manual grab is a person, and 0 doesn't hold one.
+    max_per_run: 3
+    # only for the queue. Minutes from one download here starting to the
+    # next (0 is no gap), and how many may run at once (1 to 50; there's no
+    # 0, that's max_per_run: 0 above). Left out, each is the built-in default
+    # the queue: paragraph gives, which is what these two would say; for no cap
+    # at all here, max_concurrent: 50.
+    # gap_minutes: 30
+    # max_concurrent: 1
+  youtube:
+    # same closed vocabulary as a source's own block, applied to every youtube
+    # source and beaten by anything a source sets for itself
+    yt_dlp: {}
+
+yt_dlp:
+  format: "bv*+ba/b"
+  merge_output_format: mkv
+  # yt-dlp python api options, not CLI flags. e.g. {cookiefile: /config/cookies.txt}
+  # this is the unrestricted one — it is read from this file, which only somebody
+  # with a shell on the box can edit. the per-source `yt_dlp:` block below is a
+  # short fixed list instead, because the web UI writes that one and has no auth.
+  extra_opts: {}
+
+series:
+  - tvdb_id: 256949
+    note: "Planet America — ABC, weekly, zero scene interest, 489 episodes TVDB knows about"
+    # omit (or leave null) for full backfill across every season Sonarr has
+    # marked missing — matching is by title/date/hint against Sonarr's own
+    # episode records regardless of season, so this is purely a "how far back
+    # do you want it looking" knob, not a correctness requirement. left as an
+    # example of restricting to the current season only; drop it for backfill.
+    seasons: [2026]
+    # ...or a floor instead of a set, which is what you want when the seasons
+    # are calendar years and the sources only reach back so far. This show has
+    # 196 episodes across 2012-2018 that nothing can ever fetch, and they buried
+    # the handful of real gaps. `seasons: [2019, ..., 2026]` says the same thing
+    # today and then quietly stops fetching on New Year's Day; a floor doesn't.
+    # The web UI spells this "2019+" in the same box.
+    # seasons_from: 2019
+    # below this many seconds it's a promo clip, not an episode. omit it and the
+    # floor is worked out from how long that source's videos usually are — which
+    # is what you want for anything short-form (a 3-minute show and a half-hour
+    # panel show cannot share one number). set it, as here, to overrule that.
+    min_duration: 600
+    # whether a candidate has to agree with Sonarr about the air date. OFF
+    # unless a series says otherwise, including every entry already in this
+    # file, because on a catch-up service the date is usually not a claim about
+    # the broadcast: iview publishes a season in one drop, so all seven episodes
+    # of Dr Karl's How Things Work S01 carry 2025-01-07 against TVDB's weekly
+    # dates and the gap grows by a week an episode. Nine correct matches an hour
+    # were refused on that, and no window wide enough to pass them is narrow
+    # enough to catch anything.
+    #
+    # Turn it on for a series whose source dates its videos honestly — a channel
+    # posting one episode a week — where the date is real evidence and worth
+    # keeping as a check on the weaker title matches. Per series rather than per
+    # source because it describes the show's publishing habits.
+    # check_air_date: true
+    # want an episode with no air date too. OFF: an episode is otherwise wanted
+    # once Sonarr has a date for it that has passed, so a series TVDB has no
+    # dates for (some CuriosityStream documentaries) is never fetched at all.
+    # On, a future-dated episode is wanted as well, but only once Sonarr has the
+    # series as ended; a running series still waits for the day.
+    # ignore_air_date: true
+    # refuse a video's season/episode number for an episode TVDB calls "Episode 8"
+    # when a video in the same listing numbered for that season, that one included,
+    # is named for a different episode than its number says. OFF: a placeholder title has
+    # nothing to check a number against, so a lone claimant takes it, which is
+    # right on a channel that numbers as TVDB does. On for a re-upload channel
+    # whose numbers can stop being TVDB's partway through: Bondi Vet's calls Cook
+    # Islands, TVDB's S07E10, "Season 7 Ep 8". Only true or false; see Numbers on
+    # placeholder titles in docs/matching.md.
+    # placeholder_numbering_veto: true
+    sources:
+      # first source that matches wins, so put the good one first — iview stays
+      # canonical for anything it still carries (about a fortnight's worth)
+      - type: iview
+        show: planet-america
+      # a plain channel URL is fine — https://www.youtube.com/@handle gets pointed
+      # at its /videos tab for you, because the bare address lists the channel's
+      # tabs rather than any videos, and a source that lists nothing looks
+      # exactly like a show nobody has uploaded.
+      - type: youtube
+        label: playlist
+        url: "https://www.youtube.com/playlist?list=PLDTPrMoGHssBulfAaczSuk0f8luCiKYi3"
+        # kept exactly as written, spaces included: it is taken out of each title
+        # verbatim. when one would make three or more of a series' missing
+        # episodes exact titles, their "no source has it" rows say which, and the
+        # log says so once: a suggestion, which changes nothing until it is set.
+        # this source has one, so a suggestion for it is worked out from titles
+        # this one is already out of: it goes after this one, as the last item
+        # of a list written here by hand (see the channel search's below).
+        # typed into the series form's one-line field it would replace this
+        # one, and the titles this one cleans would stop matching
+        title_strip: " | Planet America"
+      # the official playlist has holes in it — S2026E05 is on the channel but was
+      # never added to the playlist. a channel search catches the strays, and can
+      # go deep for backfill without paying a listing cost every hour: every entry
+      # keeps its own listing in the catalogue cache, so catalogue_ttl_hours here just
+      # reuses yesterday's search until it's actually a day old.
+      - type: youtube
+        label: channel-search
+        url: "https://www.youtube.com/@AbcNewsIndepth/search?query=Planet%20America"
+        title_strip: " | Planet America"
+        # ...or a list, in place of that line, for a channel that decorates
+        # its titles more than one way: some of these end
+        # " | Planet America | ABC News". Each is taken out in the order
+        # written, so the longer goes first: the other way round,
+        # " | Planet America" comes out of the middle of it and leaves
+        # " | ABC News" behind. The series form can't show a list, so it
+        # refuses to save a series that has one: edit this file by hand for
+        # that series.
+        # title_strip:
+        #   - " | Planet America | ABC News"
+        #   - " | Planet America"
+        catalogue_limit: 500
+        catalogue_ttl_hours: 24
+
+  - tvdb_id: 270734
+    note: "Junior Vets — gone from iview's catch-up window; ZeeKay is all there is"
+    sources:
+      # a source can override yt-dlp for itself alone. Two keys, and only two,
+      # because the web UI writes this block and is served without auth — see
+      # reefarr/ytdlopts.py.
+      - type: youtube
+        url: "https://www.youtube.com/@ZeeKayEducation"
+        catalogue_limit: 700
+        catalogue_ttl_hours: 24
+        # for a channel whose naming scheme buries the episode's title: the first
+        # capture group of the first match in the title as the channel wrote it is
+        # the title, so "Puppy Rescue | Some Show | HD" becomes "Puppy Rescue". A
+        # title it doesn't match is cleaned by title_strip as usual. The series
+        # form shows it read-only and a save keeps it, but only this file can
+        # set or change it.
+        # title_regex: '^(.+?) \| Some Show'
+        yt_dlp:
+          # every video on this channel is "Made for Kids", which YouTube now
+          # serves over SABR: the formats are advertised with no URL and no
+          # signature, and `android` is the only client still handed a real one.
+          # It caps out at 360p, which is why this must not be global — the same
+          # setting would take Tom Scott down from 2160p.
+          player_client: android
+          # a channel where only some videos are Made for Kids wants this in
+          # place of the line above: the default client's formats where it
+          # serves a video, android's 360p where it refuses one. Keep a format
+          # that asks for the pair first, like the shipped bv*+ba/b: one that
+          # asks for a single file first (b, best) takes android's 360p file even
+          # where the default client serves 2160p. Changing it re-probes this
+          # source, and no other.
+          # player_client: default,android
+
+  # tvdb_id 0 is a placeholder, not a series: Sonarr has none, so the loop skips
+  # this entry as not in Sonarr until it has the real id. Replace it, or delete
+  # the entry.
+  - tvdb_id: 0  # replace with the real one
+    note: "CuriosityStream — a paid source. Set the login on the Settings page first."
+    sources:
+      - type: curiositystream
+        # the collection id, or just paste the URL
+        series: "https://curiositystream.com/series/2"
+        # a collection is one season's episodes and rarely says which season it
+        # is (manage.read_seasons reads it where the title does). Say so here and
+        # "Episode 3" becomes S01E03; leave it out and these match on their
+        # titles alone, which is usually enough — the titles here are real
+        # ones, not "Episode 3".
+        season: 1
+
+  # 10 (10.com.au): set the 10 login on the Settings page first, and see
+  # docs/sources/tenplay.md for a DNS that blocks ads. Commented out: the
+  # tvdb_id is real, and Sonarr may not have the series.
+  # - tvdb_id: 309726  # The Loud House
+  #   sources:
+  #     - type: tenplay
+  #       # the show's slug, or paste its address
+  #       show: the-loud-house
+  #       # 10 lists this one in segments ("S1 Ep. 2 - Heavy Meddle / Making The
+  #       # Case"), a candidate each, so the limit counts segments: 10 carries
+  #       # 120 of them today
+  #       catalogue_limit: 200
+  #       # each of those downloads the whole half-hour, both stories. This cuts
+  #       # a two-story half-hour at its middle ad break, where that can be
+  #       # told, so each episode gets its own story; off unless it's true
+  #       # split_at_break: true
+  #       # a show 10 lists by year ("2026") that Sonarr counts (season 14):
+  #       # its numbers restated in Sonarr's seasons. Off unless true. See
+  #       # "Seasons numbered by year" in docs/matching.md
+  #       # year_seasons: true

@@ -1,0 +1,278 @@
+{% extends "base.html" %}
+{% block title %}Reefarr — Manage Shows{% endblock %}
+
+{#- A collection whose title named its season was looked up without it, so
+    `looked_up` is the name TVDB's is compared against everywhere below:
+    against the title, every one of those rows differs by "(Season 2)" and the
+    comparison would stop meaning anything. The season itself is shown, because
+    it is what the button writes, and every form posts it (empty for none) so
+    the route can refuse to write any other.
+
+    Four tables. Region 2 was a flex list until it became the last one, and
+    the cost of being the only row on the page without the shared cells is in
+    alternate_cells' own comment. -#}
+
+{#- see _manage_macros.html: the fragment behind the live filter draws rows
+    with the same macros, so they belong to neither template -#}
+{% from "_manage_macros.html" import addable_cells, alternate_cells, unsourced_cells
+   with context %}
+
+{% block body %}
+
+{% if added %}<p class="banner"><svg class="i"><use href="#i-check"></use></svg><span>
+  {%- if wired %}
+  {{ added }} added to Sonarr, fetching {% if season %}season {{ season }} {% endif %}from {{ platform_name(wired) }}.
+  {%- if tvdb %} <a href="{{ url_for('edit_series_form', tvdb_id=tvdb) }}">Edit Series</a>.{% endif %}
+  {%- else %}
+  {{ added }} added to Sonarr, not fetched yet{% if unwired %}: {{ unwired }}{% endif %}.
+  {#- the entry the add could not write, collection and season and all: the row
+      has left the worklist, so nowhere else on this page says it any more -#}
+  {%- if entry and tvdb %}
+  Needs this <code>sources:</code> entry on the <a href="{{ url_for('add_series_form', tvdb_id=tvdb) }}">Add Source</a> form: <code>{{ entry }}</code>.
+  {%- else %}
+  Needs a <code>sources:</code> entry.
+  {%- endif %}
+  {%- endif %}
+</span></p>{% endif %}
+{% if sourced %}<p class="banner"><svg class="i"><use href="#i-check"></use></svg><span>
+  {%- if also %}
+  {{ series_title or "That series" }} now also fetches from {{ platform_name(sourced) }}.
+  {%- else %}
+  {{ series_title or "That series" }} now fetches from {{ platform_name(sourced) }}.
+  {%- endif %}
+  {%- if sourced == "curiositystream" and season %} Numbered as season {{ season }}
+  from the collection title.
+  {%- elif sourced == "curiositystream" %} Season unset.{% endif %}
+  {%- if tvdb %} <a href="{{ url_for('edit_series_form', tvdb_id=tvdb) }}">Edit Series</a>.{% endif %}
+</span></p>{% endif %}
+{#- two buttons land here and only one of them adds anything, so the banner
+    says neither: "Not added" over a failed `Fetch from iview` described the
+    wrong action entirely. -#}
+{% if problem %}<p class="error"><svg class="i"><use href="#i-x"></use></svg><span>Not changed: {{ problem }}</span></p>{% endif %}
+
+<h1>Manage Shows</h1>
+
+{#- A config.yml the reader can fix, said once rather than per row — the
+    courtesy the Sonarr note below gets. Never the value: the reason names the
+    key and stops there, because a refusal that quoted the address would quote
+    the login it was refused for.
+
+    The recovery names the page, not a text editor: /settings writes this key
+    now, and the only way to reach this note at all is a value hand-edited into
+    config.yml — so the reader of it is exactly the person who needs telling
+    that the form exists. "Then reload" went with the file being the only way.
+
+    Above everything, including the empty state. It used to sit inside the
+    branch that needs a stored scan, which meant a fresh install with scanning
+    off — no scan, and so nothing on this page but the empty box — said
+    nothing at all about a key it had already refused, and the only record was
+    one line in the container log. There are no Sonarr links to miss yet, but
+    this page is where the person who can fix it is looking. -#}
+{% if sonarr_web_refused %}
+  <p class="note"><svg class="i"><use href="#i-alert"></use></svg><span>
+    {{ sonarr_web_refused }}: no Sonarr links shown. Fix it in
+    <a href="{{ url_for('settings') }}">Settings</a>.
+  </span></p>
+{% endif %}
+
+{% if not report or not report.last_scan %}
+<div class="empty">
+  {#- drawn on "nothing stored" alone, which with manage.enabled off is every
+      time: the loop gates the scan on the setting, so no scan is ever stored
+      and this box was the only thing this page could ever say.
+
+      "Scanning is off", not "Manage shows is off", which would be false — the
+      page still works, and everything already stored is still on it. What the
+      setting stops is the walk, and the next sentence names the setting. -#}
+  {% if not settings.enabled %}
+  <strong>Scanning is off.</strong>
+  Turn it on in <a href="{{ url_for('settings') }}">Settings</a>, or run
+  <code>reefarr scan</code>.
+  {% else %}
+  <strong>No scan yet.</strong>
+  Runs every {{ scan_interval }} days, or run <code>reefarr scan</code>.
+  {% endif %}
+</div>
+{% else %}
+
+<table class="facts">
+  <thead class="vh-head"><tr><th>Metric</th><th>Value</th></tr></thead>
+  <tbody>
+    <tr><td class="title-cell">Last Scan</td><td><time class="rel" datetime="{{ last_scan }}" title="{{ last_scan|local }}">{{ last_scan|ago }}</time></td></tr>
+    {% for platform, count in counts.items() %}
+    <tr><td class="title-cell">{{ platform_name(platform) }}</td><td>{{ count }} shows</td></tr>
+    {% endfor %}
+    {% if sonarr_series is not none %}
+    <tr><td class="title-cell">Sonarr</td><td>{{ sonarr_series }} series</td></tr>
+    {% endif %}
+    <tr><td class="title-cell">New Since Last Scan</td>
+      <td>{% if report.first_ever or first_seen %}&mdash;{% else %}{{ arrivals_total }}{% endif %}</td></tr>
+  </tbody>
+</table>
+
+{#- Both sections below need Sonarr, and an empty section reads as "nothing to
+    do here" rather than "nobody could ask". Said once, above both of them,
+    with how it failed and what to check (web._sonarr_failed).
+
+    "the next two sections" is true by adjacency: putting a section between
+    this note and the two Sonarr-backed regions, or reordering them, makes it
+    a lie. -#}
+{% if sonarr_down %}
+  <p class="note"><svg class="i"><use href="#i-alert"></use></svg><span>
+    {{ sonarr_down.said }}.
+    {{ sonarr_down.check }}.
+  </span></p>
+{% endif %}
+
+{% if alternates %}
+  <h2>Add a Second Source</h2>
+  <div class="scroll">
+  {#- Not .sortable: this head is six labels and no controls, so the 560px
+      stacking is right to clip it — every label is back in front of its own
+      value by way of data-label. The exemption belongs to the one head on the
+      site that is a control; see base.html. -#}
+  <table>
+    <thead><tr>
+      <th>Source</th><th>Show</th><th>Series</th><th>TVDB</th><th>Fetched From</th>
+      <th class="act"><span class="vh">Actions</span></th>
+    </tr></thead>
+    <tbody>
+    {% for row in alternates %}<tr>{{ alternate_cells(row) }}</tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+{% endif %}
+
+{% if unsourced %}
+  {#- Collapsed on arrival, which was the operator's call for a subordinate
+      worklist rather than anything the count argues. Sorted
+      server-side: the whole list is here, but a client-side sort would still
+      be the wrong shape for the same reason a client-side filter is (see the
+      /manage handler), and this page has no framework to do it with anyway.
+
+      Which is exactly why it has to be able to open itself. This is the only
+      section on the page carrying a control of its own, and every one of them
+      — five sort headers and a Fetch button per row — is a whole-page
+      navigation, so a region with no `open` shut the table it had just
+      re-sorted, every press. All of them name the region they belong to, and
+      the headers carry the id as a fragment as well so the reader lands on
+      the table rather than back at the top of the page. -#}
+  <details class="region" id="tracked"{% if open_region == "tracked" %} open{% endif %}>
+    <summary>
+      <h2><svg class="i chev"><use href="#i-chev"></use></svg>
+      Track Shows from Sonarr
+      <span class="count">{{ unsourced|length }}</span></h2>
+    </summary>
+    <div class="body">
+      {#- Where the two counts come from, because they do not come from the same
+          place and one of them is allowed to be old. Missing is asked of Sonarr
+          as this page renders. Cutoff Unmet can only be asked library-wide,
+          which took Sonarr 29 of the 31 seconds this page used to take, so the
+          fetch loop asks it once a cycle and this reads what it left
+          (cutoffcache.py). The age is shown rather than smoothed over: a
+          reader comparing a column against Sonarr's own screen deserves to
+          know which of them is behind. -#}
+      <p class="hint">
+      {% if cutoff_at %}Cutoff Unmet counted
+        <time class="rel" datetime="{{ cutoff_at }}" title="{{ cutoff_at|local }}">{{ cutoff_at|ago }}</time>.
+      {% endif %}</p>
+      <div class="scroll">
+      {#- .sortable is the one table on the site whose head is a control, and
+          the stacking rules below 560px clip every head there is — which took
+          this one's five sort links off the screen while leaving them in the
+          tab order. The class is what those rules step around; see
+          base.html. -#}
+      <table class="sortable">
+        <thead><tr>
+          {#- the chevron is on every header, not just the sorted one: this
+              page carries four tables whose head rows read alike, and in three
+              of them the headers are not controls at all. With the mark drawn
+              only on the active column, a sortable header at rest and a dead
+              one were the same pixels, and the only way to tell was to put a
+              pointer on one. It points sideways until a column is sorted, the
+              way a closed disclosure's does, and the sorted one rotates. -#}
+          {%- for column in sorts %}
+          <th{% if column.key in ("missing", "cutoff") %} class="num"{% endif %}{% if column.aria %} aria-sort="{{ column.aria }}"{% endif %}>
+            <a href="{{ column.href }}">{{ column.label }}<svg class="i chev"><use href="#i-chev"></use></svg></a>
+          </th>
+          {%- endfor %}
+          {#- named, unlike the same header in the other two tables: stacked,
+              this head is a row of controls and this is the one cell in it
+              with no control in it -#}
+          <th class="act"><span class="vh">Actions</span></th>
+        </tr></thead>
+        <tbody>
+        {% for row in unsourced %}<tr>{{ unsourced_cells(row) }}</tr>{% endfor %}
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </details>
+{% endif %}
+
+{% if unresolved_total %}
+<p class="note"><svg class="i"><use href="#i-clock"></use></svg><span>
+  {{ unresolved_total }} not looked up yet. Run
+  <code>reefarr scan --resolve-all</code>.
+</span></p>
+{% endif %}
+
+<h2 id="add">Add from Sources &middot; {{ addable_all }}</h2>
+
+{#- A GET form with no action replaces the whole query string, so the sort
+    needs hidden fields or every Filter press silently resets it. `page` is
+    left out on purpose: a new search's results are a new list, and page 4 of
+    the old one means nothing. Clear drops the page with the search. -#}
+<form class="filter" method="get" id="filter">
+  {#- the label names the section, because the field only filters that one: it
+      does not touch either Sonarr-side list. "Filter shows by name", on a page
+      with three lists of shows on it, promised the other two.
+
+      The button stays, and is what a reader without JavaScript presses; with
+      it, the list is replaced as they type and the button submits the same
+      query a second time. `autocomplete=off` because the browser's own
+      dropdown of past searches over a list that is already filtering is two
+      lists of suggestions at once. -#}
+  <input type="search" name="q" id="q" value="{{ q }}" placeholder="Filter by name&hellip;"
+         aria-label="Filter Add from Sources by Name" autocomplete="off"
+         data-rows="{{ url_for('manage_rows') }}">
+  {%- if sort_arg %}<input type="hidden" name="sort" value="{{ sort_arg }}">{% endif %}
+  {%- if dir_arg %}<input type="hidden" name="dir" value="{{ dir_arg }}">{% endif %}
+  <button class="small secondary">Filter</button>
+  {#- always there, hidden with nothing to clear: the filter script shows it once the
+      list it draws is filtered and hides it again when it is not, so filtering by
+      typing has a Clear too. Its href holds no q, so it is never stale. -#}
+  <a class="btn small link" id="filter-clear" href="{{ url_for('manage', sort=sort_arg, dir=dir_arg) }}"{% if not q %} hidden{% endif %}>Clear</a>
+</form>
+{#- Swapped in place by the filter script (base.html) and rendered by the route
+    behind it, which is why the field, the heading and the count above stay
+    outside it: they are not what changes. -#}
+<div id="addable">{% include "_addable.html" %}</div>
+
+{#- The audit trail for the only unattended write in the project. Somebody
+    reading this page after a scan wired ten series needs to be able to see
+    which ten without going to the container logs.
+
+    Drawn only when there is something in it, which is only when the scan is
+    allowed to wire sources at all — so the page no longer carries a paragraph
+    explaining that setting either way. It is a setting, and it is on the
+    Settings page, where it can be turned on.
+
+    The adds had a list of their own beside this one and no longer do: a show
+    that is tracked says so by being tracked, and most of what was in that log
+    had been added by mistake and deleted again — a history of undone things,
+    kept next to the state that had already moved on. -#}
+{% if sourced_log %}
+<details class="quiet">
+  <summary><svg class="i chev"><use href="#i-chev"></use></svg>{{ sourced_log|length }} Sources Added by Last Scans</summary>
+  <div class="body">
+  {% for row in sourced_log|reverse %}
+  <div class="problem">{{ row.title }} &mdash; {{ "a second source, " if row.tracked }}{{ row.detail }} (<time class="rel" datetime="{{ row.at }}" title="{{ row.at|local }}">{{ row.at|ago }}</time>)</div>
+  {% endfor %}
+  </div>
+</details>
+{% endif %}
+
+{% endif %}
+
+{% endblock %}

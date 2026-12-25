@@ -1,0 +1,184 @@
+{
+  "about": "Trimmed from the evidence of 2026-09-28: The Mr. Men Show, tvdb 85545, two official playlists. The number each claimant prints is not TVDB's number for the episode it is named after, so, believed, all eight take the wanted episode their printed number names.",
+  "series_title": "The Mr. Men Show",
+  "claimants": [
+    {
+      "id": "ww-t-K3fOls",
+      "title": "The Mr Men Show \"Booboos\" (S1 E7)",
+      "duration": 650
+    },
+    {
+      "id": "eY-VmlryUpM",
+      "title": "The Mr Men Show \"Sleep\" (S1 E47)",
+      "duration": 647
+    },
+    {
+      "id": "ObdS04Wfioo",
+      "title": "The Mr Men Show \"Science\" (S1 E14)",
+      "duration": 650
+    },
+    {
+      "id": "-4DsthChLo4",
+      "title": "The Mr Men Show \"Hotel\" (S1 E30)",
+      "duration": 648
+    },
+    {
+      "id": "_Kzo9s_HrdI",
+      "title": "The Mr Men Show \"Camping\" (S1 E13)",
+      "duration": 647
+    },
+    {
+      "id": "dfww43zkcOw",
+      "title": "The Mr Men Show \"Music\" (S1 E2)",
+      "duration": 658
+    },
+    {
+      "id": "yxTpA5_T-fU",
+      "title": "The Mr Men Show \"Physical\" (S1 E3)",
+      "duration": 650
+    },
+    {
+      "id": "WJ0Bjg3YYpI",
+      "title": "The Mr Men Show \"Movies\" (S1 E22)",
+      "duration": 650
+    }
+  ],
+  "episodes": [
+    {
+      "season": 0,
+      "number": 1,
+      "title": "Silly Scenes",
+      "air_date": null,
+      "has_file": false,
+      "monitored": false
+    },
+    {
+      "season": 1,
+      "number": 1,
+      "title": "Boo Boos (US); Doctors and Nurses (UK)",
+      "air_date": "2008-02-04",
+      "has_file": true,
+      "monitored": true
+    },
+    {
+      "season": 1,
+      "number": 2,
+      "title": "Mall",
+      "air_date": "2008-02-04",
+      "has_file": false,
+      "monitored": true
+    },
+    {
+      "season": 1,
+      "number": 3,
+      "title": "Heatwave",
+      "air_date": "2008-02-05",
+      "has_file": false,
+      "monitored": true
+    },
+    {
+      "season": 1,
+      "number": 4,
+      "title": "Sleep",
+      "air_date": "2008-02-05",
+      "has_file": true,
+      "monitored": true
+    },
+    {
+      "season": 1,
+      "number": 7,
+      "title": "Farm",
+      "air_date": "2008-02-07",
+      "has_file": false,
+      "monitored": true
+    },
+    {
+      "season": 1,
+      "number": 8,
+      "title": "Movies",
+      "air_date": "2008-02-07",
+      "has_file": true,
+      "monitored": true
+    },
+    {
+      "season": 1,
+      "number": 13,
+      "title": "Books",
+      "air_date": "2008-02-12",
+      "has_file": false,
+      "monitored": true
+    },
+    {
+      "season": 1,
+      "number": 14,
+      "title": "Beach",
+      "air_date": "2008-02-12",
+      "has_file": false,
+      "monitored": true
+    },
+    {
+      "season": 1,
+      "number": 18,
+      "title": "Camping",
+      "air_date": "2008-02-14",
+      "has_file": true,
+      "monitored": true
+    },
+    {
+      "season": 1,
+      "number": 22,
+      "title": "Fish",
+      "air_date": "2008-02-19",
+      "has_file": false,
+      "monitored": true
+    },
+    {
+      "season": 1,
+      "number": 27,
+      "title": "Science",
+      "air_date": "2008-02-22",
+      "has_file": true,
+      "monitored": true
+    },
+    {
+      "season": 1,
+      "number": 30,
+      "title": "Bugs",
+      "air_date": "2008-09-26",
+      "has_file": false,
+      "monitored": true
+    },
+    {
+      "season": 1,
+      "number": 32,
+      "title": "Music",
+      "air_date": "2008-02-27",
+      "has_file": true,
+      "monitored": true
+    },
+    {
+      "season": 1,
+      "number": 41,
+      "title": "Hotel",
+      "air_date": "2008-03-05",
+      "has_file": true,
+      "monitored": true
+    },
+    {
+      "season": 1,
+      "number": 47,
+      "title": "Sightseeing",
+      "air_date": "2008-03-10",
+      "has_file": false,
+      "monitored": true
+    },
+    {
+      "season": 1,
+      "number": 51,
+      "title": "Physical",
+      "air_date": "2008-03-12",
+      "has_file": true,
+      "monitored": true
+    }
+  ]
+}

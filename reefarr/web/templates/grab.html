@@ -1,0 +1,299 @@
+{% extends "base.html" %}
+{% block title %}Reefarr — Manual Grab{% endblock %}
+{#- see _manage_macros.html: the mark and the words that go on every link
+    leaving the app, and the pasted address is one -#}
+{% from "_manage_macros.html" import new_tab %}
+
+{#- Two steps on one page, told apart by whether `video` is set. Step one is a
+    box to paste into; step two is what that address turned out to be, next to
+    the episode it is about to become, with both halves changeable.
+
+    One page rather than two routes with two templates because the second step
+    is not a different subject — it is the same paste, further along, and a
+    reader who gets the series wrong needs the first step's box still in front
+    of them rather than a back button. -#}
+{% block body %}
+
+{% if queued %}<p class="banner"><svg class="i"><use href="#i-check"></use></svg><span>
+  {#- With the download queue on, a grab does not finish inside the poll that
+      claims it: it joins the queue, first in line, and is paced and capped
+      like the rest. So the banner says where to watch it. #}
+  {% if queue_on %}Queued first in the Download Queue.{% else %}Queued.{% endif %}
+</span></p>{% endif %}
+{% if dropped %}<p class="banner"><svg class="i"><use href="#i-check"></use></svg><span>
+  Removed; nothing fetched.
+</span></p>{% endif %}
+{% if gone and not dropped %}<p class="note"><svg class="i"><use href="#i-alert"></use></svg><span>
+  {#- Not "Dropped": the press removed nothing. Either the fetch loop claimed
+      the grab between this page drawing and the click, in which case it is
+      already running, or it was never queued (a stale form, a second press). -#}
+  Nothing to remove: already started or never queued.
+</span></p>{% endif %}
+{% if problem %}<p class="error"><svg class="i"><use href="#i-x"></use></svg><span>Not queued: {{ problem }}</span></p>{% endif %}
+{%- if asked %}
+{#- After a cancel or a Try it again, and worked out from the files rather
+    than from the button having been pressed (web._ask_banner): still in the
+    inbox, done, or too late. -#}
+<p class="{{ asked[0] }}"><svg class="i"><use href="#i-{{ 'check' if asked[0] == 'banner' else 'alert' }}"></use></svg><span>{{ asked[1] }}</span></p>
+{%- endif %}
+{%- if forget_problem %}
+<p class="error"><svg class="i"><use href="#i-x"></use></svg><span>Not removed: {{ forget_problem }}.</span></p>
+{%- endif %}
+{%- if asked_problem %}
+<p class="error"><svg class="i"><use href="#i-x"></use></svg><span>Not requested: {{ asked_problem }}.</span></p>
+{%- endif %}
+
+<h1>Manual Grab</h1>
+
+<form class="filter" method="post" action="{{ url_for('grab_look') }}">
+  <input type="search" name="url" id="url" value="{{ typed or '' }}"
+         placeholder="https://&hellip;" aria-label="Video Address" autocomplete="off">
+  <button class="small">Search</button>
+</form>
+
+{% if video %}
+{#- What the address turned out to be. Shown before anything is chosen, because
+    it is the one fact the reader can check against the page they copied the
+    link from — and the only guard against pasting the wrong thing. -#}
+<h2>Video Details</h2>
+<div class="scroll">
+<table class="facts">
+  <thead class="vh-head"><tr><th>Field</th><th>Value</th></tr></thead>
+  <tbody>
+    <tr><td class="title-cell">Title</td><td data-label="Title">{{ video.title }}</td></tr>
+    <tr><td class="title-cell">Length</td><td data-label="Length">{{ video.length }}</td></tr>
+    <tr><td class="title-cell">Posted</td><td data-label="Posted">{{ video.posted or "&mdash;"|safe }}</td></tr>
+    <tr><td class="title-cell">Where</td>
+      <td data-label="Where"><a href="{{ video.url }}" target="_blank" rel="noreferrer noopener">{{ video.url }}{{ new_tab() }}</a></td></tr>
+  </tbody>
+</table>
+</div>
+
+<form method="post" action="{{ url_for('grab_queue') }}">
+  {#- Everything the loop needs, carried rather than looked up again. Which
+      player client answered is part of it: it was discovered by asking, and a
+      loop that asked again could be told something different and fetch a video
+      this page never showed. See manualgrab.probe_clients. -#}
+  {% for name, value in carry.items() %}<input type="hidden" name="{{ name }}" value="{{ value }}">
+  {% endfor %}
+
+  <fieldset>
+    <legend>Which Episode</legend>
+
+    <label for="tvdb_id">Series</label>
+    <select id="tvdb_id" name="tvdb_id">
+      {% for s in series_options %}
+      <option value="{{ s.tvdbId }}" {{ 'selected' if s.tvdbId == chosen_tvdb else '' }}>{{ s.title }}</option>
+      {% endfor %}
+    </select>
+    {#- A second submit rather than a script: changing the series changes which
+        episodes exist, and this page has no framework to fetch them with. It
+        re-renders this same step with the new series' episodes and nothing
+        else lost. -#}
+    <button class="small secondary" name="restep" value="1">Select</button>
+
+    <label for="episode">Episode</label>
+    <select id="episode" name="episode">
+      {% for e in episode_options %}
+      <option value="{{ e.season }}:{{ e.number }}" {{ 'selected' if e.key == chosen_episode else '' }}>
+        S{{ "%02d"|format(e.season) }}E{{ "%02d"|format(e.number) }} &mdash; {{ e.title }}{{ " (has a file already)" if e.has_file else "" }}
+      </option>
+      {% endfor %}
+    </select>
+
+    <button type="submit">Grab</button>
+  </fieldset>
+</form>
+{% endif %}
+
+{% if downloads_section %}{% set q = downloads_section %}
+{#- The download queue: what is downloading, what is next, what finished and
+    which videos are being skipped. Read from .downloads.json and the
+    children's reports on every render (web._downloads_page) and written by
+    nothing on this page: the two buttons ask the fetch loop, which is the
+    file's one writer. No polling here; the strip is the live element. Each
+    table is drawn only when it has rows, and the headings of the two tables
+    below it stay "Waiting" and "Recently", which is what they said before
+    the queue existed. -#}
+<h2 id="downloads">Downloads</h2>
+{% if q.updated %}<p class="hint">Updated <time class="rel" datetime="{{ q.updated }}" title="{{ q.updated|local }}">{{ q.updated|ago }}</time></p>{% endif %}
+{% if q.unreadable %}<p class="note"><svg class="i"><use href="#i-alert"></use></svg><span>Download list unreadable: {{ q.unreadable }}.</span></p>{% endif %}
+{% if q.held %}<p class="note"><svg class="i"><use href="#i-alert"></use></svg><span>New downloads held: {{ q.held }}.</span></p>{% endif %}
+{% if q.off_with_entries %}<p class="note"><svg class="i"><use href="#i-alert"></use></svg><span>Download Queue is off.</span></p>{% endif %}
+
+{#- The empty state is a claim about the list, so it is not made about a list
+    the notice above has just said cannot be read. -#}
+{% if not q.unreadable and not q.downloading and not q.next_up %}
+<div class="empty">
+  <strong>Nothing downloading or waiting.</strong>
+</div>
+{% endif %}
+
+{#- Where a download comes from: the provider's word, then the video's own id,
+    linked out to its page the way every address leaving the app is. -#}
+{% macro from_cell(row) -%}
+{{ platform_name(row.provider) }}{% if row.url %} <a href="{{ row.url }}" target="_blank" rel="noreferrer noopener"><span class="mono">{{ row.video_id }}</span>{{ new_tab() }}</a>{% else %} <span class="mono">{{ row.video_id }}</span>{% endif %}
+{%- endmacro %}
+
+{% if q.downloading %}
+<h3>Downloading</h3>
+<div class="scroll">
+<table>
+  <thead><tr><th>Series</th><th>Episode</th><th>From</th><th>Progress</th><th>Running</th></tr></thead>
+  <tbody>
+  {% for d in q.downloading %}
+  <tr>
+    <td class="title-cell" data-label="Series">{{ d.series }}</td>
+    <td data-label="Episode">{{ d.ident }} &mdash; {{ d.episode_title }}</td>
+    <td data-label="From">{{ from_cell(d) }}</td>
+    <td data-label="Progress">
+      {{ d.progress }}
+      {#- the 4px progress rule, one per row: each measures its own download -#}
+      {% if d.percent is not none %}<div class="bar" role="progressbar" aria-label="Download Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ d.percent }}"><span style="width: {{ d.percent }}%"></span></div>{% endif %}
+      {% if d.progress_note %}<div class="hint">{{ d.progress_note }}</div>{% endif %}
+    </td>
+    <td class="nowrap" data-label="Running">{{ d.running }}{% for note in d.running_notes %}<div class="hint">{{ note }}</div>{% endfor %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+
+{% if q.next_up %}
+<h3>Next Up</h3>
+{#- The one line the Skip button needs, because what it does lasts: without
+    it the next scan matches the same video again and the button did
+    nothing. Only when there is a button that does it. -#}
+{% if q.next_up|selectattr("scheduled")|list %}<p class="hint">Skip: video not matched again for {{ q.retry_days }} days.</p>{% endif %}
+<div class="scroll">
+<table>
+  <thead><tr><th>Series</th><th>Episode</th><th>From</th><th>Requested By</th><th>Queued</th><th>Starts</th><th class="act"><span class="vh">Actions</span></th></tr></thead>
+  <tbody>
+  {% for w in q.next_up %}
+  <tr>
+    <td class="title-cell" data-label="Series">{{ w.series }}</td>
+    <td data-label="Episode">{{ w.ident }} &mdash; {{ w.episode_title }}</td>
+    <td data-label="From">{{ from_cell(w) }}</td>
+    <td data-label="Requested By">{{ w.asked_by }}</td>
+    <td data-label="Queued"><time class="rel" datetime="{{ w.queued }}" title="{{ w.queued|local }}">{{ w.queued|ago }}</time></td>
+    <td data-label="Starts">{% if w.starts_at %}<time class="rel" datetime="{{ w.starts_at }}" data-dir="future" title="{{ w.starts_at|local }}">{{ w.starts_at|until }}</time>{% else %}{{ w.starts or "&mdash;"|safe }}{% endif %}</td>
+    <td class="act">
+      <form method="post" action="{{ url_for('grab_cancel') }}">
+        <input type="hidden" name="id" value="{{ w.id }}">
+        <button class="small secondary"><svg class="i"><use href="#i-x"></use></svg>{{ "Skip" if w.scheduled else "Remove" }}</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+
+{% if q.finished %}
+<h3>Finished</h3>
+<div class="scroll">
+<table>
+  <thead><tr><th>Series</th><th>Episode</th><th>Result</th><th>When</th></tr></thead>
+  <tbody>
+  {% for f in q.finished %}
+  <tr>
+    <td class="title-cell" data-label="Series">{{ f.series }}</td>
+    <td data-label="Episode">{{ f.ident }} &mdash; {{ f.episode_title }}</td>
+    <td data-label="Result">
+      <span class="pill pill-{{ f.state }}"><svg class="i"><use href="#i-{{ f.icon }}"></use></svg>{{ ("imported" if f.state == "grabbed" and f.detail.startswith("imported") else f.state)|cap }}</span>
+      {% if not (f.state == "grabbed" and f.detail == "imported") %}<span class="detail">{{ f.detail|sentence }}</span>{% endif %}
+    </td>
+    <td class="nowrap" data-label="When">{% if f.at %}<time class="rel" datetime="{{ f.at }}" title="{{ f.at|local }}">{{ f.at|ago }}</time>{% else %}&mdash;{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+
+{% if q.skipped %}
+<h3>Skipped Videos</h3>
+<div class="scroll">
+<table>
+  <thead><tr><th>Video</th><th>Episode</th><th>Why</th><th>Until</th><th class="act"><span class="vh">Actions</span></th></tr></thead>
+  <tbody>
+  {% for s in q.skipped %}
+  <tr>
+    <td class="title-cell" data-label="Video"><span class="mono">{{ s.video }}</span></td>
+    <td data-label="Episode">{{ s.series }} {{ s.ident }}</td>
+    <td data-label="Why">{{ s.why }}</td>
+    <td data-label="Until"><time datetime="{{ s.until }}" title="{{ s.until|local }}">{{ s.until_day }}</time></td>
+    <td class="act">
+      <form method="post" action="{{ url_for('grab_forgive') }}">
+        <input type="hidden" name="video" value="{{ s.video }}">
+        <button class="small secondary"><svg class="i"><use href="#i-play"></use></svg>Retry</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endif -%}
+
+{% if pending %}
+<h2>Waiting</h2>
+<div class="scroll">
+<table>
+  <thead><tr><th>Series</th><th>Episode</th><th>Requested</th><th class="act"><span class="vh">Actions</span></th></tr></thead>
+  <tbody>
+  {% for g in pending %}
+  <tr>
+    <td class="title-cell" data-label="Series">{{ g.series_title }}</td>
+    <td data-label="Episode">S{{ "%02d"|format(g.season) }}E{{ "%02d"|format(g.episode) }} &mdash; {{ g.episode_title }}</td>
+    <td data-label="Requested"><time class="rel" datetime="{{ g.requested }}" title="{{ g.requested|local }}">{{ g.requested|ago }}</time></td>
+    <td class="act">
+      <form method="post" action="{{ url_for('grab_forget') }}">
+        <button class="small secondary"><svg class="i"><use href="#i-x"></use></svg>Remove</button>
+        <input type="hidden" name="key" value="{{ g.key }}">
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+
+{% if outcomes %}
+{#- Not a history, and deliberately short. The only question it answers is
+    whether the thing you just asked for worked — a download that failed after
+    you navigated away is otherwise only in the container log. Sonarr is the
+    record of what you have; this is the record of what the button did. -#}
+<h2>Recent Manual Grabs</h2>
+<div class="scroll">
+<table>
+  <thead><tr><th>Series</th><th>Episode</th><th>Result</th><th>When</th></tr></thead>
+  <tbody>
+  {% for o in outcomes %}
+  <tr>
+    <td class="title-cell" data-label="Series">{{ o.series_title }}</td>
+    <td data-label="Episode">S{{ "%02d"|format(o.season or 0) }}E{{ "%02d"|format(o.episode or 0) }} &mdash; {{ o.episode_title }}</td>
+    <td data-label="Result">
+      <span class="pill pill-{{ o.state }}"><svg class="i"><use href="#i-{{ "check" if o.state == "grabbed" else ("x" if o.state == "failed" else "minus") }}"></use></svg>{{ o.state|cap }}</span>
+      <span class="detail">{{ o.detail }}</span>
+    </td>
+    <td class="nowrap" data-label="When"><time class="rel" datetime="{{ o.at }}" title="{{ o.at|local }}">{{ o.at|ago }}</time></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+
+{% if not video and not pending and not outcomes %}
+<div class="empty">
+  <strong>Nothing grabbed by hand yet.</strong>
+  See <a href="{{ url_for('manage') }}">Manage Shows</a>.
+</div>
+{% endif %}
+
+{% endblock %}

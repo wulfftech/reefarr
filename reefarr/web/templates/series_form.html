@@ -1,0 +1,328 @@
+{% extends "base.html" %}
+{% block title %}Reefarr — {{ mode|cap }} {{ series.title }}{% endblock %}
+{% block body %}
+
+{#- What a verdict from validate.check_source reads as: bad, warn or good. Asked
+    twice, by the save's outcome above the form and by each source's own card,
+    so it is said once here. -#}
+{% macro verdict_kind(v) -%}
+{{ 'bad' if not v.ok else ('warn' if not v.usable or v.mentions == 0 or v.show_matches is false or (v.playability and v.playability.warns) else 'good') }}
+{%- endmacro %}
+
+{#- One source's check, drawn inside that source's card, under the address it
+    is about. -#}
+{% macro verdict_row(v) %}
+  {% set kind = verdict_kind(v) %}
+  <div class="verdict {{ kind }}">
+    <svg class="i"><use href="#i-{{ 'x' if kind == 'bad' else ('alert' if kind == 'warn' else 'check') }}"></use></svg>
+    <div>
+      {{ v.summary }}
+
+      {# Two different questions, because there are two kinds of source. An
+         address that names one show gets asked whether it is the right show; a
+         channel that carries many gets asked how much of this one is in it. #}
+      {% if v.show_matches is sameas false %}
+        <div class="hint"><strong>Found &ldquo;{{ v.show_title }}&rdquo;, not &ldquo;{{ series.title }}&rdquo;</strong></div>
+      {% elif v.show_matches is none and v.mentions is not none %}
+        <div class="hint">{{ v.mentions }} of {{ v.counted }} titles mention &ldquo;{{ series.title }}&rdquo;</div>
+      {% endif %}
+      {# A listing that reached validate.CHECK_DEPTH, where the source's own
+         catalogue_limit is deeper (v.runs_with): it was the form's depth that
+         stopped it, not the limit the fetch loop reads it at. #}
+      {% if v.truncated %}
+        <div class="hint">{% if v.runs_with %}First {{ check_depth }} of {{ v.runs_with }} checked{% else %}Catalogue limit reached{% endif %}</div>
+      {% endif %}
+
+      {# Whether a video from this source actually plays: one or two probed the
+         way the runner probes them (playability.py). It gets its own mark and
+         word, because a listing can be perfect while every video in it fails.
+         That was ZeeKay before its player_client override. Never on a row that
+         failed: a check with no answer carries one only so the save counts the
+         probes it may have made (validate._unanswered), and it says nothing
+         about playing. #}
+      {% set play = v.playability if v.ok else none %}
+      {% if play %}
+      {% set pk = 'warn' if play.warns else ('good' if play.state in ('plays', 'partly') else 'none') %}
+      <div class="verdict {{ pk }}">
+        <svg class="i"><use href="#i-{{ 'alert' if pk == 'warn' else ('check' if pk == 'good' else 'minus') }}"></use></svg>
+        <div>
+        {% if play.state in ('plays', 'partly') %}
+          <strong>Plays</strong>: &ldquo;{{ play.played }}&rdquo;
+          {% for f in play.failures %}<div class="problem">{% if f.drm %}&ldquo;{{ f.title }}&rdquo; is DRM-protected: {{ f.reason }}{% else %}&ldquo;{{ f.title }}&rdquo; did not play: {{ f.reason }}{% endif %}</div>{% endfor %}
+        {% elif play.state == 'unplayable' %}
+          <strong>Will Not Play</strong>
+          {% for f in play.failures %}<div class="problem">&ldquo;{{ f.title }}&rdquo;: {{ f.reason }}</div>{% endfor %}
+          {% if play.rate_limited or not play.about_videos %}
+          <div class="hint">
+          {% if play.rate_limited %}
+            Rate-limited. Try again in an hour, or save anyway.
+          {% elif play.source in login_types %}
+            Check the login in <a href="{{ url_for('settings', _anchor='panel-providers') }}">Settings</a>.
+          {% else %}
+            {# The web image's yt-dlp never updates, and the fetch loop's does, so
+               an old copy here fails where the runner downloads fine. On YouTube
+               that looks exactly like the SABR case, and android pins a channel
+               to 360p, so the rebuild comes first and android second. #}
+            {% set try_android = play.source == 'youtube' and 'android' not in (play.player_client or '').split(',') %}
+            {% if play.ytdlp_version %}yt-dlp <span class="mono">{{ play.ytdlp_version }}</span>. {% endif %}Rebuild the web image: <code>docker compose build --no-cache reefarr-web</code>, then <code>docker compose up -d reefarr-web</code>.
+            {% if try_android %}Still failing: set Player Client to <code>android</code> (360p) under Advanced (yt-dlp).{% endif %}
+          {% endif %}
+          </div>
+          {% endif %}
+        {% elif play.state == 'drm' %}
+          <strong>DRM-Protected</strong>
+          {#- No recovery line, on YouTube or anywhere: a DRM refusal is the
+              design working, and a setting to try instead would
+              be advice for getting round it. -#}
+          {% for f in play.failures %}<div class="problem">&ldquo;{{ f.title }}&rdquo;: {{ f.reason }}</div>{% endfor %}
+        {% elif play.state == 'no-login' %}
+          {#- Not reached from this form today: a paid source with no login
+              lists as unusable, which already warns on its row, and nothing
+              unusable is probed. Kept because playability's own guard still
+              returns this state if that ever changes, and without the branch
+              it would read as the check failing. -#}
+          <strong>No Login</strong>: add it in <a href="{{ url_for('settings', _anchor='panel-providers') }}">Settings</a>.
+        {% elif play.state == 'inconclusive' %}
+          <strong>Inconclusive</strong>
+          {% for f in play.failures %}<div class="problem">&ldquo;{{ f.title }}&rdquo;: {{ f.reason }}</div>{% endfor %}
+        {% elif play.state == 'skipped' %}
+          <strong>Not Checked</strong>
+        {% else %}
+          <strong>Not Checked</strong>: {{ play.error }}
+        {% endif %}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if v.samples %}
+      <details>
+        <summary><svg class="i chev"><use href="#i-chev"></use></svg>{{ "Listed Episodes" if v.show_matches is not none else "Listed Titles" }}</summary>
+        <div class="body">{% for t in v.samples %}<div class="problem">{{ t }}</div>{% endfor %}</div>
+      </details>
+      {% endif %}
+    </div>
+  </div>
+{% endmacro %}
+
+<h1>{{ series.title }}</h1>
+<p class="hint">TVDB <span class="mono">{{ series.tvdbId }}</span> &middot; {{ "Editing" if mode == "edit" else "Adding" }}</p>
+
+{% if error %}<p class="error"><svg class="i"><use href="#i-x"></use></svg><span>{{ error }}</span></p>{% endif %}
+
+{# What the save's checks came to. Shown instead of saving when something looks
+   off, with the form still filled in below so nothing is retyped. Each
+   source's own check is on its card (verdict_row); this says only what stopped
+   the save, or why pressing on is safe. An address that was looked at and found
+   wanting is the address's to fix. A source whose check gave no verdict
+   (v.unanswered: validate._unstarted and _unanswered) says nothing about its
+   address, which may be fine. #}
+{% if verdicts %}
+<div class="verdicts">
+  {% set seen = namespace(refused=false, warned=false, unstarted=false) %}
+  {% for v in verdicts %}
+  {% set kind = verdict_kind(v) %}
+  {% if v.unanswered %}{% if v.ok %}{% set seen.unstarted = true %}{% endif %}{% elif kind == 'bad' %}{% set seen.refused = true %}{% elif kind == 'warn' %}{% set seen.warned = true %}{% endif %}
+  {% endfor %}
+  {% if blocking and seen.refused %}
+    <p class="error"><svg class="i"><use href="#i-x"></use></svg><span>Not saved: an address was refused. Fix the source marked below.</span></p>
+  {% elif blocking %}
+    <p class="error"><svg class="i"><use href="#i-x"></use></svg><span>Not saved: a source could not be fully checked. Save again; if it recurs, check that source&rsquo;s address.</span></p>
+  {% else %}
+    <p class="note"><svg class="i"><use href="#i-alert"></use></svg><span>{% if seen.warned %}Not saved: a source needs a look. Fix it below, or Save Anyway.{% else %}Not saved: a source was not checked. Save again, or Save Anyway.{% endif %}</span></p>
+  {% endif %}
+</div>
+{% endif %}
+
+<form method="post">
+  <input type="hidden" name="source_count" value="{{ source_count }}">
+
+  <label for="note">Note
+    <span class="hint">Optional.</span></label>
+  <input type="text" id="note" name="note" value="{{ form.get('note', '') }}">
+
+  <label for="seasons">Seasons
+    <span class="hint"><code>2025,2026</code> for those seasons, <code>2019+</code> for that one on. Blank: every
+    missing season.</span></label>
+  <input type="text" id="seasons" name="seasons" value="{{ form.get('seasons', '') }}" placeholder="Blank: all missing">
+
+  <label for="min_duration">Min Duration (seconds)
+    <span class="hint">Blank: from the source.</span></label>
+  <input type="number" id="min_duration" name="min_duration" value="{{ form.get('min_duration', '') }}" placeholder="Auto">
+
+  <label class="checkbox"><input type="checkbox" name="check_air_date" value="1"
+    {{ "checked" if form.get("check_air_date") }}> Match Air Date</label>
+
+  <label class="checkbox"><input type="checkbox" name="ignore_air_date" value="1"
+    {{ "checked" if form.get("ignore_air_date") }}> Ignore Air Date</label>
+
+  <label class="checkbox"><input type="checkbox" name="placeholder_numbering_veto" value="1"
+    {{ "checked" if form.get("placeholder_numbering_veto") }}> Refuse Placeholder Numbers</label>
+
+  {# The sources as cards, side by side where the page is wide enough and one
+     above another where it is not. Every card has the same slots in the same
+     rows (a CSS subgrid, base.html), so a field sits level with the same field
+     on the card beside it, and a slot a type does not use is an empty row on
+     that card. A card shows only the fields its type uses (field_types, and the
+     script at the foot when the type changes): a field hidden there is still
+     posted, and the save drops what the type ignores anyway
+     (web._parse_source). A card past the filled ones starts closed, behind an
+     "Add a source here" button, once the script has run. #}
+  <div class="sources">
+  {% for i in range(1, source_count + 1) %}
+  {% set p = "s%d" % i %}
+  {% set filled = form.get(p ~ "_value") %}
+  {% set stype = form.get(p ~ "_type") or ("iview" if "iview" in source_types else source_types[0]) %}
+  {% set kind = kinds.get(stype) %}
+  {% set check = checks.get(i) %}
+  <div class="source-card" role="group" aria-labelledby="{{ p }}_legend" data-source{% if not (i == 1 or filled) %} data-empty{% endif %}>
+    <div class="slot slot-head">
+      <span class="legend" id="{{ p }}_legend">Source {{ i }}{% if i == 1 %} &middot; Checked First{% endif %}</span>
+      <button type="button" class="small secondary" data-open-source hidden><svg class="i"><use href="#i-add"></use></svg>Add Source</button>
+    </div>
+
+    <div class="slot slot-type">
+      <label for="{{ p }}_type">Type</label>
+      <select id="{{ p }}_type" name="{{ p }}_type" data-type-select>
+        {% for t in source_types %}
+        {% set k = kinds.get(t) %}
+        <option value="{{ t }}" {{ 'selected' if stype == t else '' }} data-hint="{{ k.address_hint if k else '' }}" data-example="{{ k.address_example if k else '' }}">{{ type_name(t) }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="slot slot-address">
+      <label for="{{ p }}_value">Address
+        <span class="hint" data-address-hint>{{ kind.address_hint if kind else '' }}</span></label>
+      <input type="text" id="{{ p }}_value" name="{{ p }}_value" value="{{ form.get(p ~ '_value', '') }}"
+             placeholder="{{ kind.address_example if kind else '' }}" data-address>
+    </div>
+
+    {# this source's check from the save, when there was one #}
+    <div class="slot slot-check" data-check="{{ i }}">{% if check %}{{ verdict_row(check) }}{% endif %}</div>
+
+    <div class="slot slot-season" data-types="{{ field_types.season }}" {{ 'hidden' if stype not in field_types.season.split() else '' }}>
+      <label for="{{ p }}_season">Season</label>
+      <input type="number" id="{{ p }}_season" name="{{ p }}_season" value="{{ form.get(p ~ '_season', '') }}" placeholder="Title matching only">
+    </div>
+
+    <div class="slot slot-label">
+      <label for="{{ p }}_label">Label
+        <span class="hint">Optional.</span></label>
+      <input type="text" id="{{ p }}_label" name="{{ p }}_label" value="{{ form.get(p ~ '_label', '') }}">
+    </div>
+
+    <div class="slot slot-strip" data-types="{{ field_types.title_strip }}" {{ 'hidden' if stype not in field_types.title_strip.split() else '' }}>
+      <label for="{{ p }}_title_strip">Title Strip
+        <span class="hint">For example <code> | Planet America</code>.</span></label>
+      <input type="text" id="{{ p }}_title_strip" name="{{ p }}_title_strip" value="{{ form.get(p ~ '_title_strip', '') }}">
+    </div>
+
+    <div class="slot slot-catalogue field-row">
+      <div>
+        <label for="{{ p }}_catalogue_limit">Catalogue Limit
+          <span class="hint">Videos per listing. Save checks the first {{ check_depth }}.</span></label>
+        <input type="number" id="{{ p }}_catalogue_limit" name="{{ p }}_catalogue_limit" value="{{ form.get(p ~ '_catalogue_limit', '') }}" placeholder="{{ catalogue_limit }}">
+      </div>
+      <div>
+        <label for="{{ p }}_catalogue_ttl_hours">Catalogue TTL (hours)</label>
+        <input type="number" id="{{ p }}_catalogue_ttl_hours" name="{{ p }}_catalogue_ttl_hours" value="{{ form.get(p ~ '_catalogue_ttl_hours', '') }}" placeholder="0">
+      </div>
+    </div>
+
+    {# Shown, never posted: no name, so a save reads it from config.yml
+       (web._parse_source) and nothing typed or sent here can change it. Below
+       the fields every type shares, so a card carrying one keeps them level
+       with its neighbours'. #}
+    <div class="slot slot-regex" data-types="{{ field_types.title_strip }}" {{ 'hidden' if stype not in field_types.title_strip.split() or patterns.get(i) is none else '' }}>
+      {% if patterns.get(i) is not none %}
+      <label for="{{ p }}_title_regex">Title Regex
+        <span class="hint">Set in config.yml only.</span></label>
+      <input type="text" id="{{ p }}_title_regex" class="mono" value="{{ patterns[i] }}" readonly>
+      {% endif %}
+    </div>
+
+    {# Open when either field is set, so a source carrying an override never
+       hides it behind a click — that override is usually the reason the source
+       works at all, and the first thing you want to see when it stops. #}
+    <details class="slot slot-ytdlp" {{ 'open' if form.get(p ~ '_player_client') or form.get(p ~ '_format') else '' }}>
+      <summary><svg class="i chev"><use href="#i-chev"></use></svg>Advanced (yt-dlp)</summary>
+      <div class="body">
+      <p class="hint">This source only; overrides <a href="{{ url_for('settings') }}">Settings</a>.</p>
+
+      {# A list rather than a box: yt-dlp knows a closed set of clients
+         (ytdlopts.PLAYER_CLIENTS). A value config.yml has that is not one of
+         them, a pair or an exclusion, is offered as it is, so a save keeps it. #}
+      {% set client = form.get(p ~ '_player_client', '') %}
+      <div data-types="{{ field_types.player_client }}" {{ 'hidden' if stype not in field_types.player_client.split() else '' }}>
+        <label for="{{ p }}_player_client">Player Client
+          <span class="hint"><code>android</code>: 360p at most.</span></label>
+        <select id="{{ p }}_player_client" name="{{ p }}_player_client">
+          <option value="" {{ 'selected' if not client else '' }}>Auto</option>
+          {% for c in player_clients %}
+          <option value="{{ c }}" {{ 'selected' if client == c else '' }}>{{ c }}</option>
+          {% endfor %}
+          {% if client and client not in player_clients %}
+          <option value="{{ client }}" selected>{{ client }} (as config.yml has it)</option>
+          {% endif %}
+        </select>
+      </div>
+
+      <label for="{{ p }}_format">Format Selector
+        <span class="hint">Blank uses the global one, for example <code>bv*[height&lt;=720]+ba/b</code>.</span></label>
+      <input type="text" id="{{ p }}_format" name="{{ p }}_format" value="{{ form.get(p ~ '_format', '') }}" placeholder="{{ ytdl_format }}">
+      </div>
+    </details>
+  </div>
+  {% endfor %}
+  </div>
+
+  <div class="actions">
+    <button type="submit">Save</button>
+    {% if verdicts and not blocking %}
+    <button type="submit" name="confirm" value="1" class="secondary">Save Anyway</button>
+    {% endif %}
+    <a class="btn link" href="{{ url_for('index') }}">Cancel</a>
+  </div>
+</form>
+
+{# A card's type decides which of its fields are drawn and what its address
+   hint says. The server draws both for the type it was given, so this answers
+   a change, and a select the browser restored on going back. It also closes a
+   card past the filled ones behind its button; without the script that card
+   is simply open. #}
+<script>
+(function () {
+  var cards = document.querySelectorAll("[data-source]");
+  Array.prototype.forEach.call(cards, function (card) {
+    var select = card.querySelector("[data-type-select]");
+    var address = card.querySelector("[data-address]");
+    var hint = card.querySelector("[data-address-hint]");
+    var open = card.querySelector("[data-open-source]");
+    if (!select) return;
+    var show = function () {
+      var type = select.value;
+      Array.prototype.forEach.call(card.querySelectorAll("[data-types]"), function (el) {
+        var on = el.getAttribute("data-types").split(" ").indexOf(type) >= 0;
+        // the regex slot is drawn only for a source that has one
+        el.hidden = !on || (el.classList.contains("slot-regex") && !el.querySelector("input"));
+      });
+      var option = select.options[select.selectedIndex];
+      if (!option) return;
+      if (hint) hint.textContent = option.getAttribute("data-hint") || "";
+      if (address) address.placeholder = option.getAttribute("data-example") || "";
+    };
+    select.addEventListener("change", show);
+    show();
+    if (open && card.hasAttribute("data-empty") && !(address && address.value)) {
+      card.classList.add("collapsed");
+      open.hidden = false;
+      open.addEventListener("click", function () {
+        card.classList.remove("collapsed");
+        open.hidden = true;
+        select.focus();
+      });
+    }
+  });
+})();
+</script>
+{% endblock %}

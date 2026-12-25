@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% from "_check_dialog.html" import check_dialog %}
+{% block title %}Reefarr — Episode Verification{% endblock %}
+{#- A check takes minutes to hours, and this page is for watching it, so it reloads itself while
+    one is going. The picker is the one thing on it you could lose half-chosen, so it reloads
+    only while a check runs and the picker has nothing typed in it. -#}
+{% block head %}{% if vp.status == "checking" %}<meta http-equiv="refresh" content="30">{% endif %}{% endblock %}
+
+{% macro when(stamp) -%}
+{% if stamp %}<time class="rel" datetime="{{ stamp }}" title="{{ stamp|local }}">{{ stamp|ago }}</time>{% else %}&mdash;{% endif %}
+{%- endmacro %}
+
+{% block body %}
+
+{% if done == "off" %}<p class="note"><svg class="i"><use href="#i-alert"></use></svg><span>
+  Not queued: Episode Verification is off. Turn it on in
+  <a href="{{ url_for('settings', _anchor='verify') }}">Settings</a>.</span></p>
+{% elif done == "unwritten" %}<p class="error"><svg class="i"><use href="#i-x"></use></svg><span>
+  Not queued: config directory is not writable.</span></p>
+{% elif done == "unknown" %}<p class="note"><svg class="i"><use href="#i-alert"></use></svg><span>
+  Not queued: series not listed from Sonarr.</span></p>
+{% elif done == "full" %}<p class="note"><svg class="i"><use href="#i-alert"></use></svg><span>
+  Not queued: too many waiting. Try again later.</span></p>
+{% elif done == "nomethods" %}<p class="note"><svg class="i"><use href="#i-alert"></use></svg><span>
+  Not queued: no methods selected.</span></p>
+{% elif done == "check" %}<p class="banner"><svg class="i"><use href="#i-check"></use></svg><span>
+  Queued.</span></p>
+{% elif done == "stop" %}<p class="banner"><svg class="i"><use href="#i-check"></use></svg><span>
+  Stop queued.</span></p>{% endif %}
+
+<h1>Episode Verification</h1>
+
+<div class="scroll">
+<table class="facts">
+  <thead class="vh-head"><tr><th>Field</th><th>Value</th></tr></thead>
+  <tbody>
+    <tr><td class="title-cell">Now</td>
+      <td data-label="Now">
+      {%- if vp.status == "never" %}Not started: <span class="mono">reefarr-episodemgr</span>
+      {%- elif vp.status == "quiet" %}<span class="pill pill-failed"><svg class="i"><use href="#i-x"></use></svg>Not Answering</span> <span class="mono">reefarr-episodemgr</span>, last seen {{ when(vp.updated) }}
+      {%- elif vp.status == "off" %}<span class="pill"><svg class="i"><use href="#i-minus"></use></svg>Off</span> <a href="{{ url_for('settings', _anchor='verify') }}">Settings</a>
+      {%- elif vp.status == "reimporting" %}<span class="pill pill-new"><svg class="i"><use href="#i-play"></use></svg>Reimporting</span> {{ vp.progress }}
+      {%- elif vp.status == "checking" %}<span class="pill pill-new"><svg class="i"><use href="#i-play"></use></svg>Checking</span> {{ vp.progress }}
+        {%- if vp.percent is not none %}<div class="bar" role="progressbar" aria-label="Checking Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ vp.percent }}"><span style="width: {{ vp.percent }}%"></span></div>{% endif %}
+      {%- else %}Idle
+      {%- endif %}</td></tr>
+    <tr><td class="title-cell">Speech-to-Text</td>
+      <td data-label="Audio">{% if vp.stt %}<span class="pill pill-grabbed"><svg class="i"><use href="#i-check"></use></svg>On</span>
+      {%- else %}<span class="pill"><svg class="i"><use href="#i-minus"></use></svg>Off</span>{% endif %}
+      <a href="{{ url_for('settings', _anchor='verify') }}">Change</a></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>Check a Series</h2>
+{% if not vp.library %}
+<div class="empty"><strong>No series listed yet.</strong></div>
+{% else %}
+<form method="post" action="{{ url_for('verify_check_picked') }}" class="picker" id="check-form">
+  <label for="verify-filter" id="verify-series-label">Series <span class="hint">{{ vp.library|length }} listed from Sonarr {{ when(vp.library_at) }}</span></label>
+  <input type="search" id="verify-filter" autocomplete="off" placeholder="Filter">
+  <select name="series_id" id="verify-series" size="8" required aria-labelledby="verify-series-label">
+    {% for s in vp.library %}<option value="{{ s.id }}" data-files="{{ s.file_count }}">{{ s.title }}</option>
+    {% endfor %}
+  </select>
+  <div class="actions">
+    <button type="submit"><svg class="i"><use href="#i-check"></use></svg>Check Series</button>
+    <button type="submit" class="secondary" formmethod="get" formaction="{{ url_for('verify_open') }}" formnovalidate>Open</button>
+  </div>
+</form>
+{% if vp.methods %}{{ check_dialog("check-form", vp.methods, vp.rates, vp.same_share) }}{% endif %}
+<script>
+(function () {
+  var box = document.getElementById("verify-filter");
+  var list = document.getElementById("verify-series");
+  box.addEventListener("input", function () {
+    var want = box.value.toLowerCase();
+    for (var i = 0; i < list.options.length; i++) {
+      var o = list.options[i];
+      o.hidden = want !== "" && o.text.toLowerCase().indexOf(want) === -1;
+    }
+  });
+})();
+</script>
+{% endif %}
+
+{% if vp.check or vp.queue %}
+<h2>Requested</h2>
+<div class="scroll">
+<table>
+  <thead><tr><th>Series</th><th>What</th><th>Requested</th><th>Now</th></tr></thead>
+  <tbody>
+  {% if vp.check %}<tr>
+    <td class="title-cell" data-label="Series"><a href="{{ url_for('verify_series_page', series_id=vp.check.series_id) }}">{{ vp.check.title }}</a></td>
+    <td data-label="What">{% if vp.check.season is not none %}season {{ vp.check.season }}{% else %}every season{% endif %}</td>
+    <td data-label="Requested">{{ when(vp.check.asked) }}</td>
+    <td data-label="Now"><span class="pill pill-new"><svg class="i"><use href="#i-play"></use></svg>Checking</span>
+      {% if vp.check.at_season is not none %}season {{ vp.check.at_season }}, {{ vp.check.phase }}{% if vp.check.of %} {{ vp.check.done }} of {{ vp.check.of }}{% endif %}{% endif %}</td>
+  </tr>{% endif %}
+  {% for q in vp.queue %}<tr>
+    <td class="title-cell" data-label="Series"><a href="{{ url_for('verify_series_page', series_id=q.series_id) }}">{{ q.title or "Series " ~ q.series_id }}</a></td>
+    <td data-label="What">{% if q.season is not none %}season {{ q.season }}{% else %}every season{% endif %}</td>
+    <td data-label="Requested">{{ when(q.asked) }}</td>
+    <td data-label="Now"><span class="pill"><svg class="i"><use href="#i-clock"></use></svg>Waiting</span></td>
+  </tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+
+<h2>Checked</h2>
+{% if not vp.checked %}
+<div class="empty"><strong>Nothing checked yet.</strong></div>
+{% else %}
+<div class="scroll">
+<table>
+  <thead><tr><th>Series</th><th>Seasons</th><th class="num">Episodes</th><th class="num">Correct</th><th class="num">Matches</th><th class="num">Misfiled</th><th class="num">Sub Mismatch</th><th class="num">Unable to Determine</th><th>Methods</th><th>Checked</th></tr></thead>
+  <tbody>
+  {% for s in vp.checked %}
+  <tr>
+    <td class="title-cell" data-label="Series"><a href="{{ url_for('verify_series_page', series_id=s.id) }}">{{ s.title }}</a></td>
+    <td data-label="Seasons">{{ s.seasons|join(", ") }}</td>
+    <td class="num" data-label="Episodes">{{ s.total }}</td>
+    <td class="num" data-label="Correct">{% if s.correct %}<span class="score {{ s.correct.grade }}">{{ s.correct.percent }}%</span>{% else %}<span class="hint">&mdash;</span>{% endif %}</td>
+    <td class="num" data-label="Matches">{{ s.counts["matches"] }}{% if s.by_subtitles %} <span class="hint">({{ s.by_subtitles }} by subtitles alone)</span>{% endif %}</td>
+    <td class="num" data-label="Misfiled">{{ s.counts["looks like"] }}{% if s.same_video %} <span class="hint">({{ s.same_video }} the same video as another)</span>{% endif %}</td>
+    <td class="num" data-label="Sub Mismatch">{{ s.counts["subtitles are"] }}</td>
+    <td class="num" data-label="Undetermined">{{ s.counts["can't tell"] }}</td>
+    <td data-label="Methods">{% if s.method_names %}{{ s.method_names|join(", ") }}{% else %}<span class="hint">&mdash;</span>{% endif %}</td>
+    <td data-label="Checked">{{ when(s.checked) }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+
+{% if vp.log %}
+<h2 id="log">Log</h2>
+<div class="scroll">
+<table>
+  <thead><tr><th>When</th><th>What</th></tr></thead>
+  <tbody>
+  {% for line in vp.log %}<tr><td class="nowrap" data-label="When">{{ when(line.at) }}</td><td data-label="What">{{ line.line }}</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{% if vp.log_pages > 1 %}
+<nav class="pages" aria-label="Log Pages">
+  {% if vp.log_page > 2 %}<a class="btn small secondary" href="{{ url_for('verify_page', page=1, _anchor='log') }}">First</a>{% endif %}
+  {% if vp.log_page > 1 %}<a class="btn small secondary" href="{{ url_for('verify_page', page=vp.log_page - 1, _anchor='log') }}">Previous</a>{% endif %}
+  <span class="hint">Page {{ vp.log_page }} of {{ vp.log_pages }}</span>
+  {% if vp.log_page < vp.log_pages %}<a class="btn small secondary" href="{{ url_for('verify_page', page=vp.log_page + 1, _anchor='log') }}">Next</a>{% endif %}
+  {% if vp.log_page < vp.log_pages - 1 %}<a class="btn small secondary" href="{{ url_for('verify_page', page=vp.log_pages, _anchor='log') }}">Last</a>{% endif %}
+</nav>
+{% endif %}
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,234 @@
+{#- Every macro Manage shows draws a row with.
+
+    In a file of their own because two templates draw these rows: the page, and
+    the fragment behind the live filter (_addable.html), which is fetched on its
+    own as somebody types. Imported `with context`, so a macro can go on reading
+    the page state the way it always has — see page_state.
+
+    They lived in manage.html until the fragment existed. Importing them from
+    there, while that template includes the fragment, is a cycle: Jinja walks
+    back into the page to evaluate the macro's module and the render recurses
+    until Python stops it. A RecursionError from inside tvdb_cell, which is
+    nobody's idea of a clue. -#}
+{#- The mark on a link that leaves the app, and the word that carries the same
+    fact where the mark cannot. The mark is revealed on hover or keyboard focus
+    (base.html), and the sprite's symbols carry no accessible name in either
+    state — so a screen reader was told nothing at all about a link that had
+    just stopped staying in the tab. The word is inside the anchor, so it
+    lands in the link's own name rather than loose in the row, and it is kept
+    to two words because a hundred-row table repeats it three times a row.
+
+    Said per link rather than once at the top, which is this build's usual
+    instinct: an announcement made four hundred links ago is not an answer to
+    "where is this one about to put me". -#}
+{% macro new_tab() -%}
+<svg class="i"><use href="#i-external"></use></svg><span class="vh"> (new tab)</span>
+{%- endmacro %}
+
+{#- What the page is holding when a row's button is pressed: the add-from-
+    sources search and page, the Sonarr table's order, and which collapsible
+    region the button was sitting in. Both POSTs answer with a redirect, so
+    without these the reader came back to page 1 of six with their search
+    gone and the region they were working in shut again. `region` is empty for
+    a form that is not inside one. Defaults are left out here the same way they
+    are left out of every link on the page — see the /manage handler. -#}
+{% macro page_state(region="") -%}
+        {%- if q_arg %}<input type="hidden" name="q" value="{{ q_arg }}">{% endif %}
+        {%- if sort_arg %}<input type="hidden" name="sort" value="{{ sort_arg }}">{% endif %}
+        {%- if dir_arg %}<input type="hidden" name="dir" value="{{ dir_arg }}">{% endif %}
+        {%- if page_arg %}<input type="hidden" name="page" value="{{ page_arg }}">{% endif %}
+        {%- if region %}<input type="hidden" name="open" value="{{ region }}">{% endif %}
+{%- endmacro %}
+
+{#- TVDB's own name for the series, on every row, linked to its entry.
+    Presence used to be the signal (it was drawn only where the names
+    disagreed) and once it is on all 574 rows it cannot be, so the rows where it
+    really does disagree carry full ink and a word, and the rest sit in dim ink
+    like any other fact. This is the one cheap check against a wrong match —
+    name_differs folds case and quote style and deliberately not punctuation,
+    because iview's "Play On" against TVDB's "Play On!" is the error worth
+    seeing.
+
+    `against` is looked_up rather than the title, for the reason above. The id
+    stays in the cell in mono beside the link: it is what config.yml, --tvdb
+    and the notify payload all use, and an href is not something you can
+    select and paste. The link is built from the numeric id alone — Sonarr's
+    titleSlug is a different slug with the same name and would 404 here.
+
+    tvdb_id cannot be falsy on any list that reaches this today (manage.addable
+    and manage.sourceable both require one), but the macro is the reusable
+    surface and the next list added here may not carry the guarantee. Never
+    /dereferrer/series/None.
+
+    The year and the network come from TVDB too, so they stay in this cell.
+    The &middot; between them is a separator between two facts and not
+    something put in front of one: a row with a network and no year read as
+    "· CuriosityStream". -#}
+{% macro tvdb_cell(tvdb_id, against, row) -%}
+{% set differs = name_differs(against, row.tvdb_title) %}
+{#- and the row's key when a hand edit left it none of the three: an empty link
+        is a cell that says nothing about which row it is -#}
+{% set name = row.tvdb_title or row.real_title or row.title or row.key %}
+    {#- .tvdb-cell is what the emphasis is emphasised against. In the flex row
+        these tables replaced, this whole block sat in dim ink at 13px, so full
+        ink on the one name worth a second look was a real step; dropped into
+        a table cell with nothing else there was no dim ground left and the
+        difference came down to one font-weight step. The class puts the
+        ground back — see base.html. It is why the emphasis lives here and not
+        in a Series cell: see alternate_cells. -#}
+    <td class="tvdb-cell" data-label="TVDB">
+      {%- if differs %}<span class="vh">different name: </span>{% endif -%}
+      {%- if tvdb_url(tvdb_id) %}<a {% if differs %}class="renamed" {% endif %}href="{{ tvdb_url(tvdb_id) }}" target="_blank" rel="noreferrer noopener">{{ name }}{{ new_tab() }}</a>
+      {%- elif differs %}<span class="renamed">{{ name }}</span>
+      {%- else %}{{ name }}{% endif %}
+      {% if row.year %}{{ row.year }}{% if row.network %} &middot;{% endif %}{% endif %}
+      {%- if row.network %} {{ row.network }}{% endif %}
+      {%- if tvdb_id %} <span class="tvdb">TVDB {{ tvdb_id }}</span>{% endif %}
+    </td>
+{%- endmacro %}
+
+{#- A row Sonarr could actually take: it resolved to exactly one TVDB series,
+    so the button is honest and the name it will add is in the TVDB column.
+    There is no macro for the other kind, because the other kind is not on this
+    page — see the /manage handler.
+
+    The platform link hangs on the most specific thing the table shows about
+    the row, which here is the show's own title. Sonarr has none of these by
+    construction (both lists are filtered against the library), so no row here
+    can carry a Sonarr link and none is looked for. -#}
+{% macro addable_cells(row) -%}
+{% set shown = row.real_title or row.title %}
+    {#- `shown` is what the name is compared against; `label` is what the cell
+        says. They differ for a row a hand edit left with no name at all (see
+        manage._drawn_as_text), which reads as its key, and as text where it has
+        no address either: an empty href is a link to a copy of this page. -#}
+    <td class="nowrap" data-label="Source">{{ platform_name(row.platform) }}</td>
+    <td class="title-cell" data-label="Show">
+      {%- if row.url %}<a href="{{ row.url }}" target="_blank" rel="noreferrer noopener">{{ shown or row.key }}{{ new_tab() }}</a>
+      {%- else %}{{ shown or row.key }}{% endif %}
+      {#- In the catalogue now, absent at the previous scan. These had a
+          collapsible region of their own above this table, which meant the
+          reader had to know the difference between two lists of shows that
+          could both be added — and the region's rows had to be taken out of
+          this one, so the heading's count and the list disagreed and a
+          sentence had to explain the gap. One list, and the pill is the fact
+          that sentence was carrying. New rows sort to the top (see the /manage
+          handler), so the colour is not what has to be noticed. -#}
+      {%- if row.is_new %} <span class="pill pill-new">New</span>{% endif %}
+      {%- if row.season %} <span class="tvdb">Season {{ row.season }}</span>{% endif %}
+    </td>
+    {{ tvdb_cell(row.tvdb_id, row.looked_up or shown, row) }}
+    <td class="act">
+      <form method="post" action="{{ url_for('manage_add') }}">
+        <button class="small secondary"><svg class="i"><use href="#i-add"></use></svg>Add to Sonarr</button>
+        <input type="hidden" name="platform" value="{{ row.platform }}">
+        <input type="hidden" name="key" value="{{ row.key }}">
+        <input type="hidden" name="season" value="{{ row.season or '' }}">
+        {{- page_state() }}
+      </form>
+    </td>
+{%- endmacro %}
+
+{#- A show Sonarr already has and config.yml already fetches, carried by a
+    platform nothing points at yet.
+
+    A table, like the other three regions. It was the one flex row left when
+    they became tables, and the reason recorded for leaving it was that this is
+    the only place on the page where both names are on screen to be compared —
+    what the platform calls the show against what the library calls it. That
+    reason survives the move intact, because the comparison is what the Show
+    and TVDB columns are; what did not survive is the cost. Being the only row on
+    the page without the shared cells meant being the only place a TVDB id was
+    dead text where every other one links to its entry, and the only place a
+    library title was not a link into Sonarr. Both arrive with the table and
+    neither was worth hand-writing.
+
+    The comparison is Show against TVDB, not Show against Series, and that is a
+    move rather than a loss. `.renamed` is a full-ink step that needs a dim
+    ground to be a step *against*, and a plain td has not got one — which is
+    exactly why unsourced_cells' Series cell carries no emphasis either (see
+    .tvdb-cell in base.html). tvdb_cell already makes this same check against
+    the name TVDB holds, on the one cell that has the ground for it, and
+    Sonarr's title is TVDB's title in every case that is not hand-edited.
+
+    So the Series cell is what it is in unsourced_cells: the library's name,
+    linked to its record where there is an address to link to. Two cells, two
+    tables, one set of rules.
+
+    Six columns, the same as unsourced_cells, and the only table here carrying
+    both a Show and a Series. That is the region's whole job. -#}
+{% macro alternate_cells(row) -%}
+{% set shown = row.real_title or row.title %}
+{% set sonarr = sonarr_series_url(sonarr_web_url, row.for_slug) %}
+    {#- the platform is plain text here, unlike unsourced_cells, because that
+        table has no column for the show's own title and this one does: the
+        catalogue link belongs on the name it opens. Same split as
+        addable_cells. -#}
+    <td class="nowrap" data-label="Source">{{ platform_name(row.platform) }}</td>
+    <td class="title-cell" data-label="Show">
+      {%- if row.url %}<a href="{{ row.url }}" target="_blank" rel="noreferrer noopener">{{ shown or row.key }}{{ new_tab() }}</a>
+      {%- else %}{{ shown or row.key }}{% endif %}
+      {%- if row.season %} <span class="tvdb">Season {{ row.season }}</span>{% endif %}
+    </td>
+    {#- opened tight against the anchor, the way unsourced_cells' is: stacked,
+        a newline here collapses to a space and starts this one value 4px right
+        of every other value in the block. -#}
+    <td data-label="Series">{% if sonarr %}<a href="{{ sonarr }}" target="_blank" rel="noreferrer noopener">{{ row.for_title }}{{ new_tab() }}</a>
+      {%- else %}{{ row.for_title }}{% endif %}
+    </td>
+    {{ tvdb_cell(row.for_tvdb_id, row.looked_up or shown, row) }}
+    {#- what already fetches it, which is the fact that makes this a *second*
+        source rather than a first, and the only column of the six that no other
+        table on the page has -#}
+    <td data-label="Fetched From">{{ row.have|join(" and ") }}</td>
+    <td class="act">
+      <form method="post" action="{{ url_for('manage_add_source') }}">
+        <button class="small secondary"><svg class="i"><use href="#i-add"></use></svg>Fetch{% if row.season %} Season {{ row.season }}{% endif %}</button>
+        <input type="hidden" name="platform" value="{{ row.platform }}">
+        <input type="hidden" name="key" value="{{ row.key }}">
+        <input type="hidden" name="season" value="{{ row.season or '' }}">
+        {{- page_state() }}
+      </form>
+    </td>
+{%- endmacro %}
+
+{#- Sonarr has it and nothing here fetches it at all. Five named columns, so
+    the platform link hangs on the Source cell — the most specific thing this
+    table shows about the row, there being no column for the show's own title.
+    The button's title carries it anyway, the way /discover's does.
+
+    The Series cell is Sonarr's title, linked to its record where there is an
+    address to link to (sonarr.web_url, never sonarr.url). It carries no
+    renamed emphasis, unlike the flex row above: that comparison needs the
+    platform's own name on screen beside it, and the five-column layout has not
+    got one. The TVDB column is where the wrong-match check lives now.
+
+    `missing is defined` is the flaky-Sonarr guard, kept verbatim: the counts
+    are attached in one pass or not at all, and the em dash says "not asked"
+    rather than "zero". -#}
+{% macro unsourced_cells(row) -%}
+{% set shown = row.real_title or row.title %}
+{% set sonarr = sonarr_series_url(sonarr_web_url, row.for_slug) %}
+    {#- opened tight against the anchor: stacked, the newline this cell used
+        to start with collapsed to a space in front of its value, and that
+        value is the only one in the block that did not start where the others
+        did -#}
+    <td class="nowrap" data-label="Source">{% if row.url %}<a href="{{ row.url }}" target="_blank" rel="noreferrer noopener" title="{{ shown or row.key }} on {{ platform_name(row.platform) }}">{{ platform_name(row.platform) }}{{ new_tab() }}</a>
+      {%- else %}{{ platform_name(row.platform) }}{% endif %}</td>
+    <td class="title-cell" data-label="Series">
+      {%- if sonarr %}<a href="{{ sonarr }}" target="_blank" rel="noreferrer noopener">{{ row.for_title }}{{ new_tab() }}</a>
+      {%- else %}{{ row.for_title }}{% endif %}
+    </td>
+    {{ tvdb_cell(row.for_tvdb_id, row.looked_up or shown, row) }}
+    <td class="num" data-label="Missing">{% if row.missing is defined %}{{ row.missing }}{% else %}&mdash;{% endif %}</td>
+    <td class="num" data-label="Cutoff Unmet">{% if row.cutoff_unmet is defined %}{{ row.cutoff_unmet }}{% else %}&mdash;{% endif %}</td>
+    <td class="act">
+      <form method="post" action="{{ url_for('manage_add_source') }}">
+        <button class="small secondary"><svg class="i"><use href="#i-add"></use></svg>Fetch{% if row.season %} Season {{ row.season }}{% endif %}</button>
+        <input type="hidden" name="platform" value="{{ row.platform }}">
+        <input type="hidden" name="key" value="{{ row.key }}">
+        <input type="hidden" name="season" value="{{ row.season or '' }}">
+        {{- page_state("tracked") }}
+      </form>
+    </td>
+{%- endmacro %}

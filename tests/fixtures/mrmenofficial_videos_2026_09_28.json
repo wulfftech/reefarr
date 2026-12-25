@@ -1,0 +1,227 @@
+{
+  "about": "Trimmed from the @mrmenofficial /videos listing recorded on 2026-09-28: 215 videos, newest first, as yt-dlp's flat listing returned them. The classic Mr Men series (tvdb 81339) had that channel as a source at the default catalogue_limit of 40, and every episode it wanted read 'no source has it', because the classic episodes are the 'Mr Men, Mr ...' videos at indexes 125 to 214 and a listing read 40 deep stops at index 39. Kept: the first 40 videos, which are what a playlistend of 40 returns, and three of the classics further in. An index counts from 0.",
+  "channel": "https://www.youtube.com/@mrmenofficial",
+  "videos": 215,
+  "first_40": [
+    {
+      "id": "_N1j1Koi0W0",
+      "duration": 27,
+      "title": "Mr. Men Little Miss x Agatha Christie - The Tale of Walter Ackroyd & A Surprise is announced!"
+    },
+    {
+      "id": "SdISYZ4TEsM",
+      "duration": 150,
+      "title": "Little Miss Birthday \ud83c\udf82  - Mr. Men Little Miss Mini Adventures - Season 2"
+    },
+    {
+      "id": "3exIqv3fgyI",
+      "duration": 150,
+      "title": "Little Miss Busy \ud83e\udee8 - Mr. Men Little Miss Mini Adventures - Season 2"
+    },
+    {
+      "id": "mI_ScAIZe70",
+      "duration": 150,
+      "title": "Mr. Funny \ud83e\udd23 - Mr. Men Little Miss Mini Adventures - Season 2"
+    },
+    {
+      "id": "vagOJDzHUpg",
+      "duration": 150,
+      "title": "Walter the Worm \ud83d\udd73\ufe0f - Mr. Men Little Miss Mini Adventures - Season 2"
+    },
+    {
+      "id": "J23cBhX8xDU",
+      "duration": 150,
+      "title": "Little Miss Hug \u2764\ufe0f  - Mr. Men Little Miss Mini Adventures - Season 2"
+    },
+    {
+      "id": "lAioLyRUHWM",
+      "duration": 150,
+      "title": "Mr. Messy \ud83e\udd2f  - Mr. Men Little Miss Mini Adventures - Season 2"
+    },
+    {
+      "id": "iAgMJma0A6c",
+      "duration": 150,
+      "title": "Little Miss Chatterbox \ud83d\ude19 - Mr. Men Little Miss Mini Adventures - Season 2"
+    },
+    {
+      "id": "AOX-mtx3Iz4",
+      "duration": 150,
+      "title": "Little Miss Shy \ud83e\udd7a - Mr. Men Little Miss Mini Adventures - Season 2"
+    },
+    {
+      "id": "YK7Jxub5K94",
+      "duration": 150,
+      "title": "Mr. Happy \ud83d\ude03 - Mr. Men Little Miss Mini Adventures - Season 2"
+    },
+    {
+      "id": "dfZMYNAUcek",
+      "duration": 150,
+      "title": "Mr. Fib \ud83e\udd25 - Mr. Men Little Miss Mini Adventures - Season 2"
+    },
+    {
+      "id": "JIT_g3yc4I8",
+      "duration": 150,
+      "title": "Little Miss Splendid \u2728 - Mr. Men Little Miss Mini Adventures - Season 2"
+    },
+    {
+      "id": "kVQ9lYCi4xA",
+      "duration": 150,
+      "title": "Mr. Tall \u2b06\ufe0f - Mr. Men Little Miss Mini Adventures - Season 2"
+    },
+    {
+      "id": "fxlBv6OoU8M",
+      "duration": 39,
+      "title": "Mr. Men Little Miss Mini Adventures - SEASON 2 TRAILER"
+    },
+    {
+      "id": "IDiC-2s7mtA",
+      "duration": 27,
+      "title": "Mr. Men Little Miss x Agatha Christie - Bump in The Library & Mystery on the Opulent Express!"
+    },
+    {
+      "id": "VO-3SIv3Mss",
+      "duration": 42,
+      "title": "Little Miss Marple and Mr. Poirot - Mr. Men Little Miss x Agatha Christie \ud83d\udd0d\ud83d\udcda"
+    },
+    {
+      "id": "66Ia_dpKYAw",
+      "duration": 146,
+      "title": "Little Miss Surprise - Mr. Men Little Miss Mini Adventures"
+    },
+    {
+      "id": "CXBzox7RvzY",
+      "duration": 146,
+      "title": "Little Miss Princess - Mr. Men Little Miss Mini Adventures"
+    },
+    {
+      "id": "u74G9yYgAy8",
+      "duration": 147,
+      "title": "Little Miss Naughty - Mr. Men Little Miss Mini Adventures"
+    },
+    {
+      "id": "HPTiGNHving",
+      "duration": 146,
+      "title": "Little Miss Inventor - Mr. Men Little Miss Mini Adventures"
+    },
+    {
+      "id": "OPKuXF3Kw8A",
+      "duration": 146,
+      "title": "Mr. Tickle - Mr. Men Little Miss Mini Adventures"
+    },
+    {
+      "id": "L-DHibEYZgI",
+      "duration": 146,
+      "title": "Mr. Strong - Mr. Men Little Miss Mini Adventures"
+    },
+    {
+      "id": "Jad-tMvtOYs",
+      "duration": 143,
+      "title": "Mr. Bump - Mr. Men Little Miss Mini Adventures"
+    },
+    {
+      "id": "PDgYkersbn4",
+      "duration": 143,
+      "title": "Little Miss Brave - Mr. Men Little Miss Mini Adventures"
+    },
+    {
+      "id": "y_YySo8SRco",
+      "duration": 143,
+      "title": "Mr. Calm - Mr. Men Little Miss Mini Adventures"
+    },
+    {
+      "id": "OrL1Q1fDLpo",
+      "duration": 143,
+      "title": "Little Miss Sunshine - Mr. Men Little Miss Mini Adventures"
+    },
+    {
+      "id": "t6IQgqbkXjI",
+      "duration": 144,
+      "title": "Mr. Grumpy - Mr. Men Little Miss Mini Adventures"
+    },
+    {
+      "id": "-S8OnsSrNxI",
+      "duration": 143,
+      "title": "Mr. Impossible - Mr. Men Little Miss Mini Adventures"
+    },
+    {
+      "id": "dN1kl1CjctE",
+      "duration": 38,
+      "title": "Mr. Men Little Miss Mini Adventures \ud83d\udca5 - Trailer"
+    },
+    {
+      "id": "2cx7jRPwhSQ",
+      "duration": 18,
+      "title": "Mr. Men. Little Miss Mini Adventures \u2728Teaser"
+    },
+    {
+      "id": "UCqbUsAQZ0Q",
+      "duration": 421,
+      "title": "Try Again - Mr. Men Little Miss Discover You - Storytelling Read Aloud Video"
+    },
+    {
+      "id": "g2fLgDMGkQ8",
+      "duration": 464,
+      "title": "Worries - Mr. Men Little Miss Discover You - Storytelling Read Aloud Video"
+    },
+    {
+      "id": "703_Codvc3w",
+      "duration": 496,
+      "title": "Sharing - Mr. Men Little Miss Discover You - Storytelling Read Aloud Video"
+    },
+    {
+      "id": "nTp3zLGFq5Q",
+      "duration": 554,
+      "title": "I Am Angry - Mr. Men Little Miss Discover You - Storytelling Read Aloud Video"
+    },
+    {
+      "id": "Ega9LhoaIas",
+      "duration": 408,
+      "title": "Be Kind - Mr. Men Little Miss Discover You - Storytelling Read Aloud Video"
+    },
+    {
+      "id": "iFHrKTlsJZE",
+      "duration": 521,
+      "title": "All Different - Mr. Men Little Miss Discover You - Storytelling Read Aloud Video"
+    },
+    {
+      "id": "WKOAwb6Z-Qs",
+      "duration": 32,
+      "title": "Introducing Little Miss Surprise and Mr. Fib!"
+    },
+    {
+      "id": "pOEeZca8w3c",
+      "duration": 452,
+      "title": "Find Calm - Mr. Men Little Miss Discover You - Storytelling Read Aloud Video"
+    },
+    {
+      "id": "v6OpPby44Nk",
+      "duration": 423,
+      "title": "Caring - Mr. Men Little Miss Discover You - Storytelling Read Aloud Video"
+    },
+    {
+      "id": "iQnjoTzhBis",
+      "duration": 428,
+      "title": "Feeling Sad - Mr. Men Little Miss Discover You - Storytelling Read Aloud Video"
+    }
+  ],
+  "further_in": [
+    {
+      "index": 125,
+      "id": "8wanaz8aj2g",
+      "duration": 452,
+      "title": "Mr Men, Mr Worry"
+    },
+    {
+      "index": 167,
+      "id": "7i7TOzvcPNE",
+      "duration": 438,
+      "title": "Mr Men, Mr Snow"
+    },
+    {
+      "index": 214,
+      "id": "FMYzPBn63Ic",
+      "duration": 450,
+      "title": "Mr Men, Mr Happy"
+    }
+  ]
+}

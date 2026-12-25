@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Reefarr — Add from Sonarr{% endblock %}
+{#- see _manage_macros.html: new_tab is the mark and the words that go on every
+    link leaving the app, and the TVDB column below is one. Imported without
+    context — it reads no page state, unlike the row macros that page shares. -#}
+{% from "_manage_macros.html" import new_tab %}
+
+{% block body %}
+
+{% if sourced %}<p class="banner"><svg class="i"><use href="#i-check"></use></svg><span>
+  {{ series_title or "That series" }} now fetches from {{ platform_name(sourced) }}.
+  {#- both branches, the same two as manage.html's banner: the button that lands here
+      is the same button, so being told about a source with no season cannot depend on
+      which page it was pressed from. -#}
+  {%- if sourced == "curiositystream" and season %} Numbered as season {{ season }}
+  from the collection title.
+  {%- elif sourced == "curiositystream" %} Season unset.{% endif %}
+  {%- if tvdb %} <a href="{{ url_for('edit_series_form', tvdb_id=tvdb) }}">Edit Series</a>.{% endif %}
+</span></p>{% endif %}
+{#- the only button on this page that posts is "Fetch from X", which writes a
+    source and adds nothing — see the same wording on manage.html. -#}
+{% if problem %}<p class="error"><svg class="i"><use href="#i-x"></use></svg><span>Not changed: {{ problem }}</span></p>{% endif %}
+
+<h1>Add from Sonarr</h1>
+<p class="hint">{{ missing|length }} series</p>
+
+{% if not missing %}
+<div class="empty">
+  <strong>Nothing missing.</strong>
+  See <a href="{{ url_for('manage') }}">Manage Shows</a>.
+</div>
+{% else %}
+
+{% if found_total %}
+<p class="note"><svg class="i"><use href="#i-check"></use></svg><span>
+  Last scan found {{ found_total }} source{{ "" if found_total == 1 else "s" }} for
+  {{ found|length }} series.
+</span></p>
+{% endif %}
+
+<form class="filter" method="get">
+  <input type="search" name="q" value="{{ q }}" placeholder="Filter by name&hellip;"
+         aria-label="Filter Series by Name" autocomplete="off">
+  <button class="small secondary">Filter</button>
+  {%- if q %}<a class="btn small link" href="{{ url_for('discover') }}">Clear</a>{% endif %}
+</form>
+
+{% if not listed %}
+<div class="empty"><strong>Nothing matches &ldquo;{{ q }}&rdquo;.</strong></div>
+{% else %}
+<div class="scroll">
+<table class="narrow">
+<thead><tr><th>Series</th><th class="num">TVDB</th><th><span class="vh">Actions</span></th></tr></thead>
+<tbody>
+{% for s in listed %}
+<tr>
+  <td class="title-cell">{{ s.title }}</td>
+  {#- One meaning for this header on both pages that draw it: the series' TVDB
+      entry, linked. What the link says differs because what is new on each page
+      differs — Manage shows shows TVDB's own name for the show, because the
+      column beside it is the platform's name and the two disagreeing is the
+      cheap check against a wrong match (tvdb_cell). Here the Series column is
+      already TVDB's name, by way of Sonarr, so saying it twice would fill a
+      column with nothing, and the id is the part that is not on the row yet.
+      It was dead mono text, which made this the only TVDB column on the site
+      that did not go anywhere. Never /dereferrer/series/None: tvdb_url is the
+      same int()-or-None guard the other page's cell leans on. -#}
+  <td class="num mono" data-label="TVDB">
+    {%- if tvdb_url(s.tvdbId) %}<a href="{{ tvdb_url(s.tvdbId) }}" target="_blank" rel="noreferrer noopener">{{ s.tvdbId }}{{ new_tab() }}</a>
+    {%- else %}{{ s.tvdbId }}{% endif %}
+  </td>
+  <td class="act">
+    {%- for row in found.get(s.tvdbId) or [] %}
+    <form method="post" action="{{ url_for('manage_add_source') }}">
+      <button class="small secondary" title="{{ row.real_title or row.title }} on {{ platform_name(row.platform) }}"><svg class="i"><use href="#i-add"></use></svg>Fetch {{ platform_name(row.platform) }}{% if row.season %} Season {{ row.season }}{% endif %}</button>
+      <input type="hidden" name="platform" value="{{ row.platform }}">
+      <input type="hidden" name="key" value="{{ row.key }}">
+      <input type="hidden" name="season" value="{{ row.season or '' }}">
+      <input type="hidden" name="back" value="discover">
+      <input type="hidden" name="q" value="{{ q }}">
+      <input type="hidden" name="page" value="{{ page }}">
+    </form>
+    {%- endfor %}
+    <a class="btn small {{ "link" if found.get(s.tvdbId) else "secondary" }}" href="{{ url_for('add_series_form', tvdb_id=s.tvdbId) }}">Add Source<svg class="i"><use href="#i-arrow"></use></svg></a>
+  </td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% if pages > 1 %}
+<nav class="pages" aria-label="Pages of Series">
+  {%- if page > 1 %}
+  <a class="btn small secondary" href="{{ url_for('discover', q=q or None, page=(page - 1) if page > 2 else None) }}">Previous</a>
+  {%- endif %}
+  <span class="hint">Page {{ page }} of {{ pages }}{% if q %}, {{ matched }} matching{% endif %}</span>
+  {%- if page < pages %}
+  <a class="btn small secondary" href="{{ url_for('discover', q=q or None, page=page + 1) }}">Next</a>
+  {%- endif %}
+</nav>
+{% endif %}
+{% endif %}
+{% endif %}
+{% endblock %}

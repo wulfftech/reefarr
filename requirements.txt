@@ -1,0 +1,18 @@
+# A change to this file (a comment included), or to the Dockerfile above its pip install,
+# makes the next rebuild install every line here afresh, at the newest version that line
+# allows: editing one can bring a new requests, PyYAML or Flask with it. Unchanged, Docker
+# reuses the layer it built last time. yt-dlp floats on purpose: the fetch loop refreshes it
+# every day anyway (see --no-refresh-ytdlp).
+yt-dlp>=2026.8.19
+requests>=2.32
+PyYAML>=6.0
+# yt-dlp decrypts 10's AES-128 segments with this when it imports, and in pure Python when it
+# doesn't: 0.07 MiB/s (measured), about four hours for a 1 GB half-hour.
+pycryptodomex>=3.20
+
+# the discover/add-series web UI (reefarr/web/) only
+Flask>=3.0
+# capped: reefarr/configwriter.py keeps comments through ruamel's private comment
+# layout, and tests/test_ruamel_canary.py names the range that was tested. Raise the
+# cap after re-running tests/test_configwriter*.py on the new release.
+ruamel.yaml>=0.18,<0.20

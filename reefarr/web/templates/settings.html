@@ -1,0 +1,502 @@
+{% extends "base.html" %}
+{% block title %}Reefarr — Settings{% endblock %}
+{% block body %}
+
+<h1>Settings</h1>
+
+{% if error %}<p class="error"><svg class="i"><use href="#i-x"></use></svg><span>{{ error }}</span></p>{% endif %}
+{% if saved %}<p class="banner"><svg class="i"><use href="#i-check"></use></svg><span>{{ (providers|selectattr("type", "equalto", saved)|map(attribute="name")|first) or saved }} saved.</span></p>{% endif %}
+{# Its own banners, not the one above: "on the next run" is untrue of this one,
+   which is read fresh by every page load. #}
+{% if sonarr_saved == "set" %}<p class="banner"><svg class="i"><use href="#i-check"></use></svg><span>
+  Sonarr address saved.</span></p>{% endif %}
+{% if sonarr_saved == "cleared" %}<p class="banner"><svg class="i"><use href="#i-check"></use></svg><span>
+  Sonarr address cleared.</span></p>{% endif %}
+
+{#- A block's own save (web._render_settings' ?block=), never echoed: matched against these names. -#}
+{% if block_saved in ("scanning", "checks", "queue", "fallback", "split", "verify", "bazarr", "vision") %}<p class="banner"><svg class="i"><use href="#i-check"></use></svg><span>
+  Saved.</span></p>{% endif %}
+
+{#- One tab a category. Every panel is in the page and the script at the foot hides all but one,
+    so what is typed under one tab is still there after a look at another, and with no script the
+    links jump down a page that is all there. The tab drawn first is the one the last save or
+    refusal was about (web._settings_tab). -#}
+<nav class="tabs" aria-label="Settings categories">
+  {%- for key, label in [("general", "General"), ("downloads", "Downloads"), ("providers", "Providers"),
+                         ("fallback", "Quality Fallback"), ("split", "Episode Splitter"),
+                         ("verify", "Episode Verification")] %}
+  <a href="#panel-{{ key }}" id="tab-{{ key }}" {% if key == tab %}aria-current="true"{% endif %}>{{ label }}</a>
+  {%- endfor %}
+</nav>
+
+<div class="tabpanel" id="panel-general">
+{#- Sonarr's own section, above the providers because it is the one thing on this
+    page that is not one. Only web_url is here. sonarr.url — what the containers
+    ask — is deliberately neither editable nor shown: it is a docker DNS name the
+    browser cannot resolve and it may carry a proxy login, so it has no business
+    in a form on a page with no auth. See config.web_url.
+
+    type=text, not type=url: base.html's field rules do not select input[type=url],
+    so it would take the UA's border and font instead of the palette's — and the
+    browser's own URL check would refuse the submit before the server could, while
+    disagreeing with it about a bare host. Two validators is the thing this form
+    exists to stop. -#}
+<form method="post" action="{{ url_for('save_sonarr_address') }}">
+  <fieldset>
+    <legend>Sonarr</legend>
+
+    {% if sonarr_web_refused %}
+      <p class="note"><svg class="i"><use href="#i-alert"></use></svg><span>
+        {{ sonarr_web_refused }}. Enter the address again.
+      </span></p>
+    {% endif %}
+    {#- The refusal above is about the value in config.yml; this one is about the
+        value just typed, and the two can both be true of one page load. Without
+        it, the one refusal that cannot hand back what was typed leaves an error, an
+        empty field and the "no Sonarr links" placeholder to be read together as
+        the working address having just been wiped. It has not been: a refusal
+        writes nothing. Says what was already stored is unchanged, and not that
+        the links still work — when the stored value is itself refused, they
+        do not, which is what the note above is for. -#}
+    {% if sonarr_typed_withheld %}
+      <p class="note"><svg class="i"><use href="#i-alert"></use></svg><span>
+        Enter the address again without its login. The stored one is unchanged.
+      </span></p>
+    {% endif %}
+
+    {#- The key named in full, because that is what every refusal opens with
+        (web._refused_address carries config.web_url's own wording, shared with
+        the loader so the two cannot drift) and this hint is the only thing on the
+        page giving that name an antecedent. -#}
+    <label for="sonarr_web_url">Sonarr Address
+      <span class="hint"><code>sonarr.web_url</code>, for links. <code>http://</code> or <code>https://</code>,
+      no login. Blank: no links.</span></label>
+    <input type="text" id="sonarr_web_url" name="sonarr_web_url"
+           value="{{ sonarr_web_url }}" placeholder="No Sonarr links"
+           autocomplete="off" spellcheck="false">
+
+    <div class="actions">
+      <button type="submit" class="secondary">Save</button>
+    </div>
+  </fieldset>
+</form>
+
+{#- The catalogue scan's own settings. They were reachable only by hand-editing a
+    root-owned config.yml through the container, and Manage shows carried a
+    <details> at the foot of the page explaining that — a page explaining a
+    setting instead of offering it. Here now, and Manage shows links here.
+
+    Checkboxes, and every one of the three is submitted by this one form, which
+    is what makes "absent means off" safe. It is also why this is its own form
+    and its own route: a provider save that posted nothing for `enabled` would
+    read as somebody turning the weekly scan off. -#}
+<form method="post" action="{{ url_for('save_scan_settings') }}">
+  <fieldset>
+    <legend>Scanning</legend>
+    <p class="hint">At most {{ max_sources }} sources per series.</p>
+
+    <label class="checkbox"><input type="checkbox" name="enabled" value="1"
+      {{ "checked" if scan.enabled }}> Scan Sources</label>
+
+    <label for="interval_days">Scan Every
+      <span class="hint">Days between scans.</span></label>
+    {#- step="any" and the value rendered as it is stored, not as a whole
+        number. A config.yml saying 0.5 is a legal half-daily scan, and a field
+        that showed it as 0 would write 0 back the next time anybody saved
+        anything on this form. `any`, and no min either, because a bound
+        the browser enforces is a bound that can refuse to submit the *whole
+        form* over a value somebody else's hand edit put there: at step=0.5 a
+        stored 3.3 made the Save button do nothing, and min=0.01 did the same
+        for a stored 0.005, both with the browser's own validation bubble as the
+        only explanation. Every bound on this value is the route's, where a
+        refusal can say which value and why. -#}
+    <input type="number" id="interval_days" name="interval_days" step="any"
+           value="{{ scan_interval }}">
+
+    <label class="checkbox"><input type="checkbox" name="auto_source" value="1"
+      {{ "checked" if scan.auto_source }}> Auto-Add Sources</label>
+    <span class="hint">Up to {{ max_auto_sources }} series per scan.</span>
+
+    <label class="checkbox"><input type="checkbox" name="read_seasons" value="1"
+      {{ "checked" if scan.read_seasons }}> Season from Collection Title</label>
+    <span class="hint">&ldquo;Deadly Science (Season 2)&rdquo; is season 2.</span>
+
+    <div class="actions">
+      <button type="submit" class="secondary">Save</button>
+    </div>
+  </fieldset>
+</form>
+
+{#- The two extras that are off by default. Both are one tick, neither belongs to
+    a provider, and they are one form because they are one thing to the person
+    ticking them — what this app does on its own account. -#}
+<form method="post" action="{{ url_for('save_check_settings') }}">
+  <fieldset>
+    <legend>Checks and Alerts</legend>
+
+    <label class="checkbox"><input type="checkbox" name="validate_playability" value="1"
+      {{ "checked" if validate_playability }}> Spot-Check Playback</label>
+    <span class="hint">Up to {{ probes_per_save }} extra look-ups per series save.</span>
+
+    <label class="checkbox"><input type="checkbox" name="notify_enabled" value="1"
+      {{ "checked" if notify_enabled }}> Stuck Grab Webhook</label>
+    <span class="hint">Address: <code>NOTIFY_WEBHOOK_URL</code> in <code>.env</code>.</span>
+
+    <div class="actions">
+      <button type="submit" class="secondary">Save</button>
+    </div>
+  </fieldset>
+</form>
+
+</div>
+
+<div class="tabpanel" id="panel-downloads">
+{#- The download queue's own block, `queue:`, between the app's own switches
+    and the providers whose downloads it paces. Its own form and route for the
+    reason the scan's are: the checkbox is absent when unticked, so this form
+    is the only one allowed to read it.
+
+    type=number step=any and no min or max, as on the scan form: a bound the
+    browser enforces refuses the whole form over a value somebody's hand edit
+    put there, with its own bubble as the only word. The bounds are the save's
+    (config.BOUNDS, through the loader's own check), and the hints say them. -#}
+<form method="post" action="{{ url_for('save_queue_settings') }}">
+  <fieldset>
+    <legend>Download Queue</legend>
+
+    {#- queue_enabled rather than the key's own name, which the scanning form's
+        box above already posts: two boxes called `enabled` on one page are one
+        name to anything reading the page by name -#}
+    <label class="checkbox"><input type="checkbox" name="queue_enabled" value="1"
+      {{ "checked" if queue.enabled }}> Download Queue</label>
+
+    <label for="queue_limit">Queue Places
+      <span class="hint">{{ bounds.limit.lo }} to {{ bounds.limit.hi }}, waiting or downloading.</span></label>
+    <input type="number" id="queue_limit" name="limit" step="any" value="{{ queue.limit }}">
+
+    <label for="queue_max_hours">Kill a Download After (hours)
+      <span class="hint">{{ bounds.max_hours.lo }} to {{ bounds.max_hours.hi }}. Killed twice: skipped for {{ retry_days }} days.</span></label>
+    <input type="number" id="queue_max_hours" name="max_hours" step="any"
+           value="{{ queue_hours }}">
+
+    <div class="actions">
+      <button type="submit" class="secondary">Save</button>
+    </div>
+  </fieldset>
+</form>
+
+</div>
+
+<div class="tabpanel" id="panel-fallback">
+{#- The quality fallback's block. Its own form for the reason the queue's is (an unticked box
+    posts nothing). skip_profiles is a list and stays in config.yml; the hint says so. Numbers
+    are type=number step=any with no min or max, as above, and the bounds are config.BOUNDS. -#}
+<form method="post" action="{{ url_for('save_fallback_settings') }}" id="fallback">
+  <fieldset>
+    <legend>Quality Fallback</legend>
+
+    <label class="checkbox"><input type="checkbox" name="fallback_enabled" value="1"
+      {{ "checked" if fallback.enabled }}> Quality Fallback</label>
+
+    <label for="fallback_grace_days">Wait for an x265 (days)
+      <span class="hint">{{ bounds.grace_days.lo }} to {{ bounds.grace_days.hi }} days after air.</span></label>
+    <input type="number" id="fallback_grace_days" name="grace_days" step="any"
+           value="{{ fallback_grace }}">
+
+    <label for="fallback_window_days">Look Back (days)
+      <span class="hint">{{ bounds.window_days.lo }} to {{ bounds.window_days.hi }} days, and longer than
+      the wait.</span></label>
+    <input type="number" id="fallback_window_days" name="window_days" step="any"
+           value="{{ fallback_window }}">
+
+    <label for="fallback_max_grabs">Max Grabs per Run
+      <span class="hint">{{ bounds.max_grabs.lo }} to {{ bounds.max_grabs.hi }}.</span></label>
+    <input type="number" id="fallback_max_grabs" name="max_grabs" step="any"
+           value="{{ fallback.max_grabs }}">
+
+    <label for="fallback_run_at">Run Daily At
+      <span class="hint">HH:MM, server time.</span></label>
+    <input type="text" id="fallback_run_at" name="run_at" value="{{ fallback.run_at }}"
+           inputmode="numeric" autocomplete="off">
+
+    <div class="actions">
+      <button type="submit" class="secondary">Save</button>
+    </div>
+  </fieldset>
+</form>
+
+</div>
+
+<div class="tabpanel" id="panel-split">
+{#- The episode splitter's block: the switch, the lead and the held copy. Each series' rule is set
+    on the Episode splitter page, where its proposal is. -#}
+<form method="post" action="{{ url_for('save_split_settings') }}" id="split">
+  <fieldset>
+    <legend>Episode Splitter</legend>
+
+    <label class="checkbox"><input type="checkbox" name="split_enabled" value="1"
+      {{ "checked" if split.enabled }}> Episode Splitter</label>
+
+    <label for="split_lead_seconds">Lead (seconds)
+      <span class="hint">{{ bounds.lead_seconds.lo }} to {{ bounds.lead_seconds.hi }}. 0 skips files with no keyframe
+      in the black.</span></label>
+    <input type="number" id="split_lead_seconds" name="lead_seconds" step="any"
+           value="{{ split_lead }}">
+
+    <label class="checkbox"><input type="checkbox" name="split_hold_original" value="1"
+      {{ "checked" if split.hold_original }}> Hold Originals</label>
+
+    <label class="checkbox"><input type="checkbox" name="split_smart_cut" value="1"
+      {{ "checked" if split.smart_cut }}> Smart Cut</label>
+
+    <div class="actions">
+      <button type="submit" class="secondary">Save</button>
+    </div>
+  </fieldset>
+</form>
+
+</div>
+
+<div class="tabpanel" id="panel-verify">
+<form method="post" action="{{ url_for('save_verify_settings') }}" id="verify">
+  <fieldset>
+    <legend>Episode Verification</legend>
+
+    <label class="checkbox"><input type="checkbox" name="verify_enabled" value="1"
+      {{ "checked" if verify.enabled }}> Episode Verification</label>
+
+    <label for="verify_stt_url">Speech-to-Text Service
+      <span class="hint">Blank: no Audio.</span></label>
+    <input type="url" id="verify_stt_url" name="stt_url" value="{{ verify.stt_url or '' }}"
+           placeholder="http://host:8610">
+
+    {#- Each way of checking: never offered, offered on Check Series, or offered ticked. -#}
+    {% for m, label, mode in methods %}
+    <label for="method_{{ m }}">{{ label }}</label>
+    <select id="method_{{ m }}" name="method_{{ m }}">
+      {% for value, word in (("off", "Off"), ("available", "Available"), ("default", "Default")) %}<option value="{{ value }}"{% if value == mode %} selected{% endif %}>{{ word }}</option>{% endfor %}
+    </select>
+    {% endfor %}
+
+    <label for="verify_openrouter_gap">OpenRouter Gap (seconds)
+      <span class="hint">{{ bounds.openrouter_gap.lo }} to {{ bounds.openrouter_gap.hi }}. Free models: at least 3.1.</span></label>
+    <input type="number" id="verify_openrouter_gap" name="openrouter_gap" step="any"
+           value="{{ verify_gap }}">
+
+    <div class="actions">
+      <button type="submit" class="secondary">Save</button>
+    </div>
+  </fieldset>
+</form>
+
+{#- The vision models that read title cards (verify/vision.py), kept beside the credentials file.
+    The token and key are never drawn: their fields are always empty. -#}
+<form method="post" action="{{ url_for('save_vision_settings') }}" id="vision">
+  <fieldset>
+    <legend>Vision Models</legend>
+    {% if vision.models %}<p class="hint">In use: {% for m in vision.models %}<span class="mono">{{ m }}</span>{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+
+    <label for="vision_gate_url">Gate Address</label>
+    <input type="url" id="vision_gate_url" name="gate_url" value="{{ vision.gate_url }}"
+           placeholder="http://host:port" autocomplete="off" spellcheck="false">
+
+    <label for="vision_gate_model">Gate Model</label>
+    <input type="text" id="vision_gate_model" name="gate_model" value="{{ vision.gate_model }}"
+           autocomplete="off" spellcheck="false">
+
+    <label for="vision_gate_token">Gate Token
+      {% if vision.gate_token_set %}<span class="hint">Blank keeps the stored one while the address is the same.</span>{% endif %}</label>
+    <input type="password" id="vision_gate_token" name="gate_token" autocomplete="off">
+
+    <label for="vision_openrouter_key">OpenRouter API Key
+      {% if vision.openrouter_key_set %}<span class="hint">Blank keeps the stored one.</span>{% endif %}</label>
+    <input type="password" id="vision_openrouter_key" name="openrouter_key" autocomplete="off">
+
+    <label for="vision_openrouter_models">OpenRouter Models
+      <span class="hint">One a line.</span></label>
+    <textarea id="vision_openrouter_models" name="openrouter_models" rows="3"
+              spellcheck="false">{{ vision.openrouter_models|join("\n") }}</textarea>
+
+    <div class="actions">
+      <button type="submit" class="secondary">Save</button>
+      {% if vision.gate_url or vision.gate_model or vision.gate_token_set or vision.openrouter_key_set or vision.openrouter_models %}<button type="submit" name="forget" value="1" class="secondary">Remove</button>{% endif %}
+    </div>
+  </fieldset>
+</form>
+
+{#- Plex, for the verification page's links to play an episode: signed in from here through
+    plex.tv (plexauth.py), or set in .env, which wins. Never the token. -#}
+<fieldset id="plex">
+  <legend>Plex</legend>
+  {% if plex_said == "failed" %}<p class="error"><svg class="i"><use href="#i-x"></use></svg><span>
+    Plex sign-in failed. Sign in again.</span></p>{% endif %}
+  {% if plex.from_env %}
+  <p class="hint">Set by <code>PLEX_TOKEN</code> in <code>.env</code>.</p>
+  {% elif plex.signed_in %}
+  <form method="post" action="{{ url_for('plex_sign_out') }}" class="status-row">
+    <span>{% if plex.server %}<span class="pill pill-grabbed"><svg class="i"><use href="#i-check"></use></svg>Signed In</span> {{ plex.server }}{% else %}<span class="pill pill-failed"><svg class="i"><use href="#i-x"></use></svg>No Server</span>{% endif %}</span>
+    <button type="submit" class="secondary small">Sign Out</button>
+  </form>
+  {% else %}
+  <form method="post" action="{{ url_for('plex_sign_in') }}" class="actions">
+    <button type="submit"><svg class="i"><use href="#i-arrow"></use></svg>Sign In with Plex</button>
+  </form>
+  {% endif %}
+</fieldset>
+
+{#- Bazarr, for Remove Subtitles: kept beside the credentials file (bazarr.py), or set in .env,
+    which wins value by value. Never the key: the field is always empty. -#}
+<form method="post" action="{{ url_for('save_bazarr_settings') }}" id="bazarr">
+  <fieldset>
+    <legend>Bazarr</legend>
+
+    <label for="bazarr_url">Bazarr Address
+      {% if bazarr.url_from_env %}<span class="hint">Set by <code>BAZARR_URL</code> in <code>.env</code>, which wins.</span>{% endif %}</label>
+    <input type="url" id="bazarr_url" name="bazarr_url" value="{{ bazarr.url }}"
+           placeholder="http://bazarr:6767"{% if bazarr.url_from_env %} disabled{% endif %}>
+
+    <label for="bazarr_key">API Key
+      {% if bazarr.key_from_env %}<span class="hint">Set by <code>BAZARR_API_KEY</code> in <code>.env</code>, which wins.</span>
+      {%- elif bazarr.key_set %}<span class="hint">Blank keeps the stored one while the address is the same.</span>{% endif %}</label>
+    <input type="password" id="bazarr_key" name="bazarr_key" autocomplete="off"{% if bazarr.key_from_env %} disabled{% endif %}>
+
+    {%- set editable = not (bazarr.url_from_env and bazarr.key_from_env) %}
+    {% if editable or bazarr.stored %}<div class="actions">
+      {% if editable %}<button type="submit" class="secondary">Save</button>{% endif %}
+      {% if bazarr.stored %}<button type="submit" name="forget" value="1" class="secondary">Remove</button>{% endif %}
+    </div>{% endif %}
+  </fieldset>
+</form>
+
+</div>
+
+<div class="tabpanel" id="panel-providers">
+{#- Named explicitly, like the Sonarr form above it: a form with no action posts
+    to whichever URL rendered the document, and this template is no longer only
+    ever /settings — a refused address re-renders it in place at /settings/sonarr.
+    Left bare, a login typed after one refused address posted into
+    save_sonarr_address instead. -#}
+{% for p in providers %}
+<form method="post" action="{{ url_for('settings') }}">
+  <input type="hidden" name="provider" value="{{ p.type }}">
+  <fieldset>
+    <legend>{{ p.name }}</legend>
+
+    {% if p.service %}
+      {% if p.from_env %}
+        <p class="hint">
+          Login: <strong>{{ p.username }}</strong>. Set by <code>{{ p.env[0] }}</code> and
+          <code>{{ p.env[1] }}</code> in <code>.env</code>.
+        </p>
+      {% elif p.set %}
+        <p class="status-row">
+          <span class="hint">Login: <strong>{{ p.username }}</strong></span>
+          <button type="submit" form="forget-{{ p.type }}" name="forget" value="1" class="secondary small">Remove Login</button>
+        </p>
+      {% else %}
+        <p class="hint">
+          <strong>No Login</strong>
+        </p>
+      {% endif %}
+
+      <label for="{{ p.type }}_username">Username or Email</label>
+      <input type="text" id="{{ p.type }}_username" name="username"
+             value="{{ p.username if not p.from_env else '' }}" autocomplete="off">
+
+      {# Always empty, never prefilled: this page can read whether a password is
+         set but deliberately cannot read the password (credentials.status). #}
+      <label for="{{ p.type }}_password">Password
+        {% if p.set and not p.from_env %}<span class="hint">Blank keeps the stored one.</span>{% endif %}</label>
+      <input type="password" id="{{ p.type }}_password" name="password" autocomplete="off">
+    {% endif %}
+
+    {#- With the download queue on, a scan hands its downloads over rather than
+        making them, so this budget counts what one scan adds to the queue. -#}
+    <label for="{{ p.type }}_max_per_run">Max per Run
+      {% if queue_on -%}
+      <span class="hint">New downloads per scan. Blank: the global {{ max_per_run }}. 0: off.</span></label>
+      {%- else -%}
+      <span class="hint">Episodes per run. Blank: the global {{ max_per_run }}.</span></label>
+      {%- endif %}
+    <input type="number" id="{{ p.type }}_max_per_run" name="max_per_run" min="0"
+           value="{{ p.max_per_run }}" placeholder="Global only ({{ max_per_run }})">
+
+    {#- The download queue's manners towards this provider. Posted back every
+        time, as everything on this form is, so a save keeps what config.yml
+        says (blank is absent, which is the built-in). No min, unlike max per
+        run above, for the scan form's reason: the save refuses what is out of
+        range, in the loader's own words. -#}
+    <label for="{{ p.type }}_gap_minutes">Minutes Between Downloads
+      <span class="hint">With the queue on, {{ bounds.gap_minutes.lo }} to {{ bounds.gap_minutes.hi }}; 0 is none. Blank:
+      {{ p.gap_default }}.</span></label>
+    <input type="number" id="{{ p.type }}_gap_minutes" name="gap_minutes" step="any"
+           value="{{ p.gap_minutes }}" placeholder="{{ p.gap_default }} (default)">
+
+    <label for="{{ p.type }}_max_concurrent">At Most at Once
+      <span class="hint">With the queue on, {{ bounds.max_concurrent.lo }} to {{ bounds.max_concurrent.hi }}. Blank:
+      {{ p.concurrent_default if p.concurrent_default else "no limit" }}.</span></label>
+    <input type="number" id="{{ p.type }}_max_concurrent" name="max_concurrent" step="any"
+           value="{{ p.max_concurrent }}" placeholder="{{ '%d (default)' % p.concurrent_default if p.concurrent_default else 'No limit' }}">
+
+    <details {{ 'open' if p.ytdl.player_client or p.ytdl.format else '' }}>
+      <summary><svg class="i chev"><use href="#i-chev"></use></svg>Advanced (yt-dlp)</summary>
+      <div class="body">
+
+      <label for="{{ p.type }}_player_client">Player Client
+        <span class="hint">YouTube only. <code>android</code>: 360p at most.</span></label>
+      <input type="text" id="{{ p.type }}_player_client" name="player_client"
+             value="{{ p.ytdl.player_client }}" placeholder="Auto">
+
+      <label for="{{ p.type }}_format">Format Selector
+        <span class="hint">Blank uses the global one.</span></label>
+      <input type="text" id="{{ p.type }}_format" name="format"
+             value="{{ p.ytdl.format }}" placeholder="{{ ytdl_format }}">
+      </div>
+    </details>
+
+    <div class="actions">
+      <button type="submit" class="secondary">Save</button>
+    </div>
+  </fieldset>
+</form>
+{#- Remove Login's own form: a button of the provider's form would come before Save and be what
+    Enter in a field presses. -#}
+{% if p.set and not p.from_env %}<form method="post" action="{{ url_for('settings') }}" id="forget-{{ p.type }}" hidden>
+  <input type="hidden" name="provider" value="{{ p.type }}">
+</form>{% endif %}
+{% endfor %}
+
+</div>
+
+<script>
+(function () {
+  var nav = document.querySelector("nav.tabs");
+  var links = [].slice.call(nav.querySelectorAll("a"));
+  var panels = [].slice.call(document.querySelectorAll(".tabpanel"));
+  function show(id) {
+    panels.forEach(function (p) { p.hidden = p.id !== id; });
+    links.forEach(function (a) {
+      if (a.getAttribute("href") === "#" + id) a.setAttribute("aria-current", "true");
+      else a.removeAttribute("aria-current");
+    });
+  }
+  /* the panel an address's #fragment is in: a panel itself, or a form inside one (#verify) */
+  function named() {
+    var el = location.hash && document.getElementById(location.hash.slice(1));
+    var panel = el && el.closest(".tabpanel");
+    return panel && panel.id;
+  }
+  var first = nav.querySelector("[aria-current]") || links[0];
+  show(named() || first.getAttribute("href").slice(1));
+  nav.addEventListener("click", function (event) {
+    var a = event.target.closest("a");
+    if (!a) return;
+    event.preventDefault();
+    history.replaceState(null, "", a.getAttribute("href"));
+    show(a.getAttribute("href").slice(1));
+  });
+  window.addEventListener("hashchange", function () { if (named()) show(named()); });
+})();
+</script>
+
+{% endblock %}

@@ -1,0 +1,329 @@
+{% extends "base.html" %}
+{% block title %}Reefarr — Tracked Series{% endblock %}
+
+{#- Every state colour in this app is paired with a drawn mark and a word, so
+    the table reads the same to somebody who cannot tell the green from the red.
+    The download queue's four reuse marks already in the sprite: queued and
+    queue-full wait like budget does, downloading is the arrow the strip uses
+    while bytes move, and killed is a failure's x. -#}
+{% set state_icon = {
+  "grabbed": "check", "dry-run": "check",
+  "rejected": "x", "failed": "x", "parse-mismatch": "x", "unimported": "x",
+  "no-match": "minus", "budget": "clock",
+  "queued": "clock", "downloading": "down", "queue-full": "clock", "killed": "x"
+} %}
+{#- what each mark's colour is, by the same status -#}
+{% set state_tone = {
+  "grabbed": "ok", "dry-run": "ok",
+  "rejected": "bad", "failed": "bad", "parse-mismatch": "bad", "unimported": "bad", "killed": "bad",
+  "budget": "warn", "queued": "warn", "queue-full": "warn", "downloading": "live",
+  "no-match": "quiet"
+} %}
+{#- the status as the page says it: the loop's own word where it is already
+    plain, and a plainer one where it is a token -#}
+{% set state_word = {
+  "grabbed": "imported", "dry-run": "would grab", "no-match": "no match",
+  "parse-mismatch": "name misread", "unimported": "will not import", "budget": "held by budget",
+  "queue-full": "queue full", "killed": "over the cap"
+} %}
+{#- the status column lists the latest run's states in this order: what wants
+    somebody, then what is on its way, then what nobody has uploaded. "grabbed"
+    is not among them: what landed is counted from the download history, which
+    still has it after the next run has forgotten it. -#}
+{% set state_order = ["rejected", "parse-mismatch", "unimported", "failed", "killed",
+                      "downloading", "queued", "budget", "queue-full", "dry-run", "no-match"] %}
+
+{% macro mark(status) -%}
+<svg class="i {{ state_tone.get(status, 'quiet') }}" aria-hidden="true"><use href="#i-{{ state_icon.get(status, 'help') }}"></use></svg>
+{%- endmacro %}
+
+{% macro ident(r) -%}
+S{{ "%02d"|format(r.season) }}E{{ "%02d"|format(r.number) }}
+{%- endmacro %}
+
+{#- `fetch` is the series' tvdb id where one episode can be asked for on its own
+    (web.fetch_now: in Sonarr, and no run of it queued already), else None -#}
+{% macro fetch_button(r, fetch) -%}
+{%- if fetch is not none and r.season is number and r.number is number %}
+<form class="inline" method="post" action="{{ url_for('fetch_now', tvdb_id=fetch, season=r.season, number=r.number) }}"><button class="small link" aria-label="Fetch {{ ident(r) }} now">Fetch Now</button></form>
+{%- endif %}
+{%- endmacro %}
+
+{% macro problem_row(r, fetch=None) -%}
+<div class="problem"><span class="id">{{ ident(r) }}</span> {{ r.episode_title }} &mdash; {{ state_word.get(r.status, r.status) }}{% if r.detail %}: {{ r.detail }}{% endif %}{{ fetch_button(r, fetch) }}</div>
+{%- endmacro %}
+
+{# One collapsible pile of episode rows, split by season only when there is more
+   than one — a single season header is a click that tells you nothing. #}
+{% macro pile(label, seasons, klass="", fetch=None) -%}
+<details class="{{ klass }}">
+  <summary><svg class="i chev"><use href="#i-chev"></use></svg>{{ label }}</summary>
+  <div class="body">
+  {% if seasons|length > 1 %}
+    {% for group in seasons %}
+    <details class="season">
+      <summary><svg class="i chev"><use href="#i-chev"></use></svg>Season {{ group.season }} ({{ group.rows|length }})</summary>
+      <div class="body">{% for r in group.rows %}{{ problem_row(r, fetch) }}{% endfor %}</div>
+    </details>
+    {% endfor %}
+  {% else %}
+    {% for r in seasons[0].rows %}{{ problem_row(r, fetch) }}{% endfor %}
+  {% endif %}
+  </div>
+</details>
+{%- endmacro %}
+
+{# Relative, with the real timestamp kept on the element: the tick in base.html
+   re-renders these, and a hover still gives the exact time. #}
+{% macro when(iso, dir="past") -%}
+<time class="rel" datetime="{{ iso }}" data-dir="{{ dir }}" title="{{ iso|local }}">{{ iso|until if dir == "future" else iso|ago }}</time>
+{%- endmacro %}
+
+{#- A row's fortnight of downloads (web._days, web._strip_of), a bar a day, oldest
+    first. Height says what a colour says too: tall is a day an episode landed,
+    half a day only of downloads that did not, a tick a day of none, and no bar a
+    day before the history began. Each bar's title says its day and its counts;
+    a screen reader gets the fortnight in one sentence instead. With no history
+    at all it is a dash, never fourteen days of nothing. -#}
+{% macro days_strip(d) -%}
+{%- if d is none %}<span class="days-none">&ndash;</span>
+{%- else %}<span class="days" aria-hidden="true">{% for bar in d.bars %}<i class="{{ bar.kind }}" title="{{ bar.said }}"></i>{% endfor %}</span><span class="vh">{{ d.said }}</span>
+{%- endif %}
+{%- endmacro %}
+
+{#- A head that sorts the table (web._tracked_heads): Manage shows' Sortable
+    Column Header, chevron on every one so a control and a label are not the
+    same pixels at rest. -#}
+{% macro sort_head(head, klass="") -%}
+<th{% if klass %} class="{{ klass }}"{% endif %}{% if head.aria %} aria-sort="{{ head.aria }}"{% endif %}><a href="{{ head.href }}">{{ head.label }}<svg class="i chev" aria-hidden="true"><use href="#i-chev"></use></svg></a></th>
+{%- endmacro %}
+
+{% macro figure(value, tone, icon, word, said="", blank=false) -%}
+<div class="fig{% if blank %} none{% endif %}">
+  <span class="v">{{ value }}</span>
+  <span class="k"><svg class="i {{ tone }}" aria-hidden="true"><use href="#i-{{ icon }}"></use></svg>{{ word }}</span>
+  {% if said %}<span class="d">{{ said }}</span>{% endif %}
+</div>
+{%- endmacro %}
+
+{#- Run now for every series (web.run_every), at the strip's right after the
+    next-run clock it pulls forward. Only here: the strip is on every page, but
+    this is the page of the series it runs, and Quality fallback has a Run now of
+    its own for a different container. Disabled rather than hidden while a whole
+    cycle is going (web._cycle_running), as Quality fallback's is while it
+    cannot be pressed; once asked for, it says so in place of the button, the
+    way a row's Run now does. -#}
+{% block strip_action %}
+{%- if series %}
+{%- if every_asked is not none %}
+<span class="strip-asked"><svg class="i" aria-hidden="true"><use href="#i-clock"></use></svg>Every Series Queued{% if every_asked %} {{ when(every_asked) }}{% endif %}</span>
+{%- else %}
+<form class="strip-run" method="post" action="{{ url_for('run_every') }}">
+  <button aria-label="Run every series now"{% if cycle_running %} disabled{% endif %}><svg class="i" aria-hidden="true"><use href="#i-play"></use></svg>Run Now</button>
+</form>
+{%- endif %}
+{%- endif %}
+{%- endblock %}
+
+{% block body %}
+
+{#- The strip's Run now (web.run_every), each said only while it is still true -#}
+{% if every == "asked" %}<p class="banner"><svg class="i"><use href="#i-check"></use></svg><span>Queued.</span></p>{% endif %}
+{% if every == "running" %}<p class="note"><svg class="i"><use href="#i-alert"></use></svg><span>Not queued: a run of every series is already going.</span></p>{% endif %}
+{#- Run now for the ticked rows (web.run_picked) -#}
+{% if picked %}<p class="banner"><svg class="i"><use href="#i-check"></use></svg><span>Queued {{ picked }} series.{% if unknown %} {{ unknown }} not queued: not in Sonarr.{% endif %}</span></p>{% endif %}
+{% if picked == 0 %}<p class="note"><svg class="i"><use href="#i-alert"></use></svg><span>Not queued: {% if unknown %}Sonarr has no record of the ticked series.{% else %}no series ticked.{% endif %}</span></p>{% endif %}
+{% if added %}<p class="banner"><svg class="i"><use href="#i-check"></use></svg><span>Saved: {{ added }}.</span></p>{% endif %}
+{% if edited %}<p class="banner"><svg class="i"><use href="#i-check"></use></svg><span>Saved: {{ edited }}.</span></p>{% endif %}
+{% if already %}<p class="note"><svg class="i"><use href="#i-alert"></use></svg><span>{{ already }} is already tracked.</span></p>{% endif %}
+{% if queued %}<p class="banner"><svg class="i"><use href="#i-check"></use></svg><span>Queued: {{ queued }}.</span></p>{% endif %}
+{#- Run now on a series Sonarr has no record of, which queued nothing (web.run_now).
+    `absent` is a number, and the test is `is not none` because 0 is one: the
+    placeholder config.example.yml ships, which no series in Sonarr has. -#}
+{% if absent is not none %}<p class="note"><svg class="i"><use href="#i-alert"></use></svg><span>Not queued: Sonarr has no series with TVDB id {{ absent }}. {% if absent == 0 %}Replace the placeholder 0 in <code>config.yml</code>.{% else %}Add the series to Sonarr, or correct <code>tvdb_id</code> in <code>config.yml</code>.{% endif %}</span></p>{% endif %}
+
+{#- The list is the tracked series' and the status the last run's, so the page renders
+    without Sonarr; only the titles, the counts and Run now need it. What to
+    check follows how Sonarr failed, as on every page (web._sonarr_failed). -#}
+{% if sonarr_down %}<p class="note"><svg class="i"><use href="#i-alert"></use></svg><span>{{ sonarr_down.said }}. {{ sonarr_down.check }}, then reload.</span></p>{% endif %}
+
+{% if stuck_in_staging %}
+<div class="note staging-stuck"><svg class="i"><use href="#i-alert"></use></svg><div>
+  <p>{{ stuck_in_staging|length }} file{{ "s" if stuck_in_staging|length != 1 }} in staging that Sonarr will not import</p>
+  {% for f in stuck_in_staging %}<div class="problem"><span class="id">{{ f.file }}</span> &mdash; {{ f.detail }}</div>{% endfor %}
+</div></div>
+{% endif %}
+
+{#- From .fallback.json, which the fallback container writes (web._leftovers). Said here
+    because this is the page that is opened: a torrent nothing removes fills the disk
+    without ever being gone looking for -#}
+{% if leftovers and leftovers.note %}
+{% set l = leftovers %}
+{% set age = l.hours ~ (" hour" if l.one_hour else " hours") %}
+<p class="note leftovers"><svg class="i"><use href="#i-alert"></use></svg><span>
+  {%- if l.note in ("never", "quiet") %}<span class="mono">reefarr-fallback</span> is not running{% if l.updated %} (last seen {{ when(l.updated) }}){% endif %}: start the container.
+  {%- elif l.note == "failed" %}qBittorrent&rsquo;s {{ l.category }} category could not be checked: {{ l.failed.line }}.
+  {%- else %}
+  {%- if l.total %}{{ l.total }} torrent{{ "s" if l.total != 1 }} left behind in qBittorrent&rsquo;s {{ l.category }} category:
+    {%- if l.finished_n %} {{ l.finished_n }} finished over {{ age }} ago and still there{{ "," if l.unfinished_n else "." }}{% endif %}
+    {%- if l.unfinished_n %} {{ l.unfinished_n }} added over {{ age }} ago and not finished.{% endif %}
+  {%- endif %}
+  {%- if l.unread %} {{ l.unread }} entr{{ "y" if l.unread == 1 else "ies" }} from qBittorrent unreadable.{% endif %}
+  {%- if l.stale and l.checked %} Last checked {{ when(l.checked) }}.{% endif %}
+  {%- endif %}
+  <a href="{{ url_for('fallback_page', _anchor='leftovers') }}">Left-Behind Torrents</a></span></p>
+{% endif %}
+
+<div class="page-head">
+  <h1>Tracked Series</h1>
+  <p class="hint">{{ series|length }} series{% if shell_schedule and shell_schedule.interval %}, each checked every {{ shell_schedule.interval // 60 }}m{% endif %}</p>
+</div>
+
+{% if not series %}
+<div class="empty">
+  <strong>No series tracked yet.</strong>
+  <a href="{{ url_for('discover') }}">Add from Sonarr</a> or
+  <a href="{{ url_for('manage') }}">Manage Shows</a>.
+</div>
+{% else %}
+
+{#- What landed in the last 24 hours, from the download history, and what stands
+    now, from each series' latest run (web._overview says why two sources). A
+    history begun inside the window says what it counts from; none at all says
+    so, and a figure nothing backs is a dash, never a zero it cannot back up. -#}
+{% set o = overview %}
+{% set blank = o.counted == "none" %}
+{#- with no history, the rows' own grabs can still back an import count -#}
+{% set blank_imported = blank and not o.imported %}
+<section class="figs" aria-label="Summary">
+  <div class="grp">
+    <p class="cap">Last 24 Hours
+      {%- if o.counted == "since" %} <span>counted from {{ when(o.started) }}</span>{% endif %}</p>
+    <div class="row">
+      {{ figure("–" if blank_imported else o.imported, "ok", "check", "Imported",
+                "" if not o.imported else "in " ~ o.imported_series ~ " series", blank_imported) }}
+      {{ figure("–" if blank else o.not_landed, "bad", "x", "Did Not Land",
+                "" if blank else o.not_landed_said, blank) }}
+    </div>
+  </div>
+  <div class="rule" aria-hidden="true"></div>
+  <div class="grp">
+    {#- a row a cycle did not reach still counts as it last stood, and says how
+        old that is (web._stale); this says how many there are -#}
+    <p class="cap">Now{% if o.stale %} <span>{{ o.stale }} series out of date</span>{% endif %}</p>
+    <div class="row">
+      {{ figure(o.refused, "bad", "x", "Rejected",
+                (o.misread ~ " with a name Sonarr misreads") if o.misread else "") }}
+      {{ figure(o.waiting, "warn", "clock", "Waiting to Download",
+                (o.held ~ " held by budget") if o.held else "") }}
+      {{ figure("?" if o.missing is none else o.missing, "quiet", "minus", "Still Missing",
+                "" if o.missing is none else "in Sonarr") }}
+    </div>
+  </div>
+</section>
+
+{#- Ticked rows run together (web.run_picked). A row can be ticked where its
+    Run now can be pressed: in Sonarr, and nothing asked for it already. The
+    boxes and the head's button are the form's by their `form` attribute,
+    because a form cannot hold a table's rows and a row's own Run now is a form
+    of its own. The script in base.html shows the select-all box, counts the
+    ticks into the button and keeps it out of the way until there is one; with
+    no script the button is there and an empty press says what to do. -#}
+{% set pickable = series|selectattr("in_sonarr")|rejectattr("queued")|list %}
+{% if pickable %}<form id="pick" method="post" action="{{ url_for('run_picked') }}" hidden></form>{% endif %}
+<div class="scroll tracked-scroll">
+{#- .sortable: its head is controls, so below 560px it stays as a row of chips
+    (base.html) where every other table's head is clipped. The server's order
+    is Status, pressed or not. -#}
+<table class="tracked sortable">
+<thead><tr>
+  <th class="pick">{% if pickable %}<input type="checkbox" id="pick-all" hidden aria-label="Select every series that can run">{% endif %}</th>
+  {{ sort_head(heads.series) }}
+  {{ sort_head(heads.have, "num") }}
+  {{ sort_head(heads.missing, "num") }}
+  {#- the history's downloads, which is what it holds: Sonarr's refusals are on
+      the reason line, with how long each has stood -#}
+  <th class="days-head" title="Tall: imported. Half: did not land.">Downloads (14 Days)</th>
+  {{ sort_head(heads.status) }}
+  <th class="act"><span class="vh">Actions</span>{% if pickable %}<button class="small secondary" id="pick-run" form="pick" aria-label="Run selected series"><svg class="i" aria-hidden="true"><use href="#i-play"></use></svg><span>Run Selected (<span class="pick-n">0</span>)</span></button>{% endif %}</th>
+</tr></thead>
+<tbody>
+{% for s in series %}
+{% set st = s.state %}
+{% set fetch = s.tvdb_id if s.in_sonarr and not s.queued else None %}
+<tr>
+  <td class="pick">{% if s.in_sonarr and not s.queued %}<input type="checkbox" name="tvdb_id" value="{{ s.tvdb_id }}" form="pick" aria-label="Select {{ s.title }}">{% endif %}</td>
+  <td class="title-cell">
+    <a class="title" href="{{ url_for('edit_series_form', tvdb_id=s.tvdb_id) }}">{{ s.title }}</a>
+    {%- for p in s.platforms %}<span class="chip">{{ p }}</span>{% endfor %}
+    {#- `is sameas false`: None is Sonarr not answering, which is not the same as gone -#}
+    {% if s.in_sonarr is sameas false %}<div class="why warn-text"><svg class="i warn" aria-hidden="true"><use href="#i-alert"></use></svg><span class="txt">Not in Sonarr</span></div>{% endif %}
+    {% if s.in_sonarr and not s.monitored %}<div class="why warn-text"><svg class="i warn" aria-hidden="true"><use href="#i-alert"></use></svg><span class="txt">Unmonitored in Sonarr</span></div>{% endif %}
+    {% if st and st.skip_reason %}
+      <div class="why"><svg class="i warn" aria-hidden="true"><use href="#i-alert"></use></svg><span class="txt warn-text">{{ st.skip_reason|sentence }}</span></div>
+    {% elif st and st.problem_count %}
+      {#- the first problem, said in full; the rest one click away -#}
+      {% set first = st.first_problem %}
+      <div class="why">{{ mark(first.status) }}<span class="txt" title="{{ first.detail }}"><b>{{ state_word.get(first.status, first.status)|cap }}</b> <span class="id">{{ ident(first) }}</span> {% if first.episode_title %}&ldquo;{{ first.episode_title }}&rdquo;{% endif %}{% if first.detail %}: {{ first.detail }}{% endif %}{% if first.since|standing %} <span class="since">&middot; first seen {{ first.since|standing }} ago</span>{% endif %}</span>{{ fetch_button(first, fetch) }}</div>
+      {% if st.other_problem_seasons %}{{ pile("Show " ~ (st.problem_count - 1) ~ " More", st.other_problem_seasons, "more", fetch=fetch) }}{% endif %}
+    {% endif %}
+    {% if st and not st.skip_reason and st.waiting_seasons %}
+      {{ pile(st.waiting_count ~ " Still Missing", st.waiting_seasons, "quiet", fetch=fetch) }}
+    {% endif %}
+  </td>
+  <td class="num" data-label="Have">
+    {% if s.total %}
+      <span class="nowrap">{{ s.present }} / {{ s.total }}</span>
+      <div class="bar{% if s.complete == 100 %} done{% endif %}" role="progressbar" aria-label="Aired episodes on disk" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ s.complete }}" title="{{ s.complete }}% of aired episodes are on disk"><span style="width: {{ s.complete }}%"></span></div>
+    {% else %}
+      &mdash;
+    {% endif %}
+  </td>
+  <td class="num{% if s.missing == 0 %} zero{% endif %}" data-label="Missing">{{ s.missing if s.missing is not none else "?" }}</td>
+  <td class="days-cell" data-label="Downloads">{{ days_strip(s.days) }}</td>
+  <td data-label="Status">
+    <div class="say">
+    {#- a run a cycle behind the rest says how old it is, first: everything
+        under it is that old too (web._stale) -#}
+    {% if s.stale %}<span class="warn-text"><svg class="i warn" aria-hidden="true"><use href="#i-clock"></use></svg>Last checked {{ when(st.last_run) }}</span>{% endif %}
+    {#- what landed in the last 24 hours, as the figure row counts it: the
+        history's, or the latest run's own grabs where those are more
+        (web._overview says why the larger and never the sum) -#}
+    {% set landed = overview.imported_by_series.get(s.tvdb_id, 0) %}
+    {% if landed %}<span>{{ mark("grabbed") }}{{ landed }} imported</span>{% endif %}
+    {% if st and not st.skip_reason %}
+      {#- every status but grabbed, which is counted above: the known ones in
+          state_order's order, then any other the file holds, as written, so a
+          status nothing here knows is still drawn rather than dropped -#}
+      {% set others = st.counts|reject("equalto", "grabbed")|list %}
+      {% for status in state_order if st.counts.get(status) %}<span{% if status == "no-match" %} class="soft"{% endif %}>{{ mark(status) }}{{ st.counts[status] }} {{ state_word.get(status, status) }}</span>{% endfor %}
+      {% for status in others|sort if status not in state_order %}<span>{{ mark(status) }}{{ st.counts[status] }} {{ status }}</span>{% endfor %}
+      {#- A run that left nothing to do: Sonarr wanted nothing, or only what it
+          grabbed. Without this the cell renders empty, which reads as a
+          rendering fault rather than the good news it is. -#}
+      {% if not others and not landed %}<span class="soft">{{ mark("grabbed") }}Nothing missing</span>{% endif %}
+    {% elif not st %}
+      <span class="soft"><svg class="i quiet" aria-hidden="true"><use href="#i-help"></use></svg>No run yet</span>
+    {% endif %}
+    </div>
+  </td>
+  <td class="act">
+    {% if s.queued %}
+      <span class="hint nowrap">Queued {{ when(s.queued.requested) }}</span>
+    {% elif s.in_sonarr %}
+      <form method="post" action="{{ url_for('run_now', tvdb_id=s.tvdb_id) }}">
+        <button class="small {{ 'primary' if not st else 'quiet' }}" aria-label="Run {{ s.title }} now"><svg class="i"><use href="#i-play"></use></svg>Run Now</button>
+      </form>
+    {% endif %}
+    {# the thing you actually want when a series is not finding anything: a
+       bigger catalogue limit, a min_duration, or another source alongside it #}
+    <a class="btn small quiet" href="{{ url_for('edit_series_form', tvdb_id=s.tvdb_id) }}" aria-label="Edit {{ s.title }}"><svg class="i"><use href="#i-pencil"></use></svg>Edit</a>
+  </td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% endif %}
+
+{% endblock %}

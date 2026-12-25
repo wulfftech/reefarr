@@ -1,0 +1,103 @@
+{#- The status strip's contents, split out so the server and the 3-second tick
+    in base.html render the same shape. Always emits a `.right` span, even
+    empty: the tick preserves that element rather than re-deriving it, because
+    the schedule is a server fact and the progress file is the live one.
+
+    The live state comes from two different places on purpose. `shell_progress`
+    is the fetch loop's own progress file, written while it works; the schedule
+    snapshot is what it wrote when it last started or finished. Progress wins
+    when both are talking, because it is the more recent of the two.
+
+    The download queue is a third, `shell_downloads` (web._strip_downloads),
+    None whenever there is no queue or nothing in it, and then every branch
+    below renders exactly what it did before the queue existed. The queue's
+    children download beside the Run and outlive it, so a Run's line gains a
+    count of them, and between Runs they have branches of their own, ahead of
+    the schedule's. `running` counts only children whose report is fresh: one
+    the loop took down with it is not downloading, and an overdue schedule
+    below is the true line then. A meter only over exactly one download,
+    because a bar over two unrelated ones measures nothing. -#}
+{%- set d = shell_downloads -%}
+{%- if shell_progress and shell_progress.state == "downloading" and shell_progress.current -%}
+  {%- set c = shell_progress.current -%}
+  <span class="state live"><svg class="i"><use href="#i-down"></use></svg><strong>Downloading Now</strong></span>
+  <span class="sep">/</span>{{ c.series }}
+  <span class="mono">{{ c.ident }}</span>
+  <div class="meter" role="progressbar" aria-label="Download Progress" aria-valuemin="0" aria-valuemax="100"{% if c.percent is not none %} aria-valuenow="{{ c.percent }}"{% endif %}><span style="width: {{ c.percent or 0 }}%"></span></div>
+  <span>{{ c.percent if c.percent is not none else "?" }}%</span>
+  {%- if shell_progress.budget_remaining is not none %} <span class="sep">&middot;</span> {{ shell_progress.budget_remaining }} left in this run's budget{% endif -%}
+  {%- if d and d.running %} <span class="sep">&middot;</span> {{ d.running }} more downloading{% endif -%}
+{%- elif shell_progress and shell_progress.state == "running" -%}
+  {#- most of a run downloads nothing: it lists, probes and matches. Without
+      this the strip looks identical to one whose fetch loop has died. And no
+      meter, because there is nothing to measure a probe sweep against and a
+      bar that is not measuring anything is a lie that moves. -#}
+  <span class="state live"><svg class="i"><use href="#i-play"></use></svg><strong>Running Now</strong></span>
+  <span class="sep">/</span>{{ shell_progress.series }}
+  {%- if shell_progress.stage %} <span class="sep">&middot;</span> {{ shell_progress.stage|sentence }}{% endif -%}
+  {%- if d and d.running %} <span class="sep">&middot;</span> {{ d.running }} downloading{% endif -%}
+{%- elif d and d.running == 1 and d.one -%}
+  {%- set o = d.one -%}
+  <span class="state live"><svg class="i"><use href="#i-down"></use></svg><strong>Downloading Now</strong></span>
+  <span class="sep">/</span>{{ o.series }}
+  <span class="mono">{{ o.ident }}</span>
+  <div class="meter" role="progressbar" aria-label="Download Progress" aria-valuemin="0" aria-valuemax="100"{% if o.percent is not none %} aria-valuenow="{{ o.percent }}"{% endif %}><span style="width: {{ o.percent or 0 }}%"></span></div>
+  <span>{{ o.percent if o.percent is not none else "?" }}%</span>
+  {%- if d.waiting %} <span class="sep">&middot;</span> {{ d.waiting }} waiting{% endif -%}
+  {%- if o.no_data_for %} <span class="sep">&middot;</span> no data for {{ o.no_data_for }}{% endif -%}
+{%- elif d and d.running > 1 -%}
+  <span class="state live"><svg class="i"><use href="#i-down"></use></svg><strong>Downloading Now</strong></span>
+  <span class="sep">/</span><a href="{{ url_for('grab', _anchor='downloads') }}">{{ d.running }} at once</a>
+  {%- if d.waiting %} <span class="sep">&middot;</span> {{ d.waiting }} waiting{% endif -%}
+{%- elif shell_schedule and shell_schedule.state == "running" -%}
+  <span class="state live"><svg class="i"><use href="#i-play"></use></svg><strong>Running Now</strong></span>
+  {%- if shell_schedule.scope %} <span class="sep">/</span>{{ shell_schedule.scope }}{% endif %}
+  {%- if shell_schedule.started %} <span class="sep">&middot;</span> started
+  <time class="rel" datetime="{{ shell_schedule.started }}" title="{{ shell_schedule.started|local }}">{{ shell_schedule.started|ago }}</time>{% endif -%}
+{%- elif shell_schedule and shell_schedule.overdue -%}
+  <span class="state late"><svg class="i"><use href="#i-alert"></use></svg><strong>Run Overdue</strong></span>
+  <span class="sep">/</span>Due
+  <time class="rel" datetime="{{ shell_schedule.next_run }}" title="{{ shell_schedule.next_run|local }}">{{ shell_schedule.next_run|ago }}</time>
+{%- elif shell_unknown -%}
+  {#- config.yml cannot be read, and it is what says where the loop checks in
+      (web._shell_state), so whether it has is not known either way -#}
+  <span class="state"><svg class="i"><use href="#i-help"></use></svg>Fetch Loop Unknown</span>
+{%- elif not shell_schedule -%}
+  <span class="state"><svg class="i"><use href="#i-help"></use></svg>Fetch Loop Not Started</span>
+{%- elif d and d.waiting -%}
+  {#- Nothing is downloading and something is queued: when the next one can
+      start, or why none can. "next start due now" once that time has come,
+      which is what the tick's relative-time repaint says of it as well. -#}
+  <span class="state"><svg class="i"><use href="#i-clock"></use></svg>Waiting to Download</span>
+  <span class="sep">/</span>{{ d.waiting }} queued
+  {%- if d.holding %} <span class="sep">&middot;</span> {{ d.holding }}
+  {%- elif d.next_start %} <span class="sep">&middot;</span> Next start
+  <time class="rel" datetime="{{ d.next_start }}" data-dir="future" title="{{ d.next_start|local }}">{{ d.next_start|until }}</time>{% endif -%}
+{%- else -%}
+  <span class="state"><svg class="i"><use href="#i-clock"></use></svg>Idle</span>
+  {#- when the last run ended and how long it took: what says the loop is doing
+      its job between runs, which "Idle" alone cannot. `took` is web._schedule's,
+      None where the two times are not both there and the right way round -#}
+  {%- if shell_schedule.last_run %}
+  {%- set said_last = true %}
+  <span class="sep">/</span>Last run finished
+  <time class="rel" datetime="{{ shell_schedule.last_run }}" title="{{ shell_schedule.last_run|local }}">{{ shell_schedule.last_run|ago }}</time>
+  {%- if shell_schedule.took is not none %} and took {{ shell_schedule.took|took }}{% endif -%}
+  {%- endif -%}
+{%- endif -%}
+<span class="right">
+{%- if shell_schedule and shell_schedule.next_run and not shell_schedule.overdue -%}
+  Next run <time class="rel" datetime="{{ shell_schedule.next_run }}" data-dir="future" title="{{ shell_schedule.next_run|local }}">{{ shell_schedule.next_run|until }}</time>
+  {%- if shell_schedule.interval %}, then every {{ shell_schedule.interval // 60 }}m{% endif -%}
+{%- elif shell_schedule and shell_schedule.last_run and not shell_schedule.next_run -%}
+  {#- a one-shot `run` rather than `run --interval`: the loop finished and is
+      never going again by itself, which is worth saying rather than leaving the
+      reader to infer it from a missing next-run time. Not when the next run is
+      only late: the left side says it is overdue, and the schedule repeats.
+      The time only where the left side has not said it (`said_last`, the idle
+      line); `.last` is what the tick takes out when it draws that line itself. -#}
+  No repeating schedule
+  {%- if not said_last %}<span class="last"> &mdash; last run
+  <time class="rel" datetime="{{ shell_schedule.last_run }}" title="{{ shell_schedule.last_run|local }}">{{ shell_schedule.last_run|ago }}</time></span>{% endif -%}
+{%- endif -%}
+</span>

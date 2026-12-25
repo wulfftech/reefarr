@@ -1,0 +1,72 @@
+{#- Check Series' dialog: the ways Settings offers, its Default ones ticked, and how long the check
+    would take with what is ticked, worked out again at every change. `form` is the id of the form
+    that names what to check; its submit button opens this instead of posting, and this posts the
+    form with the ways ticked. With no script that button posts the form straight away, and the
+    check takes Settings' defaults.
+
+    The estimate: each way's seconds a file (verifypage.rates), and every check's own, times the
+    files of what is picked: the option ticked in the form's select carries them as data-files.
+    The duplicate video check beside stills costs a share of the stills' time
+    (verifypage.SAME_WITH_STILL). -#}
+{% macro check_dialog(form, methods, rates, same_with_still) -%}
+<dialog id="check-methods" class="confirm" aria-labelledby="check-methods-title"
+        data-form="{{ form }}" data-rates='{{ rates|tojson }}' data-same-share="{{ same_with_still }}">
+  <h2 id="check-methods-title">Check Series</h2>
+  <fieldset class="methods">
+    <legend class="vh">Methods</legend>
+    {% for m in methods %}<label class="checkbox"><input type="checkbox" name="method" value="{{ m.method }}" form="{{ form }}"{% if m.ticked %} checked{% endif %}> {{ m.label }}</label>
+    {% endfor %}
+  </fieldset>
+  <p class="estimate"><span class="hint">Estimate</span> <strong data-estimate>&mdash;</strong> <span class="hint" data-files></span></p>
+  <div class="actions">
+    <button type="submit" form="{{ form }}" name="picked" value="1" data-check-go><svg class="i"><use href="#i-check"></use></svg>Check</button>
+    <form method="dialog"><button type="submit" class="secondary" autofocus>Cancel</button></form>
+  </div>
+</dialog>
+<script>
+(function () {
+  var dialog = document.getElementById("check-methods");
+  var form = document.getElementById(dialog.getAttribute("data-form"));
+  if (!form || !dialog.showModal) return;
+  var rates = JSON.parse(dialog.getAttribute("data-rates"));
+  var share = parseFloat(dialog.getAttribute("data-same-share"));
+  var boxes = [].slice.call(dialog.querySelectorAll("input[name=method]"));
+  var go = dialog.querySelector("[data-check-go]");
+  var shown = dialog.querySelector("[data-estimate]");
+  var count = dialog.querySelector("[data-files]");
+  function files() {
+    var select = form.querySelector("select");
+    var picked = select && select.options[select.selectedIndex];
+    return picked ? parseInt(picked.getAttribute("data-files") || "0", 10) : 0;
+  }
+  function said(seconds) {
+    if (seconds < 60) return "Under 1 m";
+    var minutes = Math.round(seconds / 60);
+    var hours = Math.floor(minutes / 60);
+    return hours ? hours + " h " + (minutes % 60) + " m" : minutes + " m";
+  }
+  function update() {
+    var on = {};
+    boxes.forEach(function (b) { on[b.value] = b.checked; });
+    var each = 0;
+    boxes.forEach(function (b) {
+      if (!b.checked) return;
+      each += b.value === "same" && on.still ? rates.still * share : rates[b.value];
+    });
+    var n = files();
+    go.disabled = !boxes.some(function (b) { return b.checked; });
+    shown.textContent = go.disabled ? "\u2014" : said(n * (each + rates.base));
+    count.textContent = n + (n === 1 ? " file" : " files");
+  }
+  boxes.forEach(function (b) { b.addEventListener("change", update); });
+  form.addEventListener("submit", function (event) {
+    // the form's own button opens the dialog; the dialog's posts
+    if (event.submitter && event.submitter.hasAttribute("data-check-go")) return;
+    if (event.submitter && event.submitter.getAttribute("formmethod") === "get") return;
+    event.preventDefault();
+    update();
+    dialog.showModal();
+  });
+})();
+</script>
+{%- endmacro %}

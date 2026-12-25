@@ -1,0 +1,70 @@
+{#- The add-from-sources list: what matches the filter, one page of it, and the
+    pager under it.
+
+    Its own file because the live filter fetches it back on its own (see
+    /manage/rows and base.html's filter script): typing has to reach a row that
+    would otherwise be on page six, so the filter is the server's, and what
+    comes back is this fragment rather than JSON the browser would have to know
+    how to draw. One rendering path for both, so a row cannot gain a link or lose
+    a button depending on how it arrived.
+
+    Everything outside it — the heading, its count, the filter field — stays on
+    the page and is left alone by the swap. The heading counts the whole
+    worklist; this counts the matches.
+
+    Rows are drawn by the shared macro, not one of this file's own: the page
+    draws the same row, and two copies of a row is two rows that drift. -#}
+{% from "_manage_macros.html" import addable_cells with context %}
+
+{#- The count is here rather than beside the field so that it is replaced with
+    the rows it describes. Only under a query: "725 match" with an empty field
+    is the heading again, in smaller type. -#}
+{% if q %}<p class="hint" id="matches" role="status">{{ addable_total }} match &ldquo;{{ q }}&rdquo;.</p>{% endif %}
+
+{% if listed %}
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Source</th><th>Show</th><th>TVDB</th><th><span class="vh">Actions</span></th></tr></thead>
+    <tbody>
+    {% for row in listed %}<tr>{{ addable_cells(row) }}</tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {#- A control that does not apply is left out rather than drawn disabled: the
+      platform has no disabled anchor, and two adjacent links to one page are
+      worse than one — "First" on page 2 and "Last" on the second to last are
+      the neighbouring control wearing a different word. "Page N of M" always
+      renders, so the reader always knows where they are.
+
+      Every one of them carries the search and the sort, because each is a
+      fresh GET that rebuilds the whole page — a Next that dropped ?q= would
+      answer a filtered page 1 with rows 101-200 of the unfiltered catalogue.
+      And each lands on the table's own heading: this control sits under a
+      hundred rows, and without the fragment pressing it put the reader back
+      at the top of the page.
+
+      Links to /manage even when this fragment was fetched from /manage/rows,
+      because they are ordinary navigations and that route serves no page. -#}
+  {%- if pages > 1 %}
+  <nav class="pages" aria-label="Pages of Add from Sources">
+    {%- if page > 2 %}
+    <a class="btn small secondary" href="{{ url_for('manage', page=None, q=q_arg, sort=sort_arg, dir=dir_arg, _anchor='add') }}">First</a>
+    {%- endif %}
+    {%- if page > 1 %}
+    <a class="btn small secondary" href="{{ url_for('manage', page=(page - 1) if page > 2 else None, q=q_arg, sort=sort_arg, dir=dir_arg, _anchor='add') }}">Previous</a>
+    {%- endif %}
+    <span class="hint">Page {{ page }} of {{ pages }}</span>
+    {%- if page < pages %}
+    <a class="btn small secondary" href="{{ url_for('manage', page=page + 1, q=q_arg, sort=sort_arg, dir=dir_arg, _anchor='add') }}">Next</a>
+    {%- endif %}
+    {%- if page < pages - 1 %}
+    <a class="btn small secondary" href="{{ url_for('manage', page=pages, q=q_arg, sort=sort_arg, dir=dir_arg, _anchor='add') }}">Last</a>
+    {%- endif %}
+  </nav>
+  {%- endif %}
+{% elif q or not unresolved_total %}
+<div class="empty">
+  <strong>{% if q %}Nothing matches &ldquo;{{ q }}&rdquo;.{% else %}Nothing to add.{% endif %}</strong>
+  See <code>reefarr scan --all</code>.
+</div>
+{% endif %}
