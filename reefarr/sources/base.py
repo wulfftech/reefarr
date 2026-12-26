@@ -732,6 +732,12 @@ class Source:
     # listing can come back shorter than its catalogue_limit. None: what it returned.
     listed_raw: int | None = None
 
+    # Why the last enumerate() came back empty, in a few words for a row, where what it
+    # got couldn't be read rather than held nothing. "" where it was read. The runner
+    # reports the series' episodes as failed then, and not as "no source has it": nobody
+    # looked.
+    unread: str = ""
+
     def enumerate(self, limit: int) -> list[Candidate]:
         raise NotImplementedError
 

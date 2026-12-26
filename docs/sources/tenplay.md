@@ -5,7 +5,7 @@ isn't logged in.
 
 ```yaml
 - type: tenplay
-  show: the-loud-house        # the slug after 10.com.au/, or paste the address
+  show: the-loud-house        # the slug after 10.com.au/show/, or paste the address
   catalogue_limit: 200
   # segments: true            # pin whether the show is in segments (see below)
   # split_at_break: true      # one file per story, cut at the middle ad break (see below)
@@ -15,7 +15,9 @@ isn't logged in.
 The listing is public. A show's seasons come off its web page and its episodes off 10's own JSON,
 so checking and matching a show cost no login. The series form offers the type once a 10 login is
 set on **Settings**, and downloads use it. The season list comes off the web page, which is the
-part a 10 redesign breaks.
+part a 10 redesign breaks, and one did in December 2026. When the page has no season list this can
+read, or a season doesn't list, or none of the episodes the page counts can be read, the log says
+which.
 
 ## What a 10 episode calls itself
 
@@ -119,7 +121,8 @@ manual_grab:
 With it on, an address that is exactly a 10 episode's gets the 10 login at each of the three points
 that touch it: the page's look-up, the fetch loop's download of it with the download queue off, and
 the queue's download of it with the queue on. An episode's address is the one 10's own episode pages
-have, `https://10.com.au/<show>/episodes/<season>/<episode>/tpv` and six digits and five letters,
+have, `https://10.com.au/show/<show>/<season>/episodes/video/tpv` and six digits and five letters, or
+the one they had before December 2026, `https://10.com.au/<show>/episodes/<season>/<episode>/tpv…`,
 with the host `10.com.au`, `www.10.com.au`, `10play.com.au` or `www.10play.com.au`. The whole
 address is checked, and anything else gets no login, as it always did: `http://`, a port, a login
 in front of the host, a trailing dot, capitals, percent-encoding, a query or a fragment (so a

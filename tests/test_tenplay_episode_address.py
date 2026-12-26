@@ -35,7 +35,11 @@ GOOD = [
     "https://10.com.au/neighbours/episodes/season-42/episode-9107/tpv240902nzqyp",
     "https://10.com.au/have-you-been-paying-attention/episodes/2026/"
     "have-you-been-paying-attention-2026-ep-7/tpv260303abcde",
+    # the shape 10's own pages have had since December 2026
+    "https://10.com.au/show/have-you-been-paying-attention/2026/episodes/video/tpv260720wzrvj",
+    "https://www.10.com.au/show/the-loud-house/season-1/episodes/video/tpv220616upbok",
 ]
+NEW = "https://10.com.au/show/the-loud-house/season-1/episodes/video/tpv220616upbok"
 
 HOSTILE = {
     # lookalike hosts, subdomains, and 10's name somewhere other than the host
@@ -113,6 +117,15 @@ HOSTILE = {
     "id-alone": "https://10.com.au/tpv220616upbok",
     "article-id": "https://10.com.au/the-loud-house/episodes/season-1/ep-1/tpa220616upbok",
     "short-id": "https://10.com.au/the-loud-house/episodes/season-1/ep-1/tpv22061upbok",
+    "new-show-page": "https://10.com.au/show/the-loud-house",
+    "new-extra": "https://10.com.au/show/the-loud-house/extras/video/tpv220616upbok",
+    "new-news-clip": "https://10.com.au/news/10s-late-news/video/tpv261218lbsjh",
+    "new-lookalike": "https://10.com.au.evil.example/show/the-loud-house/season-1/episodes/video/tpv220616upbok",
+    "new-query": NEW + "?autoplay=1",
+    "new-trailing-slash": NEW + "/",
+    "new-http": NEW.replace("https", "http", 1),
+    "new-dot-segment": "https://10.com.au/show/../season-1/episodes/video/tpv220616upbok",
+    "new-other-first-word": "https://10.com.au/shows/the-loud-house/season-1/episodes/video/tpv220616upbok",
     "trailing-slash": EP + "/",
     "trailing-letter": EP + "x",
     "trailing-segment": EP + "/evil",
@@ -174,11 +187,11 @@ def test_every_address_it_takes_is_10s_by_every_other_rule(url):
 @pytest.mark.parametrize("recording", [
     "tenplay_the_loud_house_2026_10_08.json", "tenplay_neighbours_2026_10_08.json",
     "tenplay_masterchef_2026_10_08.json", "tenplay_paw_patrol_2026_10_08.json",
-    "tenplay_hybpa_2026_10_08.json",
+    "tenplay_hybpa_2026_10_08.json", "tenplay_hybpa_2026_12_27.json", "tenplay_the_loud_house_2026_12_27.json",
 ])
 def test_every_episode_the_listing_builds_is_one(recording):
-    """The addresses this source's own listing makes, off 10's pages as they were on
-    2026-10-08: an episode copied out of 10's site has the same shape."""
+    """The addresses this source's own listing makes, off what 10 answered on
+    2026-10-08 and, rebuilt, on 2026-12-27: 10's JSON kept the shape they had."""
     urls = {c.url for c in replaying(recording).enumerate(10_000)}
 
     assert urls

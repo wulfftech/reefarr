@@ -33,6 +33,8 @@ from reefarr.config import ManualGrabSpec
 from reefarr.sources import base
 
 EP = "https://10.com.au/the-loud-house/episodes/season-1/the-loud-house-s1-ep-1/tpv220616upbok"
+# the address the same page has had since 10 rebuilt its site in December 2026
+NEW_EP = "https://10.com.au/show/the-loud-house/season-1/episodes/video/tpv220616upbok"
 USER = "viewer@example.com"
 PASSWORD = "correct horse battery staple"
 
@@ -105,10 +107,11 @@ def _logged_in(opts: dict) -> bool:
 # ── the child ──────────────────────────────────────────────────────────────
 
 
-def test_a_10_episode_is_probed_once_with_the_login_locked_to_10s_extractor(login, ydl):
+@pytest.mark.parametrize("url", [EP, NEW_EP])
+def test_a_10_episode_is_probed_once_with_the_login_locked_to_10s_extractor(login, ydl, url):
     path, _ = login
 
-    answer = manualgrab.answer_probe(EP, 10, credentials_file=str(path))
+    answer = manualgrab.answer_probe(url, 10, credentials_file=str(path))
 
     [opts] = ydl.built
     assert (opts["username"], opts["password"]) == (USER, PASSWORD)
@@ -287,13 +290,14 @@ def _switch(config_path, on: bool, credentials_file):
     return cfg
 
 
-def test_with_the_switch_on_the_child_is_told_where_the_login_is(web_client, sent, login):
+@pytest.mark.parametrize("url", [EP, NEW_EP])
+def test_with_the_switch_on_the_child_is_told_where_the_login_is(web_client, sent, login, url):
     client, config_path, _ = web_client
     path, looked_up = login
     _loud_house()
     _switch(config_path, True, path)
 
-    resp = client.post("/grab/look", data={"url": EP})
+    resp = client.post("/grab/look", data={"url": url})
     body = resp.get_data(as_text=True)
 
     assert resp.status_code == 200, body

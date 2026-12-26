@@ -84,6 +84,9 @@ def source(answers: dict, show="show", logged_in=False) -> TenplaySource:
     "https://10.com.au/the-loud-house/episodes/season-1",
     "https://10.com.au/the-loud-house/episodes/season-1/the-loud-house-s1-ep-1/tpv220616upbok",
     "https://www.10play.com.au/the-loud-house?utm_source=x",
+    "https://10.com.au/show/the-loud-house",
+    "https://10.com.au/show/the-loud-house/season-1/episodes/video/tpv220616upbok",
+    "https://10.com.au/news/the-loud-house",
     "HTTPS://10.COM.AU/The-Loud-House",
 ])
 def test_a_slug_is_found_in_whatever_was_pasted(given):
@@ -475,7 +478,7 @@ def test_a_page_10_has_changed_lists_nothing_and_says_so(html, caplog):
     JSON, so it is what a redesign breaks: said, so it isn't a mystery."""
     with caplog.at_level(logging.WARNING, logger="reefarr.sources.tenplay"):
         assert source({"/show": html}).enumerate(40) == []
-    assert "showPageData" in caplog.text
+    assert "no season list" in caplog.text
 
 
 @pytest.mark.parametrize("answer", [

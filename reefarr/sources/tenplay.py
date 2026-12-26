@@ -5,7 +5,7 @@ point: playback answers 403 to anybody not logged in. Two halves, the same as
 CuriosityStream:
 
 * the **listing** is public and needs no login. The show's page carries its
-  seasons, and each season's episodes come off 10's own JSON. So checking a
+  seasons (_tab_seasons), and each season's episodes come off 10's own JSON. So checking a
   show on the series form and matching its episodes spend no login (the form
   offers the type once one is set, as for CuriosityStream).
 * **probing and downloading** go through yt-dlp's `10play` extractor, which
@@ -80,13 +80,24 @@ SITE = "https://10.com.au"
 # request made with it
 _HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
                           "(KHTML, like Gecko) Chrome/140.0 Safari/537.36"}
-# the show page's own state, an object literal in an inline script
+# Where a show's page has its seasons. Since December 2026 the site is a Next.js
+# app: its state is one long text, handed over in pieces by inline scripts, and in it
+# `tabSeasons` holds the page's tabs ("episodes", "extras") with each one's
+# `seasonOptions`: a slug, which 10's JSON is asked with, and how many episodes it has.
+_FLIGHT = "self.__next_f.push("
+_TABS = '"tabSeasons":'
+# what the page calls its show, in its description for search engines
+_LINKED_DATA = re.compile(r'<script[^>]*type="application/ld\+json"[^>]*>(.*?)</script>', re.S)
+# and before that: the show page's own state, an object literal in an inline script
 _PAGE_DATA = "const showPageData = "
 
 # A show's slug, as it is in its address. Held to this before it is put in a
 # path at all, so nothing pasted can walk the path somewhere else.
 _SLUG = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,98}[a-z0-9])?")
-_SHOW_URL = re.compile(r"^https?://(?:www\.)?10(?:play)?\.com\.au/([a-z0-9-]+)(?:[/?#]|$)", re.I)
+# 10's own addresses have /show/ (or /news/, /movie/) in front of the slug since
+# December 2026, and none before it. It still redirects the bare slug to whichever it is
+_SHOW_URL = re.compile(r"^https?://(?:www\.)?10(?:play)?\.com\.au/(?:(?:show|news|movie)/(?=[a-z0-9]))?"
+                       r"([a-z0-9-]+)(?:[/?#]|$)", re.I)
 # a season's slug: "season-13", "season-2026", or a bare "2026"
 _SEASON_SLUG = re.compile(r"[a-z0-9-]{1,40}")
 _VIDEO_ID = re.compile(r"tpv\d{6}[a-z]{5}")
@@ -155,7 +166,10 @@ EPISODE_HOSTS = frozenset({"10.com.au", "www.10.com.au", "10play.com.au", "www.1
 # this source's listing builds every candidate's address from. [0-9], not \d,
 # because \d takes every script's digits. Nothing after the id: no slash, no
 # second id, no dot segment (the alphabet has no dot).
-_EPISODE_PATH = re.compile(r"/[a-z0-9-]+/episodes/[a-z0-9-]+/[a-z0-9-]+/tpv[0-9]{6}[a-z]{5}")
+# Two shapes: the one 10's JSON still gives, which 10 redirects, and the one its
+# pages have since December 2026, /show/<show>/<season>/episodes/video/<id>.
+_EPISODE_PATH = re.compile(r"/(?:[a-z0-9-]+/episodes/[a-z0-9-]+/[a-z0-9-]+"
+                           r"|show/[a-z0-9-]+/[a-z0-9-]+/episodes/video)/tpv[0-9]{6}[a-z]{5}")
 
 
 def episode_address(url) -> bool:
@@ -277,6 +291,54 @@ def _same_episode(one: _Card, other: _Card) -> bool:
             and (one.duration is None or other.duration is None or one.duration == other.duration))
 
 
+def _json_at(text: str, at: int):
+    """The JSON value that starts at `at`, or None where there isn't one. What follows
+    it is not looked at. RecursionError is "[[[[..." nested too deep to decode, which
+    isn't a ValueError."""
+    try:
+        return json.JSONDecoder().raw_decode(text, at)[0]
+    except (ValueError, RecursionError):
+        return None
+
+
+def _after(text: str, mark: str):
+    """The JSON value after each `mark` in `text`."""
+    at = text.find(mark)
+    while at >= 0:
+        yield _json_at(text, at + len(mark))
+        at = text.find(mark, at + len(mark))
+
+
+def _tab_seasons(html: str) -> list[dict] | None:
+    """A Next.js show page's seasons, each {"slug", "episodeCount"}, [] for a page
+    that says it has none (a film's), or None where the page doesn't say."""
+    pieces = [p[1] for p in _after(html, _FLIGHT)
+              if isinstance(p, list) and len(p) > 1 and isinstance(p[1], str)]
+    # the page's state names the same tabs more than once, and one of those can be a
+    # reference to another ("$8b:props...") in place of the thing itself
+    for tabs in _after("".join(pieces), _TABS):
+        if not isinstance(tabs, dict):
+            continue
+        if "episodes" not in tabs:
+            return []
+        episodes = tabs["episodes"]
+        options = episodes.get("seasonOptions") if isinstance(episodes, dict) else None
+        if isinstance(options, list):
+            return _rows(options)
+    return None
+
+
+def _linked_title(html: str) -> str | None:
+    """The show's name, from the page's description of itself for search engines."""
+    for found in _LINKED_DATA.finditer(html):
+        about = _json_at(found.group(1).strip(), 0)
+        if isinstance(about, dict) and about.get("@type") in ("TVSeries", "Movie"):
+            name = about.get("name")
+            if isinstance(name, str) and name.strip():
+                return name.strip()
+    return None
+
+
 def _rows(value) -> list[dict]:
     """The objects in what should be a list of them: nothing, where it isn't one."""
     return [v for v in value if isinstance(v, dict)] if isinstance(value, list) else []
@@ -392,28 +454,27 @@ class TenplaySource(Source):
             return None
 
     def _page(self) -> tuple[bool, dict | None]:
-        """(whether the show's page loaded, its own state, showPageData). A slug
-        that is no show is a 404 from 10, so a page that loads is a show, and
-        one whose state this can't read is a page 10 has changed."""
+        """(whether the show's page loaded, what it says of the show). The second is
+        {"show": {"title"}, "seasonList": [{"slug", "episodeCount"}]}, the shape the
+        page's own state had when this was written, whichever way the page says it
+        now, or None. A slug that is no show is a 404 from 10, so a page that loads is
+        a show, and one whose seasons this can't read is a page 10 has changed."""
         if not _SLUG.fullmatch(self.show):
             return False, None
         html = self._get(f"/{self.show}", text=True)
         if not isinstance(html, str):
             return False, None
-        at = html.find(_PAGE_DATA)
-        try:
-            data = json.JSONDecoder().raw_decode(html, at + len(_PAGE_DATA))[0] if at >= 0 else None
-        except (ValueError, RecursionError):
-            # RecursionError for "[[[[..." nested too deep to decode, which isn't
-            # a ValueError
-            data = None
-        if not isinstance(data, dict):
-            # the one part of this source read off a web page rather than 10's
-            # JSON, so the part a redesign breaks: said, so it isn't a mystery
-            log.warning("10 %s: the show page carries no showPageData this source can read; "
-                        "10 may have changed the page", self.show)
-            return True, None
-        return True, data
+        seasons = _tab_seasons(html)
+        if seasons is not None:
+            return True, {"show": {"title": _linked_title(html)}, "seasonList": seasons}
+        data = next(_after(html, _PAGE_DATA), None)
+        if isinstance(data, dict) and isinstance(data.get("seasonList"), list):
+            return True, data
+        # the one part of this source read off a web page rather than 10's
+        # JSON, so the part a redesign breaks: said, so it isn't a mystery
+        log.warning("10 %s: the show page has no season list this source can read; "
+                    "10 may have changed the page", self.show)
+        return True, None
 
     @staticmethod
     def _title(page: dict) -> str | None:
@@ -424,8 +485,14 @@ class TenplaySource(Source):
     @staticmethod
     def _seasons(page: dict) -> list[str]:
         rows = page.get("seasonList")
-        slugs = [row.get("slug") for row in rows if isinstance(row, dict)] if isinstance(rows, list) else []
+        slugs = [row.get("slug") for row in _rows(rows)]
         return list(dict.fromkeys(s for s in slugs if isinstance(s, str) and _SEASON_SLUG.fullmatch(s)))
+
+    @staticmethod
+    def _stated_count(page: dict) -> int:
+        """How many episodes the page says its seasons have, 0 where it doesn't say."""
+        counts = [row.get("episodeCount") for row in _rows(page.get("seasonList"))]
+        return sum(n for n in counts if isinstance(n, int) and not isinstance(n, bool) and n > 0)
 
     def _season_rows(self, season: str) -> list[dict] | None:
         """Every card a season's carousels hold, the rest of each carousel's
@@ -580,19 +647,28 @@ class TenplaySource(Source):
         return out
 
     def enumerate(self, limit: int) -> list[Candidate]:
-        self.short = False
-        _loaded, page = self._page()
+        self.short, self.unread = False, ""
+        loaded, page = self._page()
         if page is None:
+            self.unread = ("10 may have changed its site: the show page has no season list" if loaded
+                           else "the show page didn't load")
             return []
         if not self._seasons(page):
-            log.warning("10 %s: the show page lists no seasons (showPageData has no seasonList "
-                        "this source can read)", self.show)
+            log.warning("10 %s: the show page lists no seasons", self.show)
+            if self._stated_count(page):
+                self.unread = "10 may have changed its site: no season has an address"
             return []
         cards = self._cards(page)
         if cards is None:
             log.warning("10 %s: a season didn't list whole, so none of the show is used this run",
                         self.show)
-            self.short = True
+            self.short, self.unread = True, "a season didn't list"
+            return []
+        stated = self._stated_count(page)
+        if not cards and stated:
+            log.warning("10 %s: the show page says %d episode(s) and its seasons gave none this source "
+                        "can read; 10 may have changed its listing", self.show, stated)
+            self.unread = f"10 may have changed its site: none of {stated} episodes could be read"
             return []
         return self._candidates(cards)[:limit]
 
@@ -627,6 +703,9 @@ class TenplaySource(Source):
             return Verdict(ok=True, usable=False, show_title=title,
                            summary=(f"10: {called!r} is a real show, but one of its seasons didn't "
                                     "list just now, so none of it could be checked. Try again"))
+        if not candidates and self.unread:
+            return Verdict(ok=True, usable=False, show_title=title,
+                           summary=f"10: {called!r} is a real show, but couldn't be listed: {self.unread}")
         if not candidates:
             return Verdict(ok=True, usable=False, show_title=title,
                            summary=f"10: {called!r} is a real show, but lists no episodes right now")

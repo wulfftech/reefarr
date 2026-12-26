@@ -1,0 +1,684 @@
+{
+ "recorded": "2026-12-27",
+ "show": "the-loud-house",
+ "responses": [
+  {
+   "path": "/the-loud-house",
+   "params": null,
+   "text": true,
+   "body": "<!DOCTYPE html><html><body><script id=\"content-1\" type=\"application/ld+json\">{\"@context\": \"https://schema.org\", \"@type\": \"TVSeries\", \"name\": \"The Loud House\", \"url\": \"https://10.com.au/show/the-loud-house\"}</script><script>self.__next_f.push([1, \"1:{\\\"props\\\":{\\\"tabSeasons\\\":{\\\"episodes\\\":{\\\"seasonOptions\\\":[{\\\"slug\\\":\\\"season-1\\\",\\\"label\\\":\\\"Season 1\\\",\\\"episodeCount\\\":26,\\\"urlCode\\\":\\\"ss200915rsilx\\\"},{\\\"slug\\\":\\\"season-2\\\",\\\"label\\\":\\\"Season 2\\\",\\\"episodeCount\\\":26,\\\"urlCode\\\":\\\"ss200915mqskw\\\"},{\\\"slug\\\":\\\"season-7\\\",\\\"label\\\":\\\"Season 7\\\",\\\"episodeCount\"])</script><script>self.__next_f.push([1, \"\\\":2,\\\"urlCode\\\":\\\"ss240917edbuw\\\"},{\\\"slug\\\":\\\"season-8\\\",\\\"label\\\":\\\"Season 8\\\",\\\"episodeCount\\\":7,\\\"urlCode\\\":\\\"ss250507pseka\\\"}],\\\"pagination\\\":{\\\"pageNumber\\\":1,\\\"pageSize\\\":20,\\\"hasMore\\\":true,\\\"totalResults\\\":26,\\\"pageItemCount\\\":20,\\\"totalPages\\\":2},\\\"activeSeasonSlug\\\":\\\"season-1\\\",\\\"seasons\\\":[]}}}}\\n\"])</script></body></html>"
+  },
+  {
+   "path": "/api/shows/the-loud-house/episodes/season-1",
+   "params": null,
+   "text": false,
+   "body": {
+    "content": [
+     {
+      "components": [
+       {
+        "title": "Episodes",
+        "hasMore": true,
+        "loadMoreUrl": "/api/carousel/992166?seasonId=992169",
+        "slides": [
+         {
+          "contentType": "video",
+          "cardLink": "/the-loud-house/episodes/season-1/the-loud-house-s1-ep-1/tpv220616upbok",
+          "cardTitle": "S1 Ep. 1 - Left In The Dark / Get The Message",
+          "datePublished": "2026-07-31T14:01:01",
+          "videoDuration": "22 mins",
+          "urlCode": "tpv220616upbok",
+          "id": 1156594
+         },
+         {
+          "contentType": "video",
+          "cardLink": "/the-loud-house/episodes/season-1/the-loud-house-s1-ep-2/tpv220619ioupm",
+          "cardTitle": "S1 Ep. 2 - Heavy Meddle / Making The Case",
+          "datePublished": "2026-07-31T14:01:02",
+          "videoDuration": "22 mins",
+          "urlCode": "tpv220619ioupm",
+          "id": 1157313
+         },
+         {
+          "contentType": "video",
+          "cardLink": "/the-loud-house/episodes/season-1/the-loud-house-s1-ep-3/tpv220620iazfe",
+          "cardTitle": "S1 Ep. 3 - Along Came A Sister / Chore And Peace",
+          "datePublished": "2026-07-31T14:01:03",
+          "videoDuration": "22 mins",
+          "urlCode": "tpv220620iazfe",
+          "id": 1157649
+         },
+         {
+          "contentType": "video",
+          "cardLink": "/the-loud-house/episodes/season-1/the-loud-house-s1-ep-4/tpv220622whlpo",
+          "cardTitle": "S1 Ep. 4 - Project Loud House / In Tents Debate",
+          "datePublished": "2026-07-31T14:01:04",
+          "videoDuration": "22 mins",
+          "urlCode": "tpv220622whlpo",
+          "id": 1158162
+         },
+         {
+          "contentType": "video",
+          "cardLink": "/the-loud-house/episodes/season-1/the-loud-house-s1-ep-5/tpv220622aspzq",
+          "cardTitle": "S1 Ep. 5 - The Sweet Spot / A Tale Of Two Tables",
+          "datePublished": "2026-07-31T14:01:05",
+          "videoDuration": "22 mins",
+          "urlCode": "tpv220622aspzq",
+          "id": 1158281
+         },
+         {
+          "contentType": "video",
+          "cardLink": "/the-loud-house/episodes/season-1/the-loud-house-s1-ep-6/tpv220623mokug",
+          "cardTitle": "S1 Ep. 6 - Driving Miss Hazy / No Guts, No Glori",
+          "datePublished": "2026-07-31T14:01:06",
+          "videoDuration": "22 mins",
+          "urlCode": "tpv220623mokug",
+          "id": 1158731
+         },
+         {
+          "contentType": "video",
+          "cardLink": "/the-loud-house/episodes/season-1/the-loud-house-s1-ep-7/tpv220627uhrtn",
+          "cardTitle": "S1 Ep. 7 - Picture Perfect / Undie Pressure",
+          "datePublished": "2026-07-31T14:01:07",
+          "videoDuration": "22 mins",
+          "urlCode": "tpv220627uhrtn",
+          "id": 1159416
+         },
+         {
+          "contentType": "video",
+          "cardLink": "/the-loud-house/episodes/season-1/the-loud-house-s1-ep-8/tpv220627qxbki",
+          "cardTitle": "S1 Ep. 8 - Linc Or Swim / Changing The Baby",
+          "datePublished": "2026-07-31T14:01:08",
+          "videoDuration": "22 mins",
+          "urlCode": "tpv220627qxbki",
+          "id": 1159658
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "path": "/api/carousel/992166?seasonId=992169",
+   "params": {
+    "skipIds[]": [
+     1156594,
+     1157313,
+     1157649,
+     1158162,
+     1158281,
+     1158731,
+     1159416,
+     1159658
+    ]
+   },
+   "text": false,
+   "body": {
+    "items": [
+     {
+      "contentType": "video",
+      "cardLink": "/the-loud-house/episodes/season-1/the-loud-house-s1-ep-9/tpv220628qxjvc",
+      "cardTitle": "S1 Ep. 9 - Sound Of Silence / Space Invader",
+      "datePublished": "2026-07-31T14:01:09",
+      "videoDuration": "22 mins",
+      "urlCode": "tpv220628qxjvc",
+      "id": 1160071
+     },
+     {
+      "contentType": "video",
+      "cardLink": "/the-loud-house/episodes/season-1/the-loud-house-s1-ep-10/tpv220630sagzm",
+      "cardTitle": "S1 Ep. 10 - Hand Me Downer / Sleuth Or Consequences",
+      "datePublished": "2026-07-31T14:01:10",
+      "videoDuration": "23 mins",
+      "urlCode": "tpv220630sagzm",
+      "id": 1160696
+     },
+     {
+      "contentType": "video",
+      "cardLink": "/the-loud-house/episodes/season-1/the-loud-house-s1-ep-11/tpv220701mrpvz",
+      "cardTitle": "S1 Ep. 11 - For Bros About To Rock / It's A Loud, Loud, Loud, Loud House",
+      "datePublished": "2026-07-31T14:01:11",
+      "videoDuration": "22 mins",
+      "urlCode": "tpv220701mrpvz",
+      "id": 1161299
+     },
+     {
+      "contentType": "video",
+      "cardLink": "/the-loud-house/episodes/season-1/the-loud-house-s1-ep-12/tpv220703lrhow",
+      "cardTitle": "S1 Ep. 12 - Overnight Success / Ties That Bind",
+      "datePublished": "2026-07-31T14:01:12",
+      "videoDuration": "22 mins",
+      "urlCode": "tpv220703lrhow",
+      "id": 1161636
+     },
+     {
+      "contentType": "video",
+      "cardLink": "/the-loud-house/episodes/season-1/the-loud-house-s1-ep-13/tpv220705tlrjw",
+      "cardTitle": "S1 Ep. 13 - The Butterfly Effect / The Green House",
+      "datePublished": "2026-07-31T14:01:13",
+      "videoDuration": "22 mins",
+      "urlCode": "tpv220705tlrjw",
+      "id": 1161982
+     },
+     {
+      "contentType": "video",
+      "cardLink": "/the-loud-house/episodes/season-1/the-loud-house-s1-ep-14/tpv220705tudfa",
+      "cardTitle": "S1 Ep. 14 - House Music / A Novel Idea",
+      "datePublished": "2026-07-31T14:01:14",
+      "videoDuration": "22 mins",
+      "urlCode": "tpv220705tudfa",
+      "id": 1162168
+     },
+     {
+      "contentType": "video",
+      "cardLink": "/the-loud-house/episodes/season-1/the-loud-house-s1-ep-15/tpv220706gkeuj",
+      "cardTitle": "S1 Ep. 15 - Toads And Tiaras / Two Boys And A Baby",
+      "datePublished": "2026-07-31T14:01:15",
+      "videoDuration": "22 mins",
+      "urlCode": "tpv220706gkeuj",
+      "id": 1162367
+     },
+     {
+      "contentType": "video",
+      "cardLink": "/the-loud-house/episodes/season-1/the-loud-house-s1-ep-16/tpv220707xkvdi",
+      "cardTitle": "S1 Ep. 16 - Cover Girls / Save The Date",
+      "datePublished": "2026-07-31T14:01:16",
+      "videoDuration": "22 mins",
+      "urlCode": "tpv220707xkvdi",
+      "id": 1162770
+     },
+     {
+      "contentType": "video",
+      "cardLink": "/the-loud-house/episodes/season-1/the-loud-house-s1-ep-17/tpv220710kfhys",
+      "cardTitle": "S1 Ep. 17 - Attention Deficit / Out On A Limo",
+      "datePublished": "2026-07-31T14:01:17",
+      "videoDuration": "22 mins",
+      "urlCode": "tpv220710kfhys",
+      "id": 1163262
+     },
+     {
+      "contentType": "video",
+      "cardLink": "/the-loud-house/episodes/season-1/the-loud-house-s1-ep-18/tpv220711bjzgm",
+      "cardTitle": "S1 Ep. 18 - April Fool's Rules / Cereal Offender",
+      "datePublished": "2026-07-31T14:01:18",
+      "videoDuration": "22 mins",
+      "urlCode": "tpv220711bjzgm",
+      "id": 1163542
+     },
+     {
+      "contentType": "video",
+      "cardLink": "/the-loud-house/episodes/season-1/the-loud-house-s1-ep-19/tpv220712rvbyx",
+      "cardTitle": "S1 Ep. 19 - Lincoln Loud: Girl Guru / Come Sale Away",
+      "datePublished": "2026-07-31T14:01:19",
+      "videoDuration": "22 mins",
+      "urlCode": "tpv220712rvbyx",
+      "id": 1163818
+     },
+     {
+      "contentType": "video",
+      "cardLink": "/the-loud-house/episodes/season-1/the-loud-house-s1-ep-20/tpv220713ozdey",
+      "cardTitle": "S1 Ep. 20 - Roughin' IT / The Waiting Game",
+      "datePublished": "2026-07-31T14:01:20",
+      "videoDuration": "22 mins",
+      "urlCode": "tpv220713ozdey",
+      "id": 1164029
+     },
+     {
+      "contentType": "video",
+      "cardLink": "/the-loud-house/episodes/season-1/the-loud-house-s1-ep-21/tpv220715jtpwx",
+      "cardTitle": "S1 Ep. 21 - The Loudest Yard / Raw Deal",
+      "datePublished": "2026-07-31T14:01:21",
+      "videoDuration": "23 mins",
+      "urlCode": "tpv220715jtpwx",
+      "id": 1164475
+     },
+     {
+      "contentType": "video",
+      "cardLink": "/the-loud-house/episodes/season-1/the-loud-house-s1-ep-22/tpv220717imaju",
+      "cardTitle": "S1 Ep. 22 - Dance, Dance Resolution / A Fair To Remember",
+      "datePublished": "2026-07-31T14:01:22",
+      "videoDuration": "22 mins",
+      "urlCode": "tpv220717imaju",
+      "id": 1164756
+     },
+     {
+      "contentType": "video",
+      "cardLink": "/the-loud-house/episodes/season-1/the-loud-house-s1-ep-23/tpv220718zflpy",
+      "cardTitle": "S1 Ep. 23 - ONE Of The Boys / A Tattler's Tale",
+      "datePublished": "2026-07-31T14:01:23",
+      "videoDuration": "22 mins",
+      "urlCode": "tpv220718zflpy",
+      "id": 1164891
+     },
+     {
+      "contentType": "video",
+      "cardLink": "/the-loud-house/episodes/season-1/the-loud-house-s1-ep-24/tpv220718tfkux",
+      "cardTitle": "S1 Ep. 24 - Funny Business / Snow Bored",
+      "datePublished": "2026-07-31T14:01:24",
+      "videoDuration": "22 mins",
+      "urlCode": "tpv220718tfkux",
+      "id": 1165178
+     },
+     {
+      "contentType": "video",
+      "cardLink": "/the-loud-house/episodes/season-1/the-loud-house-s1-ep-25/tpv221031tdulv",
+      "cardTitle": "S1 Ep. 25 - The Price Of Admission / ONE Flu Over The Loud House",
+      "datePublished": "2026-07-31T14:01:25",
+      "videoDuration": "22 mins",
+      "urlCode": "tpv221031tdulv",
+      "id": 1192211
+     },
+     {
+      "contentType": "video",
+      "cardLink": "/the-loud-house/episodes/season-1/the-loud-house-s1-ep-26/tpv220721cyfeh",
+      "cardTitle": "S1 Ep. 26 - Study Muffin / Homespun",
+      "datePublished": "2026-07-31T14:01:26",
+      "videoDuration": "22 mins",
+      "urlCode": "tpv220721cyfeh",
+      "id": 1166001
+     }
+    ],
+    "hasMore": false
+   }
+  },
+  {
+   "path": "/api/shows/the-loud-house/episodes/season-2",
+   "params": null,
+   "text": false,
+   "body": {
+    "content": [
+     {
+      "components": [
+       {
+        "title": "Episodes",
+        "hasMore": true,
+        "loadMoreUrl": "/api/carousel/992166?seasonId=992170",
+        "slides": [
+         {
+          "contentType": "video",
+          "cardLink": "/the-loud-house/episodes/season-2/the-loud-house-s2-ep-1/tpv220724fbyiv",
+          "cardTitle": "S2 Ep. 1 - Intern For The Worse / The Old And The Restless",
+          "datePublished": "2026-07-31T14:02:01",
+          "videoDuration": "22 mins",
+          "urlCode": "tpv220724fbyiv",
+          "id": 1166542
+         },
+         {
+          "contentType": "video",
+          "cardLink": "/the-loud-house/episodes/season-2/the-loud-house-s2-ep-2/tpv220725tbvoe",
+          "cardTitle": "S2 Ep. 2 - 11 Louds A Leapin'",
+          "datePublished": "2026-07-31T14:02:02",
+          "videoDuration": "22 mins",
+          "urlCode": "tpv220725tbvoe",
+          "id": 1166937
+         },
+         {
+          "contentType": "video",
+          "cardLink": "/the-loud-house/episodes/season-2/the-loud-house-s2-ep-3/tpv220726ucbzh",
+          "cardTitle": "S2 Ep. 3 - Baby Steps / Brawl In The Family",
+          "datePublished": "2026-07-31T14:02:03",
+          "videoDuration": "22 mins",
+          "urlCode": "tpv220726ucbzh",
+          "id": 1167137
+         },
+         {
+          "contentType": "video",
+          "cardLink": "/the-loud-house/episodes/season-2/the-loud-house-s2-ep-4/tpv220727merco",
+          "cardTitle": "S2 Ep. 4 - Suite And Sour / Back In Black",
+          "datePublished": "2026-07-31T14:02:04",
+          "videoDuration": "22 mins",
+          "urlCode": "tpv220727merco",
+          "id": 1167526
+         },
+         {
+          "contentType": "video",
+          "cardLink": "/the-loud-house/episodes/season-2/the-loud-house-s2-ep-5/tpv220728halry",
+          "cardTitle": "S2 Ep. 5 - Lock 'n Loud / The Whole Picture",
+          "datePublished": "2026-07-31T14:02:05",
+          "videoDuration": "22 mins",
+          "urlCode": "tpv220728halry",
+          "id": 1167734
+         },
+         {
+          "contentType": "video",
+          "cardLink": "/the-loud-house/episodes/season-2/the-loud-house-s2-ep-6/tpv220731tspmk",
+          "cardTitle": "S2 Ep. 6 - Making The Grade / Vantastic Voyage",
+          "datePublished": "2026-07-31T14:02:06",
+          "videoDuration": "22 mins",
+          "urlCode": "tpv220731tspmk",
+          "id": 1168303
+         },
+         {
+          "contentType": "video",
+          "cardLink": "/the-loud-house/episodes/season-2/the-loud-house-s2-ep-7/tpv220801mtzis",
+          "cardTitle": "S2 Ep. 7 - No Such Luck / Frog Wild",
+          "datePublished": "2026-07-31T14:02:07",
+          "videoDuration": "22 mins",
+          "urlCode": "tpv220801mtzis",
+          "id": 1168655
+         },
+         {
+          "contentType": "video",
+          "cardLink": "/the-loud-house/episodes/season-2/the-loud-house-s2-ep-8/tpv220802kizys",
+          "cardTitle": "S2 Ep. 8 - Patching Things Up / Cheater By The Dozen",
+          "datePublished": "2026-07-31T14:02:08",
+          "videoDuration": "22 mins",
+          "urlCode": "tpv220802kizys",
+          "id": 1168744
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "path": "/api/carousel/992166?seasonId=992170",
+   "params": {
+    "skipIds[]": [
+     1166542,
+     1166937,
+     1167137,
+     1167526,
+     1167734,
+     1168303,
+     1168655,
+     1168744
+    ]
+   },
+   "text": false,
+   "body": {
+    "items": [
+     {
+      "contentType": "video",
+      "cardLink": "/the-loud-house/episodes/season-2/the-loud-house-s2-ep-9/tpv220802qtayw",
+      "cardTitle": "S2 Ep. 9 - Kick The Bucket List / Party Down",
+      "datePublished": "2026-07-31T14:02:09",
+      "videoDuration": "22 mins",
+      "urlCode": "tpv220802qtayw",
+      "id": 1169024
+     },
+     {
+      "contentType": "video",
+      "cardLink": "/the-loud-house/episodes/season-2/the-loud-house-s2-ep-10/tpv220805nrjgy",
+      "cardTitle": "S2 Ep. 10 - Fed Up / Shell Shock",
+      "datePublished": "2026-07-31T14:02:10",
+      "videoDuration": "22 mins",
+      "urlCode": "tpv220805nrjgy",
+      "id": 1169884
+     },
+     {
+      "contentType": "video",
+      "cardLink": "/the-loud-house/episodes/season-2/the-loud-house-s2-ep-11/tpv220807krpci",
+      "cardTitle": "S2 Ep. 11 - Pulp Friction / Pets Peeved",
+      "datePublished": "2026-07-31T14:02:11",
+      "videoDuration": "22 mins",
+      "urlCode": "tpv220807krpci",
+      "id": 1170284
+     },
+     {
+      "contentType": "video",
+      "cardLink": "/the-loud-house/episodes/season-2/the-loud-house-s2-ep-12/tpv220808wubro",
+      "cardTitle": "S2 Ep. 12 - Out Of The Picture / Room With A Feud",
+      "datePublished": "2026-07-31T14:02:12",
+      "videoDuration": "22 mins",
+      "urlCode": "tpv220808wubro",
+      "id": 1170506
+     },
+     {
+      "contentType": "video",
+      "cardLink": "/the-loud-house/episodes/season-2/the-loud-house-s2-ep-13/tpv220809qlore",
+      "cardTitle": "S2 Ep. 13 - Back Out There / Spell IT Out",
+      "datePublished": "2026-07-31T14:02:13",
+      "videoDuration": "22 mins",
+      "urlCode": "tpv220809qlore",
+      "id": 1170868
+     },
+     {
+      "contentType": "video",
+      "cardLink": "/the-loud-house/episodes/season-2/the-loud-house-s2-ep-14/tpv220810kbpjh",
+      "cardTitle": "S2 Ep. 14 - Relative Chaos",
+      "datePublished": "2026-07-31T14:02:14",
+      "videoDuration": "22 mins",
+      "urlCode": "tpv220810kbpjh",
+      "id": 1171200
+     },
+     {
+      "contentType": "video",
+      "cardLink": "/the-loud-house/episodes/season-2/the-loud-house-s2-ep-15/tpv220811olnfu",
+      "cardTitle": "S2 Ep. 15 - Potty Mouth / \"L\" Is For Love",
+      "datePublished": "2026-07-31T14:02:15",
+      "videoDuration": "22 mins",
+      "urlCode": "tpv220811olnfu",
+      "id": 1171395
+     },
+     {
+      "contentType": "video",
+      "cardLink": "/the-loud-house/episodes/season-2/the-loud-house-s2-ep-16/tpv220814nuqkt",
+      "cardTitle": "S2 Ep. 16 - Fool's Paradise / Job Insecurity",
+      "datePublished": "2026-07-31T14:02:16",
+      "videoDuration": "22 mins",
+      "urlCode": "tpv220814nuqkt",
+      "id": 1172022
+     },
+     {
+      "contentType": "video",
+      "cardLink": "/the-loud-house/episodes/season-2/the-loud-house-s2-ep-17/tpv220815swcod",
+      "cardTitle": "S2 Ep. 17 - Arggh! You For Real? / Garage Banned",
+      "datePublished": "2026-07-31T14:02:17",
+      "videoDuration": "22 mins",
+      "urlCode": "tpv220815swcod",
+      "id": 1172305
+     },
+     {
+      "contentType": "video",
+      "cardLink": "/the-loud-house/episodes/season-2/the-loud-house-s2-ep-18/tpv220815zmhny",
+      "cardTitle": "S2 Ep. 18 - Change Of Heart / Health Kicked",
+      "datePublished": "2026-07-31T14:02:18",
+      "videoDuration": "22 mins",
+      "urlCode": "tpv220815zmhny",
+      "id": 1172370
+     },
+     {
+      "contentType": "video",
+      "cardLink": "/the-loud-house/episodes/season-2/the-loud-house-s2-ep-19/tpv220816qvfom",
+      "cardTitle": "S2 Ep. 19 - Lynn-Er Take All / Future Tense",
+      "datePublished": "2026-07-31T14:02:19",
+      "videoDuration": "22 mins",
+      "urlCode": "tpv220816qvfom",
+      "id": 1172571
+     },
+     {
+      "contentType": "video",
+      "cardLink": "/the-loud-house/episodes/season-2/the-loud-house-s2-ep-20/tpv220819oyein",
+      "cardTitle": "S2 Ep. 20 - Yes Man / Friend Or Faux",
+      "datePublished": "2026-07-31T14:02:20",
+      "videoDuration": "22 mins",
+      "urlCode": "tpv220819oyein",
+      "id": 1173408
+     },
+     {
+      "contentType": "video",
+      "cardLink": "/the-loud-house/episodes/season-2/the-loud-house-s2-ep-21/tpv220821gaclr",
+      "cardTitle": "S2 Ep. 21 - No Laughing Matter / No Spoilers",
+      "datePublished": "2026-07-31T14:02:21",
+      "videoDuration": "22 mins",
+      "urlCode": "tpv220821gaclr",
+      "id": 1173728
+     },
+     {
+      "contentType": "video",
+      "cardLink": "/the-loud-house/episodes/season-2/the-loud-house-s2-ep-22/tpv220822falzh",
+      "cardTitle": "S2 Ep. 22 - Tricked!",
+      "datePublished": "2026-07-31T14:02:22",
+      "videoDuration": "22 mins",
+      "urlCode": "tpv220822falzh",
+      "id": 1173979
+     },
+     {
+      "contentType": "video",
+      "cardLink": "/the-loud-house/episodes/season-2/the-loud-house-s2-ep-23/tpv220822spbgy",
+      "cardTitle": "S2 Ep. 23 - Read Aloud / Not A Loud",
+      "datePublished": "2026-07-31T14:02:23",
+      "videoDuration": "22 mins",
+      "urlCode": "tpv220822spbgy",
+      "id": 1174269
+     },
+     {
+      "contentType": "video",
+      "cardLink": "/the-loud-house/episodes/season-2/the-loud-house-s2-ep-24/tpv220823embtz",
+      "cardTitle": "S2 Ep. 24 - Legends / Mall Of Duty",
+      "datePublished": "2026-07-31T14:02:24",
+      "videoDuration": "22 mins",
+      "urlCode": "tpv220823embtz",
+      "id": 1174687
+     },
+     {
+      "contentType": "video",
+      "cardLink": "/the-loud-house/episodes/season-2/the-loud-house-s2-ep-25/tpv220826uvrhc",
+      "cardTitle": "S2 Ep. 25 - The Crying Dame / Anti Social",
+      "datePublished": "2026-07-31T14:02:25",
+      "videoDuration": "22 mins",
+      "urlCode": "tpv220826uvrhc",
+      "id": 1175289
+     },
+     {
+      "contentType": "video",
+      "cardLink": "/the-loud-house/episodes/season-2/the-loud-house-s2-ep-26/tpv220828ezqco",
+      "cardTitle": "S2 Ep. 26 - Snow Way Out / Snow Way Down",
+      "datePublished": "2026-07-31T14:02:26",
+      "videoDuration": "22 mins",
+      "urlCode": "tpv220828ezqco",
+      "id": 1175556
+     }
+    ],
+    "hasMore": false
+   }
+  },
+  {
+   "path": "/api/shows/the-loud-house/episodes/season-7",
+   "params": null,
+   "text": false,
+   "body": {
+    "content": [
+     {
+      "components": [
+       {
+        "title": "Episodes",
+        "hasMore": false,
+        "loadMoreUrl": "/api/carousel/992166?seasonId=1339457",
+        "slides": [
+         {
+          "contentType": "video",
+          "cardLink": "/the-loud-house/episodes/season-7/episode-19/tpv241027vohzn",
+          "cardTitle": "S7 Ep. 19 - Riddle School / Love Me Tenor",
+          "datePublished": "2026-12-14T03:55:00",
+          "videoDuration": "22 mins",
+          "urlCode": "tpv241027vohzn",
+          "id": 1346678
+         },
+         {
+          "contentType": "video",
+          "cardLink": "/the-loud-house/episodes/season-7/episode-20/tpv261214lrztc",
+          "cardTitle": "S7 Ep. 20 - Twas The Fight Before Christmas",
+          "datePublished": "2026-12-15T03:55:00",
+          "videoDuration": "22 mins",
+          "urlCode": "tpv261214lrztc",
+          "id": 1477925
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "path": "/api/shows/the-loud-house/episodes/season-8",
+   "params": null,
+   "text": false,
+   "body": {
+    "content": [
+     {
+      "components": [
+       {
+        "title": "Episodes",
+        "hasMore": false,
+        "loadMoreUrl": "/api/carousel/992166?seasonId=1377939",
+        "slides": [
+         {
+          "contentType": "video",
+          "cardLink": "/the-loud-house/episodes/season-8/episode-1/tpv250523jbdex",
+          "cardTitle": "S8 Ep. 1 - Homeward Bound / Pressure Cooker",
+          "datePublished": "2026-12-16T03:55:00",
+          "videoDuration": "21 mins",
+          "urlCode": "tpv250523jbdex",
+          "id": 1380182
+         },
+         {
+          "contentType": "video",
+          "cardLink": "/the-loud-house/episodes/season-8/episode-2/tpv250523euirg",
+          "cardTitle": "S8 Ep. 2 - Steeling Thunder / Be Careful What You Fish For",
+          "datePublished": "2026-12-17T03:55:00",
+          "videoDuration": "21 mins",
+          "urlCode": "tpv250523euirg",
+          "id": 1380216
+         },
+         {
+          "contentType": "video",
+          "cardLink": "/the-loud-house/episodes/season-8/episode-3/tpv250529uxtpj",
+          "cardTitle": "S8 Ep. 3 - Only Mime Will Tell / The Winning Spirit",
+          "datePublished": "2026-12-18T03:55:00",
+          "videoDuration": "21 mins",
+          "urlCode": "tpv250529uxtpj",
+          "id": 1381022
+         },
+         {
+          "contentType": "video",
+          "cardLink": "/the-loud-house/episodes/season-8/episode-4/tpv250529jtbik",
+          "cardTitle": "S8 Ep. 4 - Intoddnito / Weather Or Not",
+          "datePublished": "2026-12-21T03:55:00",
+          "videoDuration": "21 mins",
+          "urlCode": "tpv250529jtbik",
+          "id": 1381063
+         },
+         {
+          "contentType": "video",
+          "cardLink": "/the-loud-house/episodes/season-8/episode-5/tpv250604vxqib",
+          "cardTitle": "S8 Ep. 5 - Europe Road Trip: A Knight To Remember",
+          "datePublished": "2026-12-22T03:55:00",
+          "videoDuration": "21 mins",
+          "urlCode": "tpv250604vxqib",
+          "id": 1381890
+         },
+         {
+          "contentType": "video",
+          "cardLink": "/the-loud-house/episodes/season-8/episode-6/tpv250604qervp",
+          "cardTitle": "S8 Ep. 6 - Europe Road Trip: Nonna Your Business / Europe Road Trip: Alpining Away",
+          "datePublished": "2026-12-23T03:55:00",
+          "videoDuration": "21 mins",
+          "urlCode": "tpv250604qervp",
+          "id": 1382036
+         },
+         {
+          "contentType": "video",
+          "cardLink": "/the-loud-house/episodes/season-8/episode-7/tpv250610xtqyf",
+          "cardTitle": "S8 Ep. 7 - Europe Road Trip: A Bite Of Transylvania / Europe Road Trip: Greece Is The Word",
+          "datePublished": "2026-12-24T03:55:00",
+          "videoDuration": "21 mins",
+          "urlCode": "tpv250610xtqyf",
+          "id": 1382753
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "note": "Every request TenplaySource made of 10.com.au for this show on 2026-12-27, and the answer, recorded with no login, after 10 rebuilt its site. The page (10 redirects the slug to /show/the-loud-house) is trimmed to its TVSeries description and the tabSeasons of its state, each tab's episodes left out, handed over in two pieces as the page hands its own state over in several. Each card is trimmed to what the source reads."
+}

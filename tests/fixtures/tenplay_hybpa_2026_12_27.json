@@ -1,0 +1,272 @@
+{
+ "recorded": "2026-12-27",
+ "show": "have-you-been-paying-attention",
+ "responses": [
+  {
+   "path": "/have-you-been-paying-attention",
+   "params": null,
+   "text": true,
+   "body": "<!DOCTYPE html><html><body><script id=\"content-1\" type=\"application/ld+json\">{\"@context\": \"https://schema.org\", \"@type\": \"TVSeries\", \"name\": \"Have You Been Paying Attention?\", \"url\": \"https://10.com.au/show/have-you-been-paying-attention\"}</script><script>self.__next_f.push([1, \"1:{\\\"props\\\":{\\\"tabSeasons\\\":{\\\"episodes\\\":{\\\"seasonOptions\\\":[{\\\"slug\\\":\\\"2026\\\",\\\"label\\\":\\\"2026\\\",\\\"episodeCount\\\":24,\\\"urlCode\\\":\\\"ss260420gkxha\\\"}],\\\"pagination\\\":{\\\"pageNumber\\\":1,\\\"pageSize\\\":20,\\\"hasMore\\\":true,\\\"totalResults\\\":24,\\\"pageItemCount\\\":20,\\\"totalPages\\\":2},\\\"activeSeasonSlug\\\":\\\"2026\\\",\\\"seaso\"])</script><script>self.__next_f.push([1, \"ns\\\":[]},\\\"extras\\\":{\\\"seasonOptions\\\":[{\\\"slug\\\":\\\"season-1\\\",\\\"label\\\":\\\"Season 1\\\",\\\"episodeCount\\\":1,\\\"urlCode\\\":\\\"ss202606show\\\"}],\\\"pagination\\\":{\\\"pageNumber\\\":1,\\\"pageSize\\\":20,\\\"hasMore\\\":false,\\\"totalResults\\\":1,\\\"pageItemCount\\\":1,\\\"totalPages\\\":1},\\\"activeSeasonSlug\\\":\\\"season-1\\\",\\\"seasons\\\":[]}}}}\\n\"])</script></body></html>"
+  },
+  {
+   "path": "/api/shows/have-you-been-paying-attention/episodes/2026",
+   "params": null,
+   "text": false,
+   "body": {
+    "content": [
+     {
+      "components": [
+       {
+        "title": "Episodes",
+        "hasMore": true,
+        "loadMoreUrl": "/api/carousel/229243?seasonId=1423431",
+        "slides": [
+         {
+          "contentType": "video",
+          "cardLink": "/have-you-been-paying-attention/episodes/2026/episode-1/tpv260504bmpvj",
+          "cardTitle": "Mon 04 May",
+          "datePublished": "2026-05-04T11:40:00",
+          "videoDuration": "45 mins",
+          "urlCode": "tpv260504bmpvj",
+          "id": 1426086
+         },
+         {
+          "contentType": "video",
+          "cardLink": "/have-you-been-paying-attention/episodes/2026/episode-2/tpv260511jsabm",
+          "cardTitle": "Mon 11 May",
+          "datePublished": "2026-05-11T11:40:00",
+          "videoDuration": "45 mins",
+          "urlCode": "tpv260511jsabm",
+          "id": 1428539
+         },
+         {
+          "contentType": "video",
+          "cardLink": "/have-you-been-paying-attention/episodes/2026/episode-3/tpv260518orxzt",
+          "cardTitle": "Mon 18 May",
+          "datePublished": "2026-05-18T11:40:00",
+          "videoDuration": "45 mins",
+          "urlCode": "tpv260518orxzt",
+          "id": 1430560
+         },
+         {
+          "contentType": "video",
+          "cardLink": "/have-you-been-paying-attention/episodes/2026/episode-4/tpv260525wrkfo",
+          "cardTitle": "Mon 25 May",
+          "datePublished": "2026-05-25T11:41:00",
+          "videoDuration": "45 mins",
+          "urlCode": "tpv260525wrkfo",
+          "id": 1431857
+         },
+         {
+          "contentType": "video",
+          "cardLink": "/have-you-been-paying-attention/episodes/2026/episode-5/tpv260601xsjkf",
+          "cardTitle": "Mon 01 Jun",
+          "datePublished": "2026-06-01T11:40:00",
+          "videoDuration": "47 mins",
+          "urlCode": "tpv260601xsjkf",
+          "id": 1432965
+         },
+         {
+          "contentType": "video",
+          "cardLink": "/have-you-been-paying-attention/episodes/2026/episode-6/tpv260608insdy",
+          "cardTitle": "Mon 08 Jun",
+          "datePublished": "2026-06-08T11:40:00",
+          "videoDuration": "46 mins",
+          "urlCode": "tpv260608insdy",
+          "id": 1433668
+         },
+         {
+          "contentType": "video",
+          "cardLink": "/have-you-been-paying-attention/episodes/2026/have-you-been-paying-attention-2026-ep-7/tpv260616ndvos",
+          "cardTitle": "Mon 15 Jun",
+          "datePublished": "2026-06-15T11:40:00",
+          "videoDuration": "44 mins",
+          "urlCode": "tpv260616ndvos",
+          "id": 1435400
+         },
+         {
+          "contentType": "video",
+          "cardLink": "/have-you-been-paying-attention/episodes/2026/episode-8/tpv260622dozhs",
+          "cardTitle": "Mon 22 Jun",
+          "datePublished": "2026-06-22T11:41:00",
+          "videoDuration": "44 mins",
+          "urlCode": "tpv260622dozhs",
+          "id": 1437185
+         },
+         {
+          "contentType": "video",
+          "cardLink": "/have-you-been-paying-attention/episodes/2026/episode-9/tpv260629gyije",
+          "cardTitle": "Mon 29 Jun",
+          "datePublished": "2026-06-29T11:41:00",
+          "videoDuration": "45 mins",
+          "urlCode": "tpv260629gyije",
+          "id": 1438500
+         },
+         {
+          "contentType": "video",
+          "cardLink": "/have-you-been-paying-attention/episodes/2026/episode-10/tpv260706ltqix",
+          "cardTitle": "Mon 06 Jul",
+          "datePublished": "2026-07-06T11:42:00",
+          "videoDuration": "44 mins",
+          "urlCode": "tpv260706ltqix",
+          "id": 1440003
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "path": "/api/carousel/229243?seasonId=1423431",
+   "params": {
+    "skipIds[]": [
+     1426086,
+     1428539,
+     1430560,
+     1431857,
+     1432965,
+     1433668,
+     1435400,
+     1437185,
+     1438500,
+     1440003
+    ]
+   },
+   "text": false,
+   "body": {
+    "items": [
+     {
+      "contentType": "video",
+      "cardLink": "/have-you-been-paying-attention/episodes/2026/episode-11/tpv260713uxmtf",
+      "cardTitle": "Mon 13 Jul",
+      "datePublished": "2026-07-13T11:42:00",
+      "videoDuration": "43 mins",
+      "urlCode": "tpv260713uxmtf",
+      "id": 1441878
+     },
+     {
+      "contentType": "video",
+      "cardLink": "/have-you-been-paying-attention/episodes/2026/episode-12/tpv260720wzrvj",
+      "cardTitle": "Tue 21 Jul",
+      "datePublished": "2026-07-21T11:40:00",
+      "videoDuration": "44 mins",
+      "urlCode": "tpv260720wzrvj",
+      "id": 1443756
+     },
+     {
+      "contentType": "video",
+      "cardLink": "/have-you-been-paying-attention/episodes/2026/episode-13/tpv260727xdsrv",
+      "cardTitle": "Mon 27 Jul",
+      "datePublished": "2026-07-27T11:40:00",
+      "videoDuration": "47 mins",
+      "urlCode": "tpv260727xdsrv",
+      "id": 1445595
+     },
+     {
+      "contentType": "video",
+      "cardLink": "/have-you-been-paying-attention/episodes/2026/episode-14/tpv260803nzlhs",
+      "cardTitle": "Mon 03 Aug",
+      "datePublished": "2026-08-03T12:11:00",
+      "videoDuration": "45 mins",
+      "urlCode": "tpv260803nzlhs",
+      "id": 1447721
+     },
+     {
+      "contentType": "video",
+      "cardLink": "/have-you-been-paying-attention/episodes/2026/episode-15/tpv260810rziwx",
+      "cardTitle": "Mon 10 Aug",
+      "datePublished": "2026-08-10T11:33:00",
+      "videoDuration": "45 mins",
+      "urlCode": "tpv260810rziwx",
+      "id": 1449472
+     },
+     {
+      "contentType": "video",
+      "cardLink": "/have-you-been-paying-attention/episodes/2026/episode-16/tpv260817jkhmv",
+      "cardTitle": "Mon 17 Aug",
+      "datePublished": "2026-08-17T11:40:00",
+      "videoDuration": "44 mins",
+      "urlCode": "tpv260817jkhmv",
+      "id": 1451704
+     },
+     {
+      "contentType": "video",
+      "cardLink": "/have-you-been-paying-attention/episodes/2026/episode-17/tpv260824easnd",
+      "cardTitle": "Mon 24 Aug",
+      "datePublished": "2026-08-24T11:41:00",
+      "videoDuration": "45 mins",
+      "urlCode": "tpv260824easnd",
+      "id": 1452984
+     },
+     {
+      "contentType": "video",
+      "cardLink": "/have-you-been-paying-attention/episodes/2026/episode-18/tpv260831fhbgr",
+      "cardTitle": "Mon 31 Aug",
+      "datePublished": "2026-08-31T11:41:00",
+      "videoDuration": "44 mins",
+      "urlCode": "tpv260831fhbgr",
+      "id": 1456097
+     },
+     {
+      "contentType": "video",
+      "cardLink": "/have-you-been-paying-attention/episodes/2026/episode-19/tpv260907smiuw",
+      "cardTitle": "Mon 07 Sep",
+      "datePublished": "2026-09-07T11:41:00",
+      "videoDuration": "44 mins",
+      "urlCode": "tpv260907smiuw",
+      "id": 1458344
+     },
+     {
+      "contentType": "video",
+      "cardLink": "/have-you-been-paying-attention/episodes/2026/episode-20/tpv260914mxico",
+      "cardTitle": "Mon 14 Sep",
+      "datePublished": "2026-09-14T11:41:00",
+      "videoDuration": "44 mins",
+      "urlCode": "tpv260914mxico",
+      "id": 1460817
+     },
+     {
+      "contentType": "video",
+      "cardLink": "/have-you-been-paying-attention/episodes/2026/episode-21/tpv260921tkdnc",
+      "cardTitle": "Mon 21 Sep",
+      "datePublished": "2026-09-21T11:40:00",
+      "videoDuration": "44 mins",
+      "urlCode": "tpv260921tkdnc",
+      "id": 1462624
+     },
+     {
+      "contentType": "video",
+      "cardLink": "/have-you-been-paying-attention/episodes/2026/episode-22/tpv260928wpjgl",
+      "cardTitle": "Mon 28 Sep",
+      "datePublished": "2026-09-28T11:41:00",
+      "videoDuration": "43 mins",
+      "urlCode": "tpv260928wpjgl",
+      "id": 1464524
+     },
+     {
+      "contentType": "video",
+      "cardLink": "/have-you-been-paying-attention/episodes/2026/episode-23/tpv261005bzyqd",
+      "cardTitle": "Mon 05 Oct",
+      "datePublished": "2026-10-05T10:41:00",
+      "videoDuration": "46 mins",
+      "urlCode": "tpv261005bzyqd",
+      "id": 1465450
+     },
+     {
+      "contentType": "video",
+      "cardLink": "/have-you-been-paying-attention/episodes/2026/episode-24/tpv261012skghb",
+      "cardTitle": "Mon 12 Oct",
+      "datePublished": "2026-10-12T10:41:00",
+      "videoDuration": "45 mins",
+      "urlCode": "tpv261012skghb",
+      "id": 1466552
+     }
+    ],
+    "hasMore": false
+   }
+  }
+ ],
+ "note": "Every request TenplaySource made of 10.com.au for this show on 2026-12-27, and the answer, recorded with no login, after 10 rebuilt its site. The page (10 redirects the slug to /show/have-you-been-paying-attention) is trimmed to its TVSeries description and the tabSeasons of its state, each tab's episodes left out, handed over in two pieces as the page hands its own state over in several. Each card is trimmed to what the source reads."
+}
