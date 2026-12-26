@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Reefarr — Not Found{% endblock %}
+{#- Any address with nothing behind it: a path no route has, and a page asked for a series that
+    isn't there. It never repeats the address, which is whatever a link had in it
+    (web/banners.py says why a link puts no words on a page). -#}
+{% block body %}
+
+<h1>Not Found</h1>
+
+<div class="actions"><a class="btn" href="{{ url_for('index') }}"><svg class="i"><use href="#i-series"></use></svg>Tracked Series</a>
+  <a class="btn secondary" href="{{ url_for('manage') }}">Manage Shows</a></div>
+
+{% endblock %}

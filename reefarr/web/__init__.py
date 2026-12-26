@@ -2961,6 +2961,12 @@ def create_app(config_path: str) -> Flask:
         """
         return {"nav_page": _NAV_PAGE.get(request.endpoint)}
 
+    @app.errorhandler(404)
+    def not_found(exc):
+        """An address with nothing behind it, in the app's own page and still a 404:
+        a path no route has, or a route that found no such series."""
+        return render_template("not_found.html"), 404
+
     @app.errorhandler(ConfigRefused)
     def config_refused(exc):
         """config.yml as it stands can't be used: what's wrong with it, and

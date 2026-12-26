@@ -20,6 +20,12 @@ counts. Reading the stored scan for this on every page costs about as long as Ma
 own read, around 11 ms for a 1,600-show scan; the rows the Manage shows filter fetches as you
 type draw no rail, and don't pay it.
 
+## An address with nothing behind it
+
+An address no page has, or a page asked for a series that isn't there, answers 404 with the rail and
+strip of any other page and links to **Tracked Series** and **Manage Shows**. It never repeats the
+address, because a link could put any words in one.
+
 ## Tables in a narrow window
 
 Below 1100px a table that no longer fits scrolls sideways in its own box rather than moving the
