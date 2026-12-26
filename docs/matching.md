@@ -235,8 +235,8 @@ the channel happens to number correctly, waits for a title or another source lik
 can't see is drift no title shows. A channel none of whose names are TVDB's shows nothing, and neither
 does one with a decoration after every name (` | Full Episodes`) until a `title_strip` takes it out;
 either way a titled episode's drift is hidden from the checks above too, so such a channel isn't
-safe on its numbers at all. Nor does it see another show's numbers on the channel: the Mr Men
-reboot's `(S1 E1)` names none of the classic series' episodes. And none of this happens unless the
+safe on its numbers at all. Nor does it see another show's numbers on the channel, which the next
+section is about. And none of this happens unless the
 titles name the series, which the two of Bondi Vet's titles on record don't: `Dog Jumps Out Of
 Moving Car | Season 3 Ep 9` has its number ignored.
 
@@ -246,13 +246,34 @@ It's off, because it changes what matches. Measured on 2026-11-22:
 |---|---|
 | Every listing recorded in `tests/fixtures` | Changes nothing: none of the recorded Sonarr lists has a placeholder title that a numbered video claims, and every 10 card that states a number has no title to show anything with |
 | The Mr. Men Show's playlists, whose numbers aren't TVDB's, with each claimed episode made a placeholder in turn | 8 claims without it, each the wrong video, and none with it |
-| The classic Mr Men channel, the same way | 28 claims, all the reboot's, and none refused |
+| The classic Mr Men channel, the same way | 28 claims, all the reboot's, and none refused by this setting (all 28 are by the check below) |
 | A synthetic Bondi Vet listing (`tests/fixtures/bondivet_synthetic_2026_11_22.json`, built from what is recorded about the channel, since it can't be listed from here, with titles that name the series and carry TVDB's names) | Refuses the two placeholder claims, both wrong, and nothing else changes |
 | The same listing, with each claimed episode made a placeholder in turn | Refuses all ten season 7 claims, eight wrong and two right, and none of season 1's five |
 
 Asking only the claimant would have refused the eight and kept the two, and it misses a claimant
 whose own name isn't TVDB's beside neighbours whose names are. None of that is a real library's
 listings, which would have to be measured before it went further than one series.
+
+## Another show's numbers on a placeholder title
+
+One show's name can hold another's, and then the other show's printed numbers pass for this one's.
+The Mr Men channel has the classic series unnumbered (`Mr Men, Mr Happy`) and the 2008 reboot
+numbered (`The Mr Men Show "Flying" (S1 E1)`). A classic episode with a real title is saved from the
+reboot by its own video, which looks more like it. One TVDB calls `Episode 1` wasn't.
+
+So a printed number is refused on a placeholder title when the season's titled episodes show the numbers
+are another show's: for two of them, the number is on a video named for nothing the series has, while
+another video, with no number, is named for that episode. This is always on. It never refuses:
+
+- a number the source states (10's, CuriosityStream's), or one on a bare label (`Junior Vets | S1E1`)
+- a video named for some other episode of this series: that is `placeholder_numbering_veto`'s, above
+- anything, in a season where a numbered video is named for the episode its number names
+
+It sees nothing in a season with no titled episodes, or where the channel has only the other show.
+
+Measured on 2026-12-26 over every recorded listing, with each episode made a placeholder in turn: 254
+numbers would have been taken. It refuses 28, all the reboot's on the classic series, and none that was
+right.
 
 ## CuriosityStream seasons
 

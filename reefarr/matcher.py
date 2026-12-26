@@ -641,6 +641,86 @@ def _season_misnumbered(
     return None
 
 
+# How many of a season's titled episodes have to have a number taken by one show and a
+# video named for them by another before _numbered_by_another_show believes it. One could
+# be a clip named after its episode beside a channel that labels with names of its own.
+_ANOTHER_SHOW_WITNESSES = 2
+
+
+def _numbered_by_another_show(
+    ep: Episode, cand: Candidate, series_title: str | None, listing: list[Candidate],
+    episodes: list[Episode], threshold: float,
+) -> list[tuple[Episode, Candidate, Candidate]] | None:
+    """What shows that the season `cand` prints a number for is another show's, as
+    (the titled episode, the video that took its number, the video named for it), or
+    None when the listing doesn't show it.
+
+    For a placeholder `ep` alone, whose own claimant nothing else can doubt. One
+    show's name can hold another's: the official Mr Men channel carries the classic
+    series unnumbered, as "Mr Men, Mr Happy", and the 2008 reboot as 'The Mr Men
+    Show "Flying" (S1 E1)', whose title names "Mr Men" too. A titled episode is
+    saved from the reboot by _outranked_by_title, and "Episode 1" can't be. But the
+    season's titled episodes show whose numbers those are: E01's is on a video named
+    for nothing the series has, while E01's own video sits there with no number.
+
+    Everything about it leans towards leaving a number alone, because unlike
+    placeholder_veto no series asks for it:
+
+      * only a number printed in a title. One a source states was attached to the
+        series by whoever configured it (claimed_numbering).
+      * only a claimant with a name of its own that is no episode's here. A bare
+        label ("Junior Vets | S1E1") may be the right one, and one named for another
+        episode of this series is a channel misnumbering this show, which is
+        placeholder_veto's question and off unless a series asks it.
+      * nothing, when any video the listing numbers for the season is named for the
+        episode its number names: then the numbers are this show's, at least there.
+      * _ANOTHER_SHOW_WITNESSES titled episodes, not one.
+
+    A season with no titled episodes, or a channel that carries only the other show,
+    has nothing to show it, and the number stands as it did.
+    """
+    if cand.numbering is not None:
+        return None
+
+    def names_another_shows(slot: Episode, video: Candidate) -> bool | None:
+        """None where the video is named for `slot` itself."""
+        says = _title_names(slot, video, series_title, episodes, threshold, on_placeholder=True)
+        if says.own:
+            return None
+        return says.other is None and not naming.is_placeholder_title(_readings(video, series_title)[0])
+
+    if not names_another_shows(ep, cand):
+        return None
+    slots = {e.number: e for e in episodes
+             if e.season == ep.season and e.title and not naming.is_placeholder_title(e.title)}
+    taken: dict[int, Candidate] = {}
+    unnumbered: list[Candidate] = []
+    for video in listing:
+        if video.numbering is not None or not video.title:
+            continue
+        if numbering.parse(video.title) is None:
+            unnumbered.append(video)
+            continue
+        claim = claimed_numbering(video, series_title)
+        slot = slots.get(claim[1]) if claim is not None and claim[0] == ep.season else None
+        if slot is None:
+            continue
+        foreign = names_another_shows(slot, video)
+        if foreign is None:
+            return None
+        if foreign:
+            taken.setdefault(slot.number, video)
+    shown = []
+    for number, video in taken.items():
+        named = next((v for v in unnumbered
+                      if _title_names(slots[number], v, series_title, episodes, threshold).own), None)
+        if named is not None:
+            shown.append((slots[number], video, named))
+            if len(shown) == _ANOTHER_SHOW_WITNESSES:
+                return shown
+    return None
+
+
 def _dated_otherwise(ep: Episode, cand: Candidate, episodes: list[Episode] | None) -> bool:
     """Can't a candidate that states both a number and its broadcast day be
     this episode by either?
@@ -747,6 +827,10 @@ def numbering_match(
     channel of labels and one whose numbers are TVDB's are untouched, and a
     titled episode is left to the checks above. It needs `episodes`, and does
     nothing without it.
+
+    One refusal on a placeholder isn't a setting: a number printed by another show
+    whose name holds this one's, where the season's titled episodes show it. See
+    _numbered_by_another_show.
     """
     want = (ep.season, ep.number)
     claiming = [c for c in candidates
@@ -786,9 +870,24 @@ def numbering_match(
                 series_title, ep.season, ep.number, ep.title, renamed, len(claiming), cand.title,
             )
             return None
-        # last, and only for the one claimant about to stand: it costs a pass over the
-        # season's numbered videos, each held against the series' whole list
-        if placeholder_veto and episodes and (not ep.title or naming.is_placeholder_title(ep.title)):
+        # last, and only for the one claimant about to stand: each costs a pass over the
+        # season's numbered videos, held against the series' whole list
+        placeholder = episodes and (not ep.title or naming.is_placeholder_title(ep.title))
+        if placeholder:
+            anothers = _numbered_by_another_show(
+                ep, cand, series_title, listing if listing is not None else candidates,
+                episodes, fuzzy_threshold)
+            if anothers is not None:
+                slot, took, named = anothers[0]
+                log.debug(
+                    "%s S%02dE%02d (%r): %r has S%02dE%02d's number and %r is named for it (%r), so the "
+                    "numbers printed for season %d are another show's, and %r has only its number: "
+                    "not trusting it",
+                    series_title, ep.season, ep.number, ep.title, took.title, slot.season, slot.number,
+                    named.title, slot.title, ep.season, cand.title,
+                )
+                return None
+        if placeholder and placeholder_veto:
             shown = _season_misnumbered(ep, series_title, listing if listing is not None else candidates,
                                         episodes, fuzzy_threshold)
             if shown is not None:
