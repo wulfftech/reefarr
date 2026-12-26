@@ -84,6 +84,20 @@ def test_another_season_says_nothing_about_this_one():
     assert _match(others + ours, SEASON + second)[0] is OTHERS[0]
 
 
+def test_another_seasons_numbers_are_not_held_against_this_seasons_episodes():
+    """The other show prints numbers for season 2 only, and this season's own videos are there."""
+    second = [_vid(f'The Harbour Vet Nurses "{name}" (S2 E{n})')
+              for n, name in ((2, "Holiday"), (3, "Return"), (4, "Farewell"))]
+    assert _match([OTHERS[0]] + second + OURS, SEASON)[0] is OTHERS[0]
+
+
+def test_another_seasons_titles_are_not_this_seasons():
+    """The unnumbered videos are named for season 2, and season 1's numbers aren't its."""
+    second = [_e(n, name, season=2) for n, name in ((2, "Turtle Tide"), (3, "Parrot Fever"))]
+    named = [_vid(f"Harbour Vet, {name}") for name in ("Turtle Tide", "Parrot Fever")]
+    assert _match(OTHERS + named, SEASON + second)[0] is OTHERS[0]
+
+
 def test_a_number_the_source_states_is_not_asked():
     stated = _vid("Turtle Tide", numbering=(1, 1))
     assert _match([stated] + OTHERS[1:] + OURS, SEASON)[0] is stated
