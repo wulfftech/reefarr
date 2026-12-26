@@ -4,7 +4,21 @@
 {#- A check takes minutes to hours, and this page is for watching it, so it reloads itself while
     one is going. The picker is the one thing on it you could lose half-chosen, so it reloads
     only while a check runs and the picker has nothing typed in it. -#}
-{% block head %}{% if vp.status == "checking" %}<meta http-equiv="refresh" content="30">{% endif %}{% endblock %}
+{% block head %}{% if vp.status == "checking" %}<meta http-equiv="refresh" content="30">{% endif %}
+<style>
+.picker select[hidden], .picker ul[hidden], .picker ul:empty { display: none; }
+/* what the filter box finds, under it: a row a series, its files at the end */
+.picker ul { list-style: none; margin: 0.35rem 0 0; padding: 0; max-width: 32rem; max-height: 18.5rem;
+  overflow-y: auto; border: 1px solid var(--line-strong); border-radius: var(--radius); }
+.picker li { display: flex; gap: 0.7rem; align-items: center; justify-content: space-between;
+  min-height: 2.25rem; padding: 0.3rem 0.7rem; cursor: pointer; }
+.picker li + li { border-top: 1px solid var(--line); }
+.picker li:hover { background: var(--lift); }
+.picker li[aria-selected="true"] { background: var(--surface-2); }
+.picker li b { font-weight: 700; }
+.picker li .hint { white-space: nowrap; }
+</style>
+{% endblock %}
 
 {% macro when(stamp) -%}
 {% if stamp %}<time class="rel" datetime="{{ stamp }}" title="{{ stamp|local }}">{{ stamp|ago }}</time>{% else %}&mdash;{% endif %}
@@ -56,9 +70,13 @@
 {% if not vp.library %}
 <div class="empty"><strong>No series listed yet.</strong></div>
 {% else %}
+{#- One box: typing in it lists the series that hold what was typed, under it. The select is what the
+    form posts and what the dialog reads its files off; the script puts it away and keeps it on the
+    series taken from the list. With no script the select is the picker, and the box does nothing. -#}
 <form method="post" action="{{ url_for('verify_check_picked') }}" class="picker" id="check-form">
-  <label for="verify-filter" id="verify-series-label">Series <span class="hint">{{ vp.library|length }} listed from Sonarr {{ when(vp.library_at) }}</span></label>
+  <label for="verify-filter" id="verify-series-label">Series <span class="hint" id="verify-count" role="status">{{ vp.library|length }}</span></label>
   <input type="search" id="verify-filter" autocomplete="off" placeholder="Filter">
+  <ul id="verify-list" role="listbox" aria-labelledby="verify-series-label"></ul>
   <select name="series_id" id="verify-series" size="8" required aria-labelledby="verify-series-label">
     {% for s in vp.library %}<option value="{{ s.id }}" data-files="{{ s.file_count }}">{{ s.title }}</option>
     {% endfor %}
@@ -72,14 +90,91 @@
 <script>
 (function () {
   var box = document.getElementById("verify-filter");
-  var list = document.getElementById("verify-series");
+  var select = document.getElementById("verify-series");
+  var list = document.getElementById("verify-list");
+  var count = document.getElementById("verify-count");
+  var buttons = [].slice.call(document.getElementById("check-form").querySelectorAll(".actions button"));
+  var all = [].slice.call(select.options);
+  var shown = [], at = -1;
+
+  function wanted() { return box.value.trim().toLowerCase(); }
+  // the title, with what was typed in bold. Built as text, since a title is Sonarr's
+  function named(title, want) {
+    var name = document.createElement("span");
+    var from = want ? title.toLowerCase().indexOf(want) : -1;
+    if (from < 0) { name.textContent = title; return name; }
+    var bold = document.createElement("b");
+    bold.textContent = title.slice(from, from + want.length);
+    name.append(title.slice(0, from), bold, title.slice(from + want.length));
+    return name;
+  }
+  function draw(open) {
+    var want = wanted(), picked = select.selectedIndex >= 0;
+    shown = open ? all.filter(function (o) { return o.text.toLowerCase().indexOf(want) !== -1; }) : [];
+    if (at >= shown.length) at = shown.length - 1;
+    if (open && !picked) count.textContent = want ? shown.length + " of " + all.length : String(all.length);
+    if (picked) count.textContent = String(all.length);
+    list.textContent = "";
+    shown.forEach(function (o, i) {
+      var row = document.createElement("li"), files = document.createElement("span");
+      var n = o.getAttribute("data-files") || "0";
+      files.className = "hint";
+      files.textContent = n + (n === "1" ? " file" : " files");
+      row.id = "verify-row-" + i;
+      row.setAttribute("role", "option");
+      row.setAttribute("aria-selected", i === at ? "true" : "false");
+      row.append(named(o.text, want), files);
+      // before the box's blur, which shuts the list
+      row.addEventListener("mousedown", function (e) { e.preventDefault(); take(o); });
+      list.append(row);
+    });
+    list.hidden = !shown.length;
+    box.setAttribute("aria-expanded", shown.length ? "true" : "false");
+    if (at >= 0 && shown[at]) {
+      box.setAttribute("aria-activedescendant", "verify-row-" + at);
+      list.children[at].scrollIntoView({ block: "nearest" });
+    } else {
+      box.removeAttribute("aria-activedescendant");
+    }
+    buttons.forEach(function (b) { b.disabled = !picked; });
+  }
+  function take(o) {
+    select.selectedIndex = all.indexOf(o);
+    box.value = o.text;
+    at = -1;
+    draw(false);
+  }
+
+  // out of sight it can't be asked for by the browser's own check, and the buttons wait for it
+  select.required = false;
+  select.hidden = true;
+  box.setAttribute("role", "combobox");
+  box.setAttribute("aria-autocomplete", "list");
+  box.setAttribute("aria-controls", "verify-list");
   box.addEventListener("input", function () {
-    var want = box.value.toLowerCase();
-    for (var i = 0; i < list.options.length; i++) {
-      var o = list.options[i];
-      o.hidden = want !== "" && o.text.toLowerCase().indexOf(want) === -1;
+    select.selectedIndex = -1;
+    at = wanted() ? 0 : -1;
+    draw(true);
+  });
+  box.addEventListener("focus", function () { if (select.selectedIndex < 0) draw(true); });
+  box.addEventListener("blur", function () { at = -1; draw(false); });
+  box.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      if (shown.length) at = Math.max(0, Math.min(shown.length - 1, at + (e.key === "ArrowDown" ? 1 : -1)));
+      draw(true);
+    } else if (e.key === "Enter" && shown[at]) {
+      e.preventDefault();
+      take(shown[at]);
+    } else if (e.key === "Escape" && shown.length) {
+      e.preventDefault();
+      at = -1;
+      draw(false);
     }
   });
+  // coming back to the page, a browser may put back what was picked
+  if (select.selectedIndex >= 0) take(all[select.selectedIndex]);
+  else { box.value = ""; draw(false); }
 })();
 </script>
 {% endif %}

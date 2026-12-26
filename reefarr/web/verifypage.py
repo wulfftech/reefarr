@@ -160,7 +160,6 @@ def page(cfg, now: dt.datetime, log_page=None) -> dict:
                     if check and check["of"] else None),
         "queue": data["queue"],
         "library": [{**s, "file_count": series_files(s)} for s in data["library"]],
-        "library_at": data["library_at"],
         "methods": methods_offered(cfg),
         "rates": rates(data),
         "same_share": SAME_WITH_STILL,

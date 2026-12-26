@@ -266,8 +266,9 @@ that cut, from a name made of the file id, the join and one word.
 verification](verification.md)): what it is doing now, whether speech-to-text is on, the series
 picker, the checks asked for and the one in hand, every series checked with its counts (the ones
 with something to fix first), and its log. The picker is the series the container last listed
-from Sonarr, with a box that narrows the list as you type (the page's one script; without it the
-list still works). **Check Series** opens a dialog of the ways of checking Settings offers, its
+from Sonarr: a box that lists the ones holding what you type, each with its files, by mouse or by
+the arrow keys and Enter. **Check Series** and **Open** wait until one is picked. Without a script the
+whole list is there to pick from. **Check Series** opens a dialog of the ways of checking Settings offers, its
 Default ones ticked, with how long the check would take with what is ticked, worked out again
 as each box changes ([settings](verification.md#settings)); its **Check** asks for the series'
 seasons from 1 on with those ways, and is disabled with none ticked. Without a script **Check
