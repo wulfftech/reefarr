@@ -97,7 +97,7 @@ from ..manualgrab import check_url as grab_url
 from ..playability import PER_SAVE
 from ..sonarr import Sonarr, has_ended
 from ..sources import REGISTRY
-from ..sources import manual_login_file
+from ..sources import login_wanted, manual_login_file
 from ..statuscache import StatusStore
 # The series form's check runs in a child process this one can kill, and that
 # is what this module calls check_source: check_source's own call, with the
@@ -2823,6 +2823,14 @@ _NAV_PAGE: dict[str, str | None] = {
 }
 
 
+# What a pasted 10 address went without, by sources.login_wanted's word for it.
+_TENPLAY_LOGIN = {
+    "unset": "10 needs a login: set one on Settings",
+    "off": "10 needs a login: set manual_grab.tenplay_login: true in config.yml",
+    "both": "10 needs a login: set one on Settings, and manual_grab.tenplay_login: true in config.yml",
+    "address": "10's login goes only to an episode's plain https address, with nothing after its id",
+}
+
 # grab_url and _HANDLE, what a pasted address has to be and the only shape a
 # video id or an extractor name may take, are imported from manualgrab at the
 # top of this module — see there for the reasoning behind each.
@@ -5159,8 +5167,12 @@ def create_app(config_path: str) -> Flask:
         if info is None:
             # every client refused it. The last refusal is the most specific
             # thing anybody has, and it is yt-dlp's own words rather than ours.
+            # For a 10 address that had no login with it, those words don't say
+            # what to change, so what is missing is named in front of them.
+            wanted = _TENPLAY_LOGIN.get(login_wanted(cfg, url))
             return _render_grab(typed=typed, status=400,
-                                problem=f"no client could read that address: {reason}")
+                                problem=(f"{wanted}. " if wanted else "")
+                                + f"no client could read that address: {reason}")
 
         library = sonarr.all_series()
         if not library:

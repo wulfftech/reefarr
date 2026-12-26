@@ -127,7 +127,9 @@ storm. The DRM check is not skipped, and never will be.
 A pasted address is given no login, so a 10 episode, whose playback answers nobody who isn't logged
 in, fails its look-up here unless `config.yml` has `manual_grab.tenplay_login: true`. With that on,
 an address that is exactly a 10 episode's is looked up and downloaded with the 10 login, and its
-look-up is one probe rather than one per player client. Which addresses count, and what turning it
+look-up is one probe rather than one per player client. A 10 address that is refused without the
+login says what it went without: no login set, the switch off, or an address the login doesn't go
+to. Which addresses count, and what turning it
 on opens, are in [10](sources/tenplay.md#pasting-an-episode-on-manual-grab).
 
 Queued means written. If `/config` is full or read-only the page says nothing was queued

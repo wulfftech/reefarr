@@ -7,7 +7,7 @@ from ..ytdlopts import SOURCE_KEY as YTDL_KEY
 from .base import Candidate, Source
 from .curiositystream import CuriositystreamSource
 from .iview import IviewSource
-from .tenplay import TenplaySource, episode_address
+from .tenplay import TenplaySource, episode_address, on_10
 from .youtube import YoutubeSource
 
 REGISTRY: dict[str, type[Source]] = {
@@ -144,5 +144,24 @@ def manual_login(cfg, url) -> dict:
     return episode_login(url, manual_login_file(cfg))
 
 
+def login_wanted(cfg, url) -> str:
+    """Why a refused look-up of a pasted 10 address had no 10 login with it: "unset"
+    (none is stored), "off" (manual_grab.tenplay_login is off), "both", or "address"
+    (the address isn't exactly an episode's, so the login doesn't go to it). "" where
+    the login went, and for every other site.
+
+    For the words on the page once a look-up has been refused, and nothing else:
+    10's playback answers nobody without a login, and yt-dlp's refusal doesn't say
+    which of these it was. It only asks whether a login is set (credentials.status).
+    """
+    if not on_10(url):
+        return ""
+    unset = not credentials.status(cfg.credentials_file, TenplaySource.NETRC_SERVICE)["set"]
+    off = manual_login_file(cfg) is None
+    if unset or off:
+        return "both" if unset and off else "unset" if unset else "off"
+    return "" if episode_address(url) else "address"
+
+
 __all__ = ["Candidate", "Source", "REGISTRY", "YTDL_KEY", "build", "episode_login",
-           "manual_login", "manual_login_file", "resolve_opts"]
+           "login_wanted", "manual_login", "manual_login_file", "resolve_opts"]

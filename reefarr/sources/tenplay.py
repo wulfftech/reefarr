@@ -192,6 +192,17 @@ def episode_address(url) -> bool:
             and url == f"https://{parts.netloc}{parts.path}")
 
 
+def on_10(url) -> bool:
+    """Whether `url` points at 10's own site at all, however it is written: for
+    saying why a look-up got no login, and never for deciding that one may have it
+    (episode_address). So the host is folded here, as a browser would."""
+    try:
+        host = urlsplit(url).hostname or ""
+    except (ValueError, TypeError, AttributeError):
+        return False
+    return host.removesuffix(".") in EPISODE_HOSTS
+
+
 def _segments(rest: str) -> list[str]:
     """The names in a title after its number: one, or one per segment where 10
     joined two or more with a slash. Every piece must be a name of its own

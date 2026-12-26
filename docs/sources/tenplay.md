@@ -103,7 +103,8 @@ then, or after `docker compose up -d --build`.
 
 The **Manual grab** page gives a pasted address no login, because a login goes by source type and
 a pasted address has none, so a 10 episode pasted there fails its look-up for want of one. It comes
-down through a series that lists `tenplay` instead, unless the switch below is on.
+down through a series that lists `tenplay` instead, unless the switch below is on. The page's error
+names what is missing: the login, the switch, or an address that is exactly an episode's.
 
 ## Pasting an episode on Manual grab
 
