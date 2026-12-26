@@ -99,10 +99,12 @@ SHOWS = ("waiting", "all")
 
 
 def waiting(entry: dict) -> bool:
-    """Whether a series has a split still to be done: a proposed file that is neither left out
-    nor done, or one that stopped part way or is being split now."""
-    return (entry["state"] in ("needs attention", "splitting")
-            or any(f["proposed"] and not f["left_out"] and not f["done"] for f in entry["files"]))
+    """Whether a series wants somebody: a proposed file that is not approved, left out or done,
+    or one that stopped part way. Once every file is approved the splitter has it, and Now and
+    the history say how it goes."""
+    return (entry["state"] == "needs attention"
+            or any(f["proposed"] and not f["left_out"] and not f["done"]
+                   and f["file_id"] not in entry["approved_files"] for f in entry["files"]))
 
 
 def page(cfg, now: dt.datetime, history_page=1, show=None) -> dict:

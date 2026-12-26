@@ -216,9 +216,9 @@ A stopped file is a red banner above the title, and its row in Needs attention h
 on to its next file once the stopped one's episodes have files). The page reloads every 30 seconds
 while the splitter measures or splits.
 
-The Series list shows only series with a split waiting to be done: a proposed file that is neither
-left out nor done, or a series that is being split or has stopped part way. The rest (nothing to
-split, done, a wrong mapping, or not measured yet) are left off until **Show all** (`?show=all`) is
+The Series list shows only series that want somebody: a proposed file that is not approved, left out
+or done, or a series that has stopped part way. The rest (approved and waiting or being split, nothing
+to split, done, a wrong mapping, or not measured yet) are left off until **Show all** (`?show=all`) is
 pressed; the Library line counts every series either way, and the heading counts the series shown (`Series · 43`).
 
 A series' page (`/split/<series id>`) has the series' state and counts, **Withdraw Approval** while

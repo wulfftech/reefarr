@@ -306,6 +306,31 @@ def test_the_library_counts_do_not_change_with_what_is_shown(settings_client, tm
     assert some["series_count"] == 2
 
 
+@pytest.mark.parametrize("approved, state_said, listed", [
+    ([116547], "approved", False),
+    ([116547], "splitting", False),          # Now has it
+    ([116547], "needs attention", True),     # stopped part way: someone has to look
+    ([116999], "approved", True),            # a file is still to approve
+    ([], "splitting", True),
+])
+def test_a_series_leaves_the_list_once_every_file_is_approved(approved, state_said, listed):
+    from reefarr.web import splitpage
+    entry = _series(state=state_said, approved_files={fid: "0" * 64 for fid in approved})
+    assert splitpage.waiting(entry) is listed
+
+
+def test_an_approved_series_is_one_press_away(settings_client, tmp_path):  # noqa: F811
+    client, _, split_file = _client(settings_client, tmp_path)
+    store = state.Store(split_file, clock=lambda: NOW)
+    entry = _series(state="approved")
+    entry["approved_files"] = {f["file_id"]: f["digest"] for f in entry["files"] if f["proposed"]}
+    entry["approved"] = entry["digest"]
+    store.series(295, entry)
+    page = _text(client.get("/split"))
+    assert 'href="/split?show=all"' in page and "<th>Rule</th>" not in page, "no table with nothing to approve"
+    assert 'href="/split/295"' in _text(client.get("/split?show=all"))
+
+
 @pytest.mark.parametrize("file, state_said, listed", [
     ({}, "to approve", True),
     ({"proposed": False}, "nothing to split", False),   # a real double file with no cut found
