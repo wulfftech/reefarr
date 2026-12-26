@@ -243,8 +243,9 @@ class Plan:
     # (candidate, the day the failure is retried, what yt-dlp said or None), so a
     # row of an episode whose video it was can say so (_no_source_has_it)
     dead_videos: list[tuple[Candidate, dt.date, str | None]] = field(default_factory=list)
-    # Sonarr's runtime for the series, in minutes, where it knows one: only what a
-    # title_strip suggestion is checked against (nearmiss._too_short)
+    # Sonarr's runtime for the series, in minutes, where it knows one: what a
+    # title_strip suggestion is checked against (nearmiss._too_short), and what
+    # max_runtime_ratio counts in (_too_long)
     runtime: int | None = None
     # (name, catalogue_limit) of every source whose listing came back exactly
     # as long as its catalogue_limit, in the order they were listed, the name
@@ -794,7 +795,8 @@ class Runner:
         """`episodes` fetches the series' whole episode list, and is only called
         when numbering_match needs it. None (tests, one-off callers) matches on
         the wanted episodes alone. `runtime` is Sonarr's for the series, in
-        minutes, which only a title_strip suggestion reads (nearmiss._too_short)."""
+        minutes, which a title_strip suggestion (nearmiss._too_short) and
+        max_runtime_ratio (_too_long) read, and no pass that matches does."""
         plan = Plan()
         plan.runtime = runtime
         # the series' own fuzzy_threshold where it sets one (SeriesSpec.fuzzy_threshold)
@@ -1438,6 +1440,25 @@ class Runner:
         return DEFAULT_MIN_DURATION, "default"
 
     @staticmethod
+    def _too_long(ep: Episode, cand: Candidate, runtime, ratio: float | None) -> str | None:
+        """Why this video is too long to be `ep`, or None: over `ratio` times the
+        running time Sonarr lists (config.yml's max_runtime_ratio, None for off).
+
+        A title or a number can be on a compilation as much as on an episode, and
+        the clip floor only refuses what is short. Held to the longer of the
+        episode's own runtime and its series', because each is wrong in its own
+        direction: a double episode's series runtime is half of it, and TVDB has
+        episodes down as a minute or two that aren't. Where Sonarr has neither, or
+        the video has no length, there is nothing to hold it to.
+        """
+        minutes = max((m for m in (ep.runtime, runtime) if isinstance(m, (int, float))
+                       and not isinstance(m, bool) and m > 0), default=None)
+        if ratio is None or minutes is None or cand.duration is None or cand.duration <= ratio * minutes * 60:
+            return None
+        return (f"{cand.duration}s is over {ratio:g} times the {minutes:g} min "
+                f"Sonarr lists (max_runtime_ratio)")
+
+    @staticmethod
     def _is_premiere(cand: Candidate) -> bool:
         """A candidate that is waited for and not probed. One that is already
         resolved (the listing carried everything a probe would) is not: there is
@@ -1660,6 +1681,9 @@ class Runner:
                 # until the floor is the thing that's wrong
                 detail=f"{cand.duration}s is under the {floor}s floor ({floor_source})",
             )
+        too_long = self._too_long(ep, cand, plan.runtime, getattr(self.cfg, "max_runtime_ratio", None))
+        if too_long:
+            return Result(**base, status="rejected", strategy=strategy, detail=too_long)
 
         # not ep.season/ep.number — on a scene-mapped series those are not the
         # numbers Sonarr's parser expects to read. See Episode.release_numbers.

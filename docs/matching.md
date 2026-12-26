@@ -343,7 +343,22 @@ instead, where it justified one. It's off, because it changes what matches: on 2
 would have stopped refusing 2 videos, both on The Mr. Men Show, whose three YouTube sources
 justify 324, 332 and 204 seconds. A `min_duration` on the series still wins either way.
 
-There is no ceiling: nothing is refused for being too long. A two-hour compilation, or one upload
+As it ships there is no ceiling: nothing is refused for being too long. `max_runtime_ratio: 3` in
+`config.yml` sets one: a matched video over three times the running time Sonarr lists is rejected, and
+the row says so. The running time is the longer of the episode's own and its series', and a video or a
+show with none is left alone. A manual grab isn't held to it. It's off, because it changes what is
+grabbed. Three, from the recorded listings against TVDB's runtimes on 2026-12-26:
+
+| | Times the runtime |
+|---|---|
+| The 466 matches on four of 10's shows and the Mr Men channel's two series | 2.1 at most: a half-hour that holds an 11-minute story and another |
+| The Mr Men channel's seven compilations | 4.4 to 7.6 against the classic series, 3.1 to 5.3 against the reboot |
+
+A half-hour of three seven-minute stories is 3.2 times one of them, so a show like that wants 4. And it
+can only be as good as the runtime: TVDB has Bondi Vet at 60 minutes, so a two-hour marathon is twice
+that and stays.
+
+Without it, a two-hour compilation, or one upload
 of two episodes, is kept out by its title or not at all. Bondi Vet's 2368-second `Vet Rescues
 Malnourished Penguin Washed Ashore | Full Episodes` (S01E01, then S01E05) states no number, so only
 a title near enough to an episode's could take it. One labelled with one episode's number is taken

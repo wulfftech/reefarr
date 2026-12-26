@@ -34,6 +34,9 @@ class Episode:
     scene_number: int | None = None
     # Sonarr guessed the mapping rather than being told it
     scene_unverified: bool = False
+    # this episode's own length in minutes, where TVDB has one: a double episode's
+    # is twice its series'. None where Sonarr has none (it sends 0)
+    runtime: int | None = None
 
     @property
     def release_numbers(self) -> tuple[int, int]:
@@ -258,6 +261,7 @@ class Sonarr:
                     scene_season=_positive(e.get("sceneSeasonNumber")),
                     scene_number=_positive(e.get("sceneEpisodeNumber")),
                     scene_unverified=bool(e.get("unverifiedSceneNumbering")),
+                    runtime=_positive(e.get("runtime")),
                 )
             )
         return out

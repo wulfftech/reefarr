@@ -32,6 +32,7 @@ AMOUNTS = {
     "max_per_run": (lambda v: {"max_per_run": v}, lambda c: c.max_per_run, 3),
     "catalogue_limit": (lambda v: {"catalogue_limit": v}, lambda c: c.catalogue_limit, 500),
     "fuzzy_threshold": (lambda v: {"fuzzy_threshold": v}, lambda c: c.fuzzy_threshold, 0.9),
+    "max_runtime_ratio": (lambda v: {"max_runtime_ratio": v}, lambda c: c.max_runtime_ratio, 3),
     "title_match_drift_days": (lambda v: {"title_match_drift_days": v},
                                lambda c: c.title_match_drift_days, 21),
     "probe_retry_days": (lambda v: {"probe_retry_days": v}, lambda c: c.probe_retry_days, 3),

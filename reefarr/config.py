@@ -342,6 +342,8 @@ BOUNDS = {
     #   catalogue_limit         1, because 0 lists nothing, for every series.
     #   fuzzy_threshold         0 to 1, a difflib ratio. 1.5 is never reached, which turns the
     #                           fuzzy pass off without a word; that would be a setting of its own.
+    #   max_runtime_ratio       1.5, because below it a listing that rounds, or TVDB leaving
+    #                           the ads out of a runtime, refuses real episodes.
     #   interval_days           0.01, the Settings form's own floor. Below it the weekly scan
     #                           walks a whole catalogue every cycle.
     #   *_days that are whole   a ceiling of ten years, because each becomes a timedelta, and
@@ -349,6 +351,7 @@ BOUNDS = {
     "max_per_run": {"lo": 0, "hi": None, "whole": True},
     "catalogue_limit": {"lo": 1, "hi": None, "whole": True},
     "fuzzy_threshold": {"lo": 0, "hi": 1},
+    "max_runtime_ratio": {"lo": 1.5, "hi": None},
     "title_match_drift_days": {"lo": 0, "hi": 3650, "whole": True},
     "probe_retry_days": {"lo": 0, "hi": 3650, "whole": True},
     "max_probes_per_run": {"lo": 0, "hi": None, "whole": True},
@@ -776,7 +779,7 @@ def _option(value, option, name: str) -> None:
 TOP_LEVEL_KEYS = frozenset({
     "sonarr", "staging_dir", "sonarr_staging_dir", "series", "dry_run", "max_per_run",
     "catalogue_limit", "fuzzy_threshold", "refuse_date_ties", "title_match_drift_days", "yt_dlp",
-    "placeholder_titles", "floor_per_source", "fuzzy_words_veto",
+    "placeholder_titles", "floor_per_source", "fuzzy_words_veto", "max_runtime_ratio",
     "probe_cache",
     "probe_retry_days", "max_probes_per_run", "validate_playability", "catalogue_cache",
     "catalogue_ttl_hours", "status_cache", "cutoff_cache", "progress_file", "schedule_file",
@@ -1439,6 +1442,10 @@ class Config:
     # that isn't one word spelt two ways ("Pups Save the Bears" / "Pups Save The
     # Pier"). Off: it changes what matches. See matcher.words_differ.
     fuzzy_words_veto: bool = False
+    # how many times the running time Sonarr lists a video may run before it is refused
+    # as a compilation; None is no limit. Off: it changes what is grabbed. 3 is the one
+    # to set: docs/matching.md "Clips vs episodes" says why. See runner._too_long.
+    max_runtime_ratio: float | None = None
 
     # how far a YouTube upload date may sit from Sonarr's air date when the match
     # was made on an exact title. TVDB dates a web series by whatever convention
@@ -1957,6 +1964,8 @@ class Config:
             placeholder_titles=_titles(raw.get("placeholder_titles"), "placeholder_titles"),
             floor_per_source=_on(raw.get("floor_per_source")),
             fuzzy_words_veto=_on(raw.get("fuzzy_words_veto")),
+            max_runtime_ratio=_counted(raw.get("max_runtime_ratio"), "max_runtime_ratio",
+                                       cls.max_runtime_ratio, "max_runtime_ratio"),
             title_match_drift_days=_counted(raw.get("title_match_drift_days"),
                                             "title_match_drift_days", cls.title_match_drift_days,
                                             "title_match_drift_days"),

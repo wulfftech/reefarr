@@ -59,6 +59,13 @@ floor_per_source: false
 # follow a formula.
 fuzzy_words_veto: false
 
+# refuse a matched video that runs more than this many times the running time Sonarr
+# lists (the longer of the episode's and its series'), a compilation with an episode's
+# title or number on it. 1.5 or more; unset is no limit. Unset: it changes what is
+# grabbed. 3 leaves room for a half-hour that holds an episode's story and another
+# (up to 2.1 times here) and refuses the compilations seen (3.1 times and up).
+# max_runtime_ratio: 3
+
 # how far a YouTube upload date may sit from Sonarr's air date when the titles
 # matched *exactly*. TVDB dates a web series by whatever convention its
 # volunteers picked (Tom Scott's entries all run exactly 7 days ahead of the
