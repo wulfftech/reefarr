@@ -51,6 +51,10 @@ stored scan is the one file here that does log what it left out: once, in counts
 file (see [Scanning](scanning.md)).
 
 
+`.status.json` has one writer, the fetch loop, which reads it once and writes the whole of it back.
+There is no lock on it, so a hand edit made while a cycle runs, or a second loop on the same
+`config/`, is written over.
+
 Everything the loop remembers lives beside `config.yml` in `config/`, gitignored with it: the
 caches, the staging ledger, what's been notified, the web UI's notes to the loop. With the
 download queue on there are three more, `.downloads.json`, the `.downloads.d/` directory and

@@ -32,6 +32,7 @@ import json
 import logging
 import os
 import re
+import stat
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -89,13 +90,19 @@ class Import:
 
 
 def _finished(path: Path) -> bool:
-    """A completed download of ours, as opposed to a temp file or a stranger's."""
-    return (
-        path.is_file()
-        and not path.name.startswith(".")          # .tvg-* temps are downloader.py's
-        and path.suffix.lower() in _MEDIA_SUFFIXES
-        and bool(_OURS.search(path.stem))
-    )
+    """A completed download of ours, as opposed to a temp file or a stranger's.
+
+    A regular file and never a link to one: downloader.py only ever leaves regular
+    files here, and a link under one of our names would have Sonarr scan and move
+    whatever it points at."""
+    if (path.name.startswith(".")          # .tvg-* temps are downloader.py's
+            or path.suffix.lower() not in _MEDIA_SUFFIXES
+            or not _OURS.search(path.stem)):
+        return False
+    try:
+        return stat.S_ISREG(path.lstat().st_mode)
+    except OSError:
+        return False  # gone since the listing: someone imported it
 
 
 def staged(staging_dir: Path, stem: str) -> Path | None:
