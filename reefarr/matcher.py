@@ -721,7 +721,45 @@ def _numbered_by_another_show(
     return None
 
 
-def _dated_otherwise(ep: Episode, cand: Candidate, episodes: list[Episode] | None) -> bool:
+# A show whose episodes are at least this many days apart can be told by its number when
+# its card is dated a day out (_a_day_out): the next episode is nowhere near.
+_WEEKLY_DAYS = 7
+
+
+def _a_day_out(ep: Episode, cand: Candidate, listing: list[Candidate],
+               episodes: list[Episode]) -> bool:
+    """Whether a card that states `ep`'s number and is dated the day before or after it
+    is still `ep`'s: 10 has Have You Been Paying Attention?'s S14E12 on the Tuesday and
+    TVDB on the Monday, and every other card of the two seasons on the day.
+
+    Only for a show whose episodes are at least a week apart. In one that airs on two
+    days running, a source that counts one more or one fewer than Sonarr has every card
+    a day from the episode its number names, and each would land on its neighbour: that
+    is the shape _dated_otherwise is there to refuse. With a week between episodes the
+    neighbour's card is six days off at the nearest, whichever way both are out.
+
+    "Weekly" is asked of the whole season, so that a daily show isn't taken for one
+    around a break or a gap in Sonarr's list, and of every other episode near this one,
+    a special included. An episode of the season with no date could be anywhere, so
+    then nothing is said to be weekly. And a card for another episode on `ep`'s own day
+    means the source had one on that day, so this one isn't out by a day.
+    """
+    if abs((cand.air_date - ep.air_date).days) != 1:
+        return False
+    season = [e.air_date for e in episodes if e.season == ep.season]
+    if None in season or len(season) < 2:
+        return False
+    season.sort()
+    if any((after - before).days < _WEEKLY_DAYS for before, after in zip(season, season[1:])):
+        return False
+    if any(abs((e.air_date - ep.air_date).days) < _WEEKLY_DAYS for e in episodes
+           if e.season != ep.season and e.air_date is not None):
+        return False
+    return not any(c.date_authoritative and c.air_date == ep.air_date for c in listing)
+
+
+def _dated_otherwise(ep: Episode, cand: Candidate, episodes: list[Episode] | None,
+                     listing: list[Candidate]) -> bool:
     """Can't a candidate that states both a number and its broadcast day be
     this episode by either?
 
@@ -735,7 +773,8 @@ def _dated_otherwise(ep: Episode, cand: Candidate, episodes: list[Episode] | Non
 
     So such a candidate is this episode only where its number is (it is
     matched by numbering_match and nothing else: see date_match), its date is
-    the episode's, and Sonarr has no other episode that day. `episodes` is the
+    the episode's, or a day out in a weekly show (_a_day_out), and Sonarr has
+    no other episode that day. `episodes` is the
     series' whole list, specials included, as numbering_match takes it;
     without it there is no telling whether the day is shared, and the
     candidate is left alone. confirm() wouldn't catch any of this, because its
@@ -744,8 +783,10 @@ def _dated_otherwise(ep: Episode, cand: Candidate, episodes: list[Episode] | Non
     # asked only of a candidate claiming this episode's number (numbering_match)
     if not cand.date_authoritative:
         return False
-    if cand.air_date is None or ep.air_date is None or cand.air_date != ep.air_date or episodes is None:
+    if cand.air_date is None or ep.air_date is None or episodes is None:
         return True
+    if cand.air_date != ep.air_date:
+        return not _a_day_out(ep, cand, listing, episodes)
     return sum(1 for e in episodes if e.air_date == ep.air_date) > 1
 
 
@@ -833,14 +874,15 @@ def numbering_match(
     _numbered_by_another_show.
     """
     want = (ep.season, ep.number)
+    whole = listing if listing is not None else candidates
     claiming = [c for c in candidates
-                if claimed_numbering(c, series_title) == want and not _dated_otherwise(ep, c, episodes)]
+                if claimed_numbering(c, series_title) == want and not _dated_otherwise(ep, c, episodes, whole)]
     # only paid when something actually claims the number, which on a channel
     # that names rather than labels is nothing at all
     hits: list[tuple[Candidate, bool]] = []  # and whether its own title matches this episode
     outranked = renamed = 0
     for c in claiming:
-        if _outranked_by_title(ep, c, listing if listing is not None else candidates):
+        if _outranked_by_title(ep, c, whole):
             outranked += 1
             continue
         says = _title_names(ep, c, series_title, episodes, fuzzy_threshold)
@@ -874,9 +916,7 @@ def numbering_match(
         # season's numbered videos, held against the series' whole list
         placeholder = episodes and (not ep.title or naming.is_placeholder_title(ep.title))
         if placeholder:
-            anothers = _numbered_by_another_show(
-                ep, cand, series_title, listing if listing is not None else candidates,
-                episodes, fuzzy_threshold)
+            anothers = _numbered_by_another_show(ep, cand, series_title, whole, episodes, fuzzy_threshold)
             if anothers is not None:
                 slot, took, named = anothers[0]
                 log.debug(
@@ -888,8 +928,7 @@ def numbering_match(
                 )
                 return None
         if placeholder and placeholder_veto:
-            shown = _season_misnumbered(ep, series_title, listing if listing is not None else candidates,
-                                        episodes, fuzzy_threshold)
+            shown = _season_misnumbered(ep, series_title, whole, episodes, fuzzy_threshold)
             if shown is not None:
                 video, numbered_as, named = shown
                 log.debug(
@@ -900,6 +939,9 @@ def numbering_match(
                     numbered_as.number, named.season, named.number, named.title, ep.season, cand.title,
                 )
                 return None
+        if cand.date_authoritative and cand.air_date != ep.air_date:
+            log.info("%s S%02dE%02d: its source dates it %s and Sonarr %s, taken on its number",
+                     series_title, ep.season, ep.number, cand.air_date, ep.air_date)
         return cand, "numbering"
     if hits:
         log.debug(

@@ -20,7 +20,7 @@ is exactly why joining Planet America on the date works to the day.
 | **Air date** | A date-titled iview or 10 show, vs Sonarr's `airDate` (10's only on a day the show has to itself) | Completely. A broadcaster knows when it broadcast something. |
 | **Episode hint** | The number iview prints (`Episode 36 …`) or bakes into its video IDs (`NC2607H`**023**`S00`) | A lot, and it's free - costs no extra request |
 | **Exact title** | iview on anything scripted, or YouTube where a human typed the real name in | High, if it's unique in the listing |
-| **Numbering** | A season *and* episode printed in a title that also names the show (`Adiboo Mission Earth S1 EP46 FULL EPISODE`), or CuriosityStream's `Episode 3` once the source's `season:` says which season, or 10's `S18 Ep. 60` (or the number in its address) for any show not in segments | Free, and only if one video in the listing claims that number, the title names the series, nothing else in the listing looks much more like the episode than the claimant does, and the claimant's own title doesn't name a different episode of the series. A stated one has no series name to pass, so CuriosityStream's is as good as whoever wrote the `season:`, and 10's is as good as 10's numbering is Sonarr's: a show in segments states none, and a date-titled one matches only where the number and the date both agree, on a day Sonarr has one episode. A stated number also keeps the date pass from handing its video to any other episode |
+| **Numbering** | A season *and* episode printed in a title that also names the show (`Adiboo Mission Earth S1 EP46 FULL EPISODE`), or CuriosityStream's `Episode 3` once the source's `season:` says which season, or 10's `S18 Ep. 60` (or the number in its address) for any show not in segments | Free, and only if one video in the listing claims that number, the title names the series, nothing else in the listing looks much more like the episode than the claimant does, and the claimant's own title doesn't name a different episode of the series. A stated one has no series name to pass, so CuriosityStream's is as good as whoever wrote the `season:`, and 10's is as good as 10's numbering is Sonarr's: a show in segments states none, and a date-titled one matches only where the number and the date both agree (in a weekly show, [to a day](#a-date-one-day-out)), on a day Sonarr has one episode. A stated number also keeps the date pass from handing its video to any other episode |
 | **Fuzzy title** | YouTube, after somebody "optimised" it | Last resort, and it knows it |
 
 ## Order
@@ -67,6 +67,25 @@ the first either way, since any of them is right. It's off, because it changes w
 2026-10-21 with `tools/measure_matching.py`, it would have mattered for 21 episodes: Superwog's
 third season and its specials, which TVDB dates all on one day with up to nine videos on it, and
 three Planet America days with two episodes each. Twenty more ties were one video listed twice.
+
+## A date one day out
+
+10 dates Have You Been Paying Attention?'s S14E12 on a Tuesday and TVDB on the Monday, so the
+number agreed, the date didn't, and nothing matched. A card that states a number and its broadcast
+day (10's date-titled ones) may now be one day from Sonarr's date where:
+
+- its number is the episode's
+- every episode of the season has a date, and they are at least seven days apart
+- nothing else in the series, a special included, is within six days of the episode
+- the source has no other card on the episode's own day
+
+Anything airing more often than weekly keeps the exact day. There, a source that counts one more or
+one fewer than Sonarr is a day out on every card, and each would land on its neighbour. With a week
+between episodes the neighbour's card is at least six days off. A series with `check_air_date` on
+still wants the exact day.
+
+Measured on 2026-12-26: of 45 cards recorded for that show, 44 were dated Sonarr's day and one was
+a day out.
 
 ## Decorated titles, and the row that says so
 

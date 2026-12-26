@@ -29,7 +29,8 @@ Depends on the show. Three shapes, all live:
 
 **Date-titled shows.** The title is the broadcast day, so the date is a broadcast date, as on
 iview. Each card also states 10's number, and a card gets an episode only where the number and the
-date agree and Sonarr has no other episode that day. Where 10's numbers aren't Sonarr's, nothing
+date agree and Sonarr has no other episode that day. In a show whose episodes are at least a week
+apart the date may be [one day out](../matching.md#a-date-one-day-out). Where 10's numbers aren't Sonarr's, nothing
 matches rather than the wrong episode (a show 10 numbers by year, 2026 episode 23 for Sonarr's
 S14E23, wants `year_seasons: true`: see [Seasons numbered by year](../matching.md#seasons-numbered-by-year)), and a day with two episodes (Neighbours has them) isn't
 matched at all. A date-titled card with no number in its address isn't listed. One episode 10
