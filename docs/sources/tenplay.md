@@ -17,7 +17,7 @@ so checking and matching a show cost no login. The series form offers the type o
 set on **Settings**, and downloads use it. The season list comes off the web page, which is the
 part a 10 redesign breaks, and one did in December 2026. When the page has no season list this can
 read, or a season doesn't list, or none of the episodes the page counts can be read, the log says
-which.
+which and the show's missing episodes read `failed`, with the reason on the row, until it lists again.
 
 ## What a 10 episode calls itself
 

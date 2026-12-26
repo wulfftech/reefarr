@@ -226,6 +226,9 @@ class Plan:
     # nothing was ever looked at, which is a different problem to "looked and
     # found nothing" — see _fulfil, and the bare-channel-URL trap in youtube.py.
     listed: int = 0
+    # (name, why) of every source whose listing couldn't be read (Source.unread), the
+    # name as _source_named gives it: an episode nothing matched may be in one of these
+    unread: list[tuple[str, str]] = field(default_factory=list)
     # highest floor any one source's listing justified. the max, not the mean:
     # a channel *search* listing is full of unrelated short clips and would drag
     # a clean playlist's floor down with it.
@@ -881,6 +884,9 @@ class Runner:
                 # a URL that doesn't point where its owner thinks it does — loud, not
                 # chatty, because it looks identical to "nothing missing" downstream
                 log.warning("  %s: 0 candidate(s)%s — nothing to match against", named, cached_tag)
+                why = getattr(source, "unread", "")
+                if why:
+                    plan.unread.append((named, why))
                 continue
 
             # from here on every candidate carries its source's yt-dlp options.
@@ -1627,6 +1633,13 @@ class Runner:
 
         hit = plan.assignments.get(ep.id)
         if hit is None:
+            if plan.unread and (self.queue is None or self.queue.dead_for(
+                    key_for(spec.tvdb_id, ep.season, ep.number)) is None):
+                # a source that answered in a way nobody could read is a fault to look
+                # at, not a wait: "no-match" would leave it among the episodes that
+                # just aren't out yet
+                return Result(**base, status="failed",
+                              detail="; ".join(f"{name} couldn't be listed: {why}" for name, why in plan.unread))
             if not plan.listed:
                 # "no source has it" is a lie when no source listed anything to have —
                 # say which it is, or a wrong source URL looks exactly like a show
