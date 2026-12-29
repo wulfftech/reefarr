@@ -192,7 +192,11 @@ def tail_filters(codec: str, p: Plan, target: float, key_data: bytes) -> list:
     from it. The drop is written without commas, which a filter chain splits on: floor() of a
     time before K over a million seconds is -1, and of one after it 0."""
     chain = []
-    if p.leading:
+    if p.leading and codec == "mpeg2video":
+        # counted from the copy's own first packet, K: ffmpeg 6.1 doesn't take an MPEG-TS
+        # original's start time off the copy's times, so where K falls can't be worked out
+        chain.append(f"noise=drop=floor(((pts-startpts)*tb+{p.step / 2:.6f})/1000000)")
+    elif p.leading:
         before = (p.key - target) - p.step / 2
         chain.append(f"noise=drop=floor((pts*tb-({before:.6f}))/1000000)")
     if not smart.has_header(codec, key_data):
