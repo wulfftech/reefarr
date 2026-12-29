@@ -260,11 +260,10 @@ def _psnr(values):
 def test_every_re_encoded_frame_has_to_be_the_originals(values, said):
     run = FakeProbe(psnr=_psnr(values))
     if said is None:
-        smartcut._looks_like(run, Path("head.ts"), ["-i", "/TV/a.mkv"], "trim=start=1", _plan())
+        smartcut._looks_like(run, Path("head.ts"), ["-i", "/TV/a.mkv"], 25.52, _plan())
     else:
         with pytest.raises(cut.CutError, match=said):
-            smartcut._looks_like(run, Path("head.ts"), ["-i", "/TV/a.mkv"], "trim=start=1",
-                                 _plan())
+            smartcut._looks_like(run, Path("head.ts"), ["-i", "/TV/a.mkv"], 25.52, _plan())
 
 
 @pytest.mark.parametrize("lines, got", [("0\n0\n0\n", False), ("0\n1\n", True), ("", False)])

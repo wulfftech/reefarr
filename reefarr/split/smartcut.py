@@ -61,6 +61,9 @@ PAST_KEY = 2.0
 # frame comes out at 35 dB or more, and a frame next to the one it should be, on anything that
 # moves, well under 25
 MIN_PSNR = 25.0
+# how far before its first frame's time the re-encode's trim starts, in frames. Under half: an
+# AVI's time base is one frame, and half a frame before is then a tie that rounds either way
+EARLY = 0.3
 PSNR = re.compile(r"psnr_avg:(\S+)")
 # the fields a piece's video has to have as the original's
 MATCHED = ("codec", "profile", "level", "pix_fmt", "width", "height", "sar", "fps", "field_order",
@@ -323,7 +326,7 @@ def piece(src: str, c, end: float, last: bool, measurement: dict, out: Path, ext
         # 5. the re-encode, decoded from before the last keyframe ahead of the start and trimmed
         # to it by the original's own timestamps (-copyts), so where a seek lands doesn't matter
         original = ["-noaccurate_seek", "-ss", f"{p.seek:.3f}", "-copyts", "-i", src]
-        trim = smart.filters(video, p.start + start_time - step / 2)
+        trim = smart.filters(video, p.start + start_time - EARLY * step)
         encode = [*original, "-map", "0:V:0", "-an", "-sn", "-dn", "-vf", trim,
                   "-frames:v", str(p.frames), "-fps_mode", "cfr",
                   *smart.encoder(video, p.frames, ps_id)]
@@ -346,7 +349,7 @@ def piece(src: str, c, end: float, last: bool, measurement: dict, out: Path, ext
                           "-i", str(scratch / "head.es"), "-map", "0:v:0", "-c", "copy", *setts,
                           "-f", joined, str(head)],
                     "give the re-encode its timestamps")
-        _looks_like(run, head, original, trim, p)
+        _looks_like(run, head, original, p.start + start_time, p)
         if captions and captioned(["-i", str(head)], None, run) < min(
                 p.frames, captioned(original, trim + f",trim=end_frame={p.frames}", run)):
             raise cutting.CutError("the re-encode lost closed captions")
@@ -372,19 +375,23 @@ def piece(src: str, c, end: float, last: bool, measurement: dict, out: Path, ext
     return p.start
 
 
-def _looks_like(run, head: Path, original: list, trim: str, p: Plan) -> None:
+def _looks_like(run, head: Path, original: list, first: float, p: Plan) -> None:
     """CutError unless every frame of the re-encode is the original's frame it stands for, to
     within MIN_PSNR: a re-encode that started a frame early or late is a different picture on
-    every frame with movement in it, and nothing else would notice. `original` and `trim` are
-    how the re-encode read the original. The filter pairs each re-encoded frame with the last
+    every frame with movement in it, and nothing else would notice. `original` is how the
+    re-encode read the original; the original's frames are picked here by `first`, the first
+    one's own time, and not by the re-encode's trim, or a trim a frame out would be compared
+    with itself. The filter pairs each re-encoded frame with the last
     original frame at or before its time, and the two clocks round differently (the re-encode's
     90 kHz, an original's milliseconds put a 23.976 fps frame up to half a millisecond either
     side), so the re-encode is timed half a frame late: each of its frames then falls between
     the original frame it stands for and the next, whichever way either clock rounded."""
     half = f"setpts=PTS-STARTPTS+{p.step / 2:.9f}/TB"
+    # `t` is the frame's time in seconds, not rounded to the time base
+    wanted = f"select='gte(t\\,{first - p.step / 2:.6f})',setpts=PTS-STARTPTS"
     done = cutting._call(run, [
         "ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-i", str(head), *original,
-        "-filter_complex", f"[1:V:0]{trim}[ref];[0:v:0]{half}[got];"
+        "-filter_complex", f"[1:V:0]{wanted}[ref];[0:v:0]{half}[got];"
                            "[got][ref]psnr=stats_file=-",
         "-frames:v", str(p.frames), "-f", "null", "-"], cutting.CUT_TIMEOUT)
     # the filter has compared one frame more by the time -frames:v stops the run

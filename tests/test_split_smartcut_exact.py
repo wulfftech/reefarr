@@ -1,0 +1,58 @@
+"""Where a smart piece starts and what it holds, frame for frame, at many cut points: the clips of
+test_split_smartcut_mpeg2_avi.py, with each frame's number drawn into it."""
+
+from __future__ import annotations
+
+import pytest
+
+from reefarr.split import cut, measure, rules, smart, smartcut
+
+from test_split_smartcut_mpeg2_avi import MPEG4, _clip, _numbers
+from test_split_smartcut_real import _needs
+
+FILM = "24000/1001"
+# cut points, none half way between two frames: ten of them are where a frame's start, written to
+# six places, falls either side of the frame's own time
+CUTS = (9.0, 12.3, 13.7, 16.04, 16.6, 17.9, 20.2, 21.5, 23.92, 30.5, 33.3, 41.9, 48.8)
+
+
+def _sweep(tmp_path, src, cuts=CUTS):
+    """The last piece cut at each of `cuts`: held to be the original's frames from the first at
+    the cut to its end, every one, once."""
+    m = measure.measure(str(src), 2)
+    original = _numbers(src)
+    step = float(1 / smart.rate(m["video"]["fps"]))
+    # an AVI with B-frames plays a frame late: the frame at place n shows at n + 1
+    delay = 1 if m["video"]["b_frames"] else 0
+    out = tmp_path / "swept"
+    out.mkdir(exist_ok=True)
+    for at in cuts:
+        c = rules.Cut(1, at, at, "smart", 14.0, [at - 0.5, at + 0.5], None, 0.0)
+        path = out / f"piece2{src.suffix}"
+        smartcut.piece(str(src), c, m["duration"], True, m, path, src.suffix, cut._run)
+        first = next(i for i in range(len(original)) if (i + delay) * step >= at - step / 2)
+        assert _numbers(path) == original[first:], at
+    return m
+
+
+def _unpacked(tmp_path):
+    """MPEG-4 with no B-frames, a keyframe every 50 frames."""
+    return _clip(tmp_path / "n.avi", [*MPEG4[:2], "-g", "50", "-bf", "0", "-q:v", "3",
+                                      "-vtag", "XVID"], ["ac3"], FILM, keys="0,2")
+
+
+def test_film_rate_mpeg_4_without_b_frames_starts_on_its_own_frame(tmp_path):
+    _needs("mpeg4")
+    _sweep(tmp_path, _unpacked(tmp_path))
+
+
+def test_a_re_encode_a_frame_early_is_not_compared_with_itself(tmp_path, monkeypatch):
+    """The original's frames are picked for the comparison by their own times, so a trim that
+    starts a frame early is seen."""
+    _needs("mpeg4")
+    src = _unpacked(tmp_path)
+    filters = smart.filters
+    step = 1001 / 24000
+    monkeypatch.setattr(smart, "filters", lambda video, start: filters(video, start - step))
+    with pytest.raises(cut.CutError, match="the re-encode isn't the original's frames"):
+        _sweep(tmp_path, src, (13.7,))

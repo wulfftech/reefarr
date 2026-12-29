@@ -184,7 +184,7 @@ def piece(src: str, c, end: float, last: bool, video: dict, start_time: float, o
         if problem:
             raise cutting.CutError(f"the keyframe at {shows:.2f} s {problem}")
         original = ["-copyts", "-i", src]
-        trim = smart.filters(video, p.start - step / 2)
+        trim = smart.filters(video, p.start - smartcut.EARLY * step)
         encode = smart.encoder(video, p.frames)
         encode[encode.index("-bf") + 1] = "1"
         head = scratch / "head.avi"
@@ -192,7 +192,7 @@ def piece(src: str, c, end: float, last: bool, video: dict, start_time: float, o
                                "-frames:v", str(p.frames), "-fps_mode", "cfr", *encode,
                                "-f", "avi", str(head)],
                          f"re-encode the {shows - p.start:.1f} s to the keyframe")
-        smartcut._looks_like(run, head, original, trim, p)
+        smartcut._looks_like(run, head, original, p.start, p)
         length = [] if last else ["-t", f"{end - (p.key - step / 2):.3f}"]
         smartcut._ffmpeg(run, [*from_key, *tail_filters(p, key_data), *length,
                                "-f", "avi", str(scratch / "tail.avi")],
@@ -218,7 +218,7 @@ def piece(src: str, c, end: float, last: bool, video: dict, start_time: float, o
         if got < len(want) or (last and got > len(want)):
             raise cutting.CutError(f"{out.name} has {got} frames where the original has "
                                    f"{len(want)}")
-        smartcut._looks_like(run, out, original, trim, smartcut.Plan(
+        smartcut._looks_like(run, out, original, p.start, smartcut.Plan(
             p.start, p.key, len(want), step, 0.0, p.leading))
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
