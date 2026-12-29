@@ -83,6 +83,17 @@ def _cut(tmp_path, src):
     return cut.cut(str(src), proposal, m, tmp_path / "pieces")
 
 
+@pytest.mark.parametrize("found, said", [((True, False, set()), "field pictures"),
+                                         ((False, True, set()), "repeated fields")])
+def test_fields_are_refused_whatever_the_file_is_labelled(tmp_path, monkeypatch, found, said):
+    """Film flagged up to video's rate is labelled progressive."""
+    _needs("mpeg2video")
+    src = _clip(tmp_path / "p.ts", MPEG2, ["mp2"])
+    monkeypatch.setattr(smart, "mpeg2_coding", lambda data: found)
+    with pytest.raises(cut.CutError, match=said):
+        _cut(tmp_path, src)
+
+
 def test_a_field_order_that_changes_in_the_stretch_stops_the_file(tmp_path):
     """From the middle of the re-encoded stretch on, bottom field first. The frames read for the
     check are those of the stretch, not the ones after the keyframe before it."""

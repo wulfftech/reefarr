@@ -209,11 +209,10 @@ def mpeg2_stretch(src, p: Plan, video: dict, scratch: Path, run) -> set:
                   "-t", f"{p.key - p.seek + 0.5:.3f}", "-f", "mpeg2video",
                   str(scratch / "stretch.m2v")], "read the stretch to be re-encoded")
     fields, repeats, captions = smart.mpeg2_coding(_read(scratch / "stretch.m2v", "stretch"))
-    if video.get("parity"):
-        if fields:
-            raise cutting.CutError("a smart cut can't match MPEG-2 coded as field pictures")
-        if repeats:
-            raise cutting.CutError("a smart cut can't match MPEG-2 with repeated fields")
+    if fields:
+        raise cutting.CutError("a smart cut can't match MPEG-2 coded as field pictures")
+    if repeats:
+        raise cutting.CutError("a smart cut can't match MPEG-2 with repeated fields")
     if captions - {"a53"}:
         raise cutting.CutError("a smart cut can't keep this file's kind of closed captions")
     return captions
