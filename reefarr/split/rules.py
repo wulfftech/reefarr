@@ -42,7 +42,7 @@ stretch.
 
 **A smart cut** (split.smart_cut, off by default) takes the place of 3 for middle and two_cuts:
 piece k+1 starts in the middle of the black, where piece k ends, and is re-encoded from there to
-the next keyframe (smart.py, smartcut.py). Only where smart.py says the file's video can be
+the next keyframe (smart.py, smartcut.py, smartavi.py). Only where smart.py says the file's video can be
 matched, and only to a keyframe at most smart.MAX_SECONDS on. A file measured before smart cuts
 has nothing to say whether its video can be matched, and is measured again (Proposal.remeasure).
 fixed has no black to start a piece in, so its files are left out as before.
@@ -170,7 +170,7 @@ def _smart(k, keys, black, end, off, said, gate, stretch=None):
     if again:
         return None, f"{said}; {MEASURE_AGAIN}"
     if refused:
-        return None, f"{said}, and a smart cut can't match {refused}"
+        return None, f"{said}, and {smart.REFUSED} {refused}"
     start = round(_middle(black), 3)
     after = [key for key in keys if key > start]
     if not after or min(after) - start > smart.MAX_SECONDS:

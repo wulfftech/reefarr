@@ -166,23 +166,63 @@ a look first.
 
 **What is matched.** The re-encode is set up from the original's own video stream: codec, profile,
 level, pixel format, size (nothing is scaled), sample aspect ratio, frame rate and colour
-signalling, with no B-frames, at CRF 16 (x264, x265) or qscale 2 (MPEG-2, MPEG-4). What can't be
+signalling, with no B-frames (but for the AVI below), at CRF 16 (x264, x265) or qscale 2 (MPEG-2,
+MPEG-4). What can't be
 matched safely is refused, and the page says so: "no keyframe within 2 s of the black at 12:37, and
-a smart cut can't match interlaced MPEG-2".
+a smart cut can't match interlaced H.264".
 
 | Codec | Re-encoded by | Profiles it matches | Also refused |
 |---|---|---|---|
 | H.264 | libx264 | Constrained Baseline, Main, High (8-bit 4:2:0), High 10 (10-bit 4:2:0) | at the cut, a keyframe that isn't an IDR picture (an open GOP): the copy can't start on it with an SPS of its own |
 | HEVC | libx265 | Main, Main 10 | |
-| MPEG-2 | ffmpeg's mpeg2video | Main, Simple (4:2:0) | |
-| MPEG-4 | ffmpeg's mpeg4 | Simple, Advanced Simple | B-frames: in an AVI a frame has no time of its own but its place, and the B-frames after a keyframe that show before it can't be dropped without moving every frame after them |
+| MPEG-2 | ffmpeg's mpeg2video | Main, Simple (4:2:0), progressive or interlaced | at the cut: interlaced video coded as field pictures or with repeated fields, a field order that changes, DVD-style or SCTE-20 closed captions |
+| MPEG-4 (Xvid, DivX) | ffmpeg's mpeg4 | Simple, Advanced Simple | B-frames outside an AVI. In an AVI, at the cut: audio whose times can't be trusted |
 
-In every codec, interlaced video, HDR (PQ or HLG, whose mastering metadata isn't carried over) and a
-stream with no frame rate are refused. The container has to be one the piece can be joined in:
-Matroska for all four, MP4 for H.264 and HEVC, MPEG-TS for H.264, HEVC and MPEG-2, AVI for MPEG-4.
+In every codec, HDR (PQ or HLG, whose mastering metadata isn't carried over) and a stream with no
+frame rate are refused, and interlaced video in every codec but MPEG-2. DivX 3 (msmpeg4v3) and
+other codecs are not matched. The container has to be one the piece can be joined in: Matroska for
+all four, MP4 for H.264 and HEVC, MPEG-TS for H.264, HEVC and MPEG-2, MPEG program stream (`.mpg`,
+`.vob`) for MPEG-2, AVI for MPEG-4.
 HEVC in an MP4 has to be tagged `hev1`: an `hvc1` track keeps its parameter sets in its sample
 entry alone, and ffmpeg's muxer takes the copied part's own out of its frames, which would then be
 decoded with the re-encode's (in a test they came out in the order they were decoded).
+
+A refused file is left out as it is with smart cuts off. A refusal known before approval is the
+file's reason on the page and a line in the splitter's log. One found at the cut stops that file
+before anything reaches Sonarr, and its history row says why.
+
+**What frame-exact means here.** The piece starts on the first frame at or after the middle of the
+black and holds every frame of the original from there, each once. The frames before the next
+keyframe are re-encoded, so they are close to the original's and not the same bytes; from the
+keyframe on they are copied. It does not extend to audio or subtitles, which are copied whole
+packet by whole packet (an audio frame is 24 to 36 ms). The piece before ends by time, not by frame
+count, as any stream copy does: with B-frames the two can share a frame or two of the black.
+
+**MPEG-2.** An open GOP's leading B-frames are re-encoded and dropped from the copy. Interlaced
+video is re-encoded as interlaced frame pictures, the fields the same way up as the decoded frames
+say. ATSC (A53) closed captions are carried into the re-encoded frames, and the file is refused if
+they are not. A program stream stamps only some frames with a time, so every read of one has ffmpeg
+work out the rest (`-fflags +genpts`), and the piece is written as an MPEG-2 program stream.
+
+**MPEG-4 with B-frames in an AVI** (`reefarr/split/smartavi.py`). An AVI stores no frame times, only
+an order, so this one is cut by counting frames:
+
+- the file is decoded from its start to the cut, because a seek into one can decode other pictures;
+- the re-encode has B-frames as well, so a decoder keeps its one frame of delay across the join;
+- the copy starts on the keyframe's own chunk and is unpacked (`mpeg4_unpack_bframes`), so a packed
+  bitstream comes out with one frame to a chunk. B-frames that show before the keyframe are dropped
+  and the chunks after them moved up;
+- the piece stays an AVI;
+- the audio has to step by one frame of audio a packet (MP3, MP2, AC-3) or be PCM. A variable
+  bit rate MP3 written as if it were constant does not, and is refused: its times drift from the
+  sound;
+- after the join the whole piece is compared with the original, frame count and pictures. A packed
+  bitstream that is irregular loses frames on being unpacked, and is refused here. ffmpeg's own
+  libxvid writes such streams around a sudden scene change.
+
+A stream copy of such an AVI (a piece with a keyframe at its black, smart cuts on or off) is not
+covered by this: ffmpeg can't write the probe that finds where its seek lands, and the file stops at
+the cut with "no seek lands on the keyframe".
 
 **How the piece is joined.** The re-encode carries its own parameter sets (H.264's SPS and PPS,
 HEVC's VPS, SPS and PPS, MPEG-2's sequence header, MPEG-4's VOL), and the copy has the original's at
@@ -211,7 +251,8 @@ sample aspect ratio, frame rate, field order and time base are the original's; i
 spaced across the join, with a keyframe where the copy starts, and decode in the order they show
 with no errors from the decoder; its audio starts within 0.1 s of its video; and every re-encoded
 frame is within 25 dB (PSNR) of the original frame it stands for, so a re-encode a frame early or
-late is caught. Before the re-encode, a few frames are decoded and an interlaced one refuses the
+late is caught. Before the re-encode, a few frames are decoded and, but for MPEG-2, an interlaced
+one refuses the
 file: MPEG-4 often says nothing of its fields but in its frames. A smart piece that fails any of
 them stops its file before Sonarr sees anything, as any cut that fails does.
 

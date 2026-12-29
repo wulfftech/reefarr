@@ -260,12 +260,9 @@ def test_an_hvc1_mp4_past_the_refusal_is_stopped_by_its_decode(tmp_path, monkeyp
 
 
 REFUSED = [
-    ("mpeg4-b-frames", ".avi", ["-c:v", "mpeg4", "-g", "1000", "-bf", "2", "-vtag", "XVID",
+    ("mpeg4-b-frames", ".mkv", ["-c:v", "mpeg4", "-g", "1000", "-bf", "2", "-vtag", "XVID",
                                 "-sc_threshold", "1000000000"], "libmp3lame",
      "MPEG-4 with B-frames", ("mpeg4", "libmp3lame")),
-    ("mpeg2-interlaced", ".ts", ["-c:v", "mpeg2video", "-g", "1000", "-flags", "+ildct+ilme",
-                                 "-top", "1", "-sc_threshold", "1000000000"], "mp2",
-     "interlaced MPEG-2", ("mpeg2video",)),
     ("hevc-mp4-hvc1", ".mp4", ["-c:v", "libx265", "-tag:v", "hvc1", "-x265-params",
                                "keyint=1000:scenecut=0:open-gop=1:log-level=error"], "aac",
      "HEVC in an MP4 tagged hvc1", ("libx265",)),

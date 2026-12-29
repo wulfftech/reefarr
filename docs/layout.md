@@ -29,7 +29,8 @@ reefarr/
 │                     where each file is cut, by its series' rule; cut.py: the cut by stream
 │                     copy, the held copy, and the check of every piece; smart.py: what a smart
 │                     cut can match and how its parts join, and smartcut.py: one piece re-encoded
-│                     to its first keyframe and copied from there; state.py: .split.json,
+│                     to its first keyframe and copied from there; smartavi.py: the same for MPEG-4
+│                     with B-frames in an AVI, by counting frames; state.py: .split.json,
 │                     its history and the page's asks; pictures.py: the pictures either side of
 │                     each cut; daemon.py: the reefarr-episodemgr container's splitter turn; flow.py: one
 │                     approved file through Sonarr, put back and carry on)

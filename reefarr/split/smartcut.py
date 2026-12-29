@@ -83,6 +83,23 @@ class Plan:
     seek: float = 0.0
 
 
+def with_timestamps(paths: tuple, run):
+    """`run` for an MPEG-PS original: every read of it, and of the piece made from it, has ffmpeg
+    work out the presentation times that are lacking. A program stream stamps only some of its
+    frames (a DVD's, often only the keyframes), and a frame without a time would be taken to show
+    when it is decoded."""
+    def stamped(command: list, timeout: float):
+        out = []
+        for i, arg in enumerate(command):
+            if arg == "-i" and i + 1 < len(command) and command[i + 1] in paths:
+                out += ["-fflags", "+genpts"]
+            elif arg in paths and command[0] == "ffprobe":
+                out += ["-fflags", "+genpts"]
+            out.append(arg)
+        return run(out, timeout)
+    return stamped
+
+
 def _json(run, command) -> dict:
     done = cutting._call(run, command, cutting.PROBE_TIMEOUT)
     try:
@@ -166,6 +183,51 @@ def interlaced(src, at: float, start_time: float, run) -> bool:
     return any(line.strip().split(",")[0] == "1" for line in (done.stdout or "").splitlines())
 
 
+def field_orders(src, at: float, count: int, start_time: float, run) -> set:
+    """The top_field_first of every interlaced frame among the `count` decoded from `at`."""
+    done = cutting._call(run, ["ffprobe", "-v", "error", "-select_streams", "V:0",
+                               "-read_intervals", f"{at + start_time:.3f}%+#{count}",
+                               "-print_format", "json", "-show_entries",
+                               "frame=interlaced_frame,top_field_first", str(src)],
+                         cutting.CUT_TIMEOUT)
+    try:
+        got = json.loads(done.stdout or "{}")
+    except ValueError:
+        got = {}
+    frames = got.get("frames") if isinstance(got, dict) else None
+    return {f.get("top_field_first") for f in frames or []
+            if isinstance(f, dict) and f.get("interlaced_frame") == 1}
+
+
+def mpeg2_stretch(src, p: Plan, video: dict, scratch: Path, run) -> set:
+    """The kinds of closed captions in the stretch to be re-encoded, refusing what the re-encode
+    can't be matched to: interlaced video coded as field pictures or with repeated fields, and
+    captions in a form the encoder doesn't write."""
+    _ffmpeg(run, ["-ss", f"{p.seek:.3f}", "-i", src, "-map", "0:V:0", "-c", "copy",
+                  "-t", f"{p.key - p.seek + 0.5:.3f}", "-f", "mpeg2video",
+                  str(scratch / "stretch.m2v")], "read the stretch to be re-encoded")
+    fields, repeats, captions = smart.mpeg2_coding(_read(scratch / "stretch.m2v", "stretch"))
+    if video.get("parity"):
+        if fields:
+            raise cutting.CutError("a smart cut can't match MPEG-2 coded as field pictures")
+        if repeats:
+            raise cutting.CutError("a smart cut can't match MPEG-2 with repeated fields")
+    if captions - {"a53"}:
+        raise cutting.CutError("a smart cut can't keep this file's kind of closed captions")
+    return captions
+
+
+def captioned(path: list, trim: str | None, run) -> int:
+    """How many decoded frames carry closed captions: of the input `path` gives, cut by `trim`."""
+    chain = f"{trim},showinfo" if trim else "showinfo"
+    done = cutting._call(run, ["ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "info", *path,
+                               "-map", "0:V:0", "-vf", chain, "-f", "null", "-"],
+                         cutting.CUT_TIMEOUT)
+    if done.returncode:
+        raise cutting.CutError("ffmpeg couldn't read the closed captions")
+    return (done.stderr or "").count("A53 Part 4 Closed Captions")
+
+
 def _ffmpeg(run, command: list, what: str) -> None:
     done = cutting._call(run, ["ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-y",
                                *command], cutting.CUT_TIMEOUT)
@@ -210,6 +272,8 @@ def piece(src: str, c, end: float, last: bool, measurement: dict, out: Path, ext
     file's end when `last`): where it starts. CutError when any step fails or the piece doesn't
     come out as the original's."""
     start_time = measurement["start_time"]
+    if measurement["format"] == "mpeg":
+        run = with_timestamps((src, str(out)), run)
     video = describe(src, run)
     why = smart.refusal(video, measurement["format"])
     if why:
@@ -217,10 +281,20 @@ def piece(src: str, c, end: float, last: bool, measurement: dict, out: Path, ext
     codec = video["codec"]
     step = float(1 / smart.rate(video["fps"]))
     target = c.start
+    if smart.reordered(video, measurement["format"]):
+        from . import smartavi
+        return smartavi.piece(src, c, end, last, video, start_time, out, ext, run)
     found = packets(src, f"{target - 1.0 + start_time:.3f}%"
                          f"{target + c.opens + PAST_KEY + start_time:.3f}", start_time, run)
     p = plan(found, target, step)
-    if interlaced(src, p.start, start_time, run):
+    if codec == "mpeg2video" and video.get("field_order") in smart.INTERLACED:
+        orders = field_orders(src, p.start, p.frames, start_time, run)
+        if len(orders) > 1:
+            raise cutting.CutError("a smart cut can't match a field order that changes")
+        # no interlaced frame at all here: the other frames' order is the container's
+        first = orders.pop() if orders else int(video["field_order"][0] == "t")
+        video = {**video, "parity": "tff" if first else "bff"}
+    elif interlaced(src, p.start, start_time, run):
         raise cutting.CutError(f"a smart cut can't match interlaced {smart.CODECS[codec]}")
     scratch = out.parent / "smart"
     shutil.rmtree(scratch, ignore_errors=True)
@@ -238,6 +312,8 @@ def piece(src: str, c, end: float, last: bool, measurement: dict, out: Path, ext
         problem = smart.keyframe_problem(codec, key_data)
         if problem:
             raise cutting.CutError(f"the keyframe at {p.key:.2f} s {problem}")
+        captions = (mpeg2_stretch(src, p, video, scratch, run) if codec == "mpeg2video"
+                    else set())
         ps_id = 0
         if codec == "h264":
             used = smart.h264_ids(smart.units(key_data))
@@ -271,6 +347,9 @@ def piece(src: str, c, end: float, last: bool, measurement: dict, out: Path, ext
                           "-f", joined, str(head)],
                     "give the re-encode its timestamps")
         _looks_like(run, head, original, trim, p)
+        if captions and captioned(["-i", str(head)], None, run) < min(
+                p.frames, captioned(original, trim + f",trim=end_frame={p.frames}", run)):
+            raise cutting.CutError("the re-encode lost closed captions")
         # 7. the copy
         length = [] if last else ["-t", f"{end - seek:.3f}"]
         _ffmpeg(run, ["-ss", f"{seek:.3f}", "-i", src, "-map", "0:V:0", "-c", "copy",
@@ -283,7 +362,8 @@ def piece(src: str, c, end: float, last: bool, measurement: dict, out: Path, ext
             f"ffconcat version 1.0\nfile head{part}\nduration {p.frames * step:.6f}\n"
             f"file tail{part}\n", encoding="utf-8")
         _ffmpeg(run, final_command(src, scratch / "join.ffconcat", out, p.start,
-                                   None if last else end - p.start, ext, video, key_data),
+                                   None if last else end - p.start, ext, video, key_data,
+                                   measurement["format"]),
                 "join the re-encode to the copy")
         # 9. the checks
         check(out, video, p, run)
@@ -322,7 +402,7 @@ def _copied_from_its_keyframe(first: list, p: Plan) -> None:
 
 
 def final_command(src: str, joined: Path, out: Path, start: float, length: float | None,
-                  ext: str, video: dict, key_data: bytes = b"") -> list:
+                  ext: str, video: dict, key_data: bytes = b"", fmt: str = "") -> list:
     """The piece: its video from the join, everything else the original has (but data streams
     and its own video) copied from the piece's first frame, its global and video tags kept, its
     chapters and title dropped as every piece's are."""
@@ -342,6 +422,10 @@ def final_command(src: str, joined: Path, out: Path, start: float, length: float
             cmd += ["-video_track_timescale", str(base.denominator)]
     if length is not None:
         cmd += ["-t", f"{length:.3f}"]
+    if fmt == "mpeg":
+        # an MPEG-2 program stream, whatever the name: for .mpg ffmpeg would write MPEG-1's
+        # system stream, which puts some of the joined frames' times on their neighbours
+        cmd += ["-f", "vob"]
     return cmd + [str(out)]
 
 
@@ -382,6 +466,9 @@ def check(path: Path, video: dict, p: Plan, run) -> None:
                                "-show_entries", "frame=best_effort_timestamp_time",
                                "-of", "csv=p=0", str(path)], cutting.CUT_TIMEOUT)
     decoded = [_time(line.split(",")[0]) for line in (done.stdout or "").splitlines() if line.strip()]
+    if video.get("codec") == "mpeg4" and video.get("b_frames") and decoded[-1:] == [None]:
+        # the frame a decoder with B-frames still holds when the reading stops has no time in an AVI
+        decoded.pop()
     if (done.returncode or (done.stderr or "").strip() or None in decoded
             or any(b <= a for a, b in zip(decoded, decoded[1:]))
             or not any(abs(t - (shown[0] + join)) <= p.step / 2 for t in decoded)):

@@ -82,6 +82,10 @@ def test_a_rate_is_the_fraction_it_says(text, got):
     (_video(codec_name="mpeg4", profile="Simple Profile", level=None, has_b_frames=0), MKV),
     (_video(codec_name="hevc", profile="Main", level=93, codec_tag_string="hev1"), MP4),
     (_video(codec_name="hevc", profile="Main", level=93, codec_tag_string="hvc1"), MKV),
+    (_video(codec_name="mpeg2video", profile="Main", level=8), "mpeg"),
+    (_video(codec_name="mpeg2video", profile="Main", level=8, field_order="tt"), TS),
+    (_video(codec_name="mpeg2video", profile="Main", level=8, field_order="bt"), MKV),
+    (_video(codec_name="mpeg4", profile="Advanced Simple Profile", has_b_frames=1), AVI),
 ])
 def test_what_a_smart_cut_matches(video, fmt):
     assert smart.refusal(video, fmt) is None
@@ -96,8 +100,7 @@ def test_what_a_smart_cut_matches(video, fmt):
     (_video(), "flv", "H.264 in this container"),
     (_video(codec_name="hevc", profile="Main", level=93, codec_tag_string="hvc1"), MP4,
      "HEVC in an MP4 tagged hvc1"),
-    (_video(codec_name="mpeg2video", profile="Main", level=8, field_order="tt"), TS,
-     "interlaced MPEG-2"),
+    (_video(), "mpeg", "H.264 in MPEG-PS"),
     (_video(field_order="bb"), MKV, "interlaced H.264"),
     (_video(codec_name="hevc", profile="Main 10", pix_fmt="yuv420p10le", level=150,
             color_transfer="smpte2084"), MKV, "HDR HEVC"),
@@ -109,7 +112,7 @@ def test_what_a_smart_cut_matches(video, fmt):
     (_video(codec_name="mpeg2video", profile="4:2:2", pix_fmt="yuv422p", level=5), TS,
      "MPEG-2 4:2:2"),
     (_video(level=None), MKV, "H.264 of no known level"),
-    (_video(codec_name="mpeg4", profile="Advanced Simple Profile", has_b_frames=1), AVI,
+    (_video(codec_name="mpeg4", profile="Advanced Simple Profile", has_b_frames=1), MKV,
      "MPEG-4 with B-frames"),
     (_video(codec_name="mpeg4", profile="Advanced Simple Profile", has_b_frames=None), AVI,
      "MPEG-4 with B-frames"),

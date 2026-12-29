@@ -88,11 +88,11 @@ def test_a_file_measured_before_smart_cuts_is_measured_again(box):  # noqa: F811
 
 @pytest.mark.parametrize("video, fmt, said", [
     ({**H264, "field_order": "tt"}, "matroska,webm", "interlaced H.264"),
-    ({**H264, "codec": "mpeg2video", "profile": "Main", "field_order": "tt", "level": 8},
-     "mpegts", "interlaced MPEG-2"),
+    ({**H264, "codec": "hevc", "profile": "Main", "field_order": "tt", "level": 93},
+     "mpegts", "interlaced HEVC"),
     ({**H264, "profile": "High 4:2:2", "pix_fmt": "yuv422p"}, "matroska,webm", "H.264 High 4:2:2"),
-    ({**H264, "codec": "mpeg4", "profile": "Advanced Simple Profile", "b_frames": 1}, "avi",
-     "MPEG-4 with B-frames"),
+    ({**H264, "codec": "mpeg4", "profile": "Advanced Simple Profile", "b_frames": 1},
+     "matroska,webm", "MPEG-4 with B-frames"),
     (H264, "avi", "H.264 in AVI"),
 ])
 def test_video_that_cant_be_matched_is_left_out_saying_why(video, fmt, said):

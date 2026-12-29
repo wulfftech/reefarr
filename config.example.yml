@@ -384,8 +384,10 @@ leftover_torrents:
 # smart_cut: OFF. A file with no keyframe near its black is left out unless this is
 # on; on, the piece after the black is re-encoded from the middle of it to its next
 # keyframe (15 s at most), set up to match the original's video, and stream-copied
-# from there. H.264, HEVC, MPEG-2 and MPEG-4; interlaced, HDR, MPEG-4 with
-# B-frames and HEVC in an MP4 tagged hvc1 are refused with the reason on the page.
+# from there. H.264, HEVC, MPEG-2 (interlaced too, and in .mpg or .vob) and MPEG-4
+# (with B-frames, as Xvid and DivX have them, in an .avi alone). HDR, interlaced
+# video in any codec but MPEG-2 and HEVC in an MP4 tagged hvc1 are refused with the
+# reason on the page.
 # Only true or false; anything else is refused by name. See "Smart cuts" in
 # docs/splitting.md.
 #

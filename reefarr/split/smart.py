@@ -14,17 +14,16 @@ signalling, and progressive frames. What can't be matched safely is refused rath
   H.264   Constrained Baseline, Main, High (8-bit 4:2:0) and High 10 (10-bit 4:2:0), by libx264
   HEVC    Main and Main 10, by libx265
   MPEG-2  Main and Simple, 4:2:0, by ffmpeg's mpeg2video
-  MPEG-4  Simple and Advanced Simple with no B-frames, by ffmpeg's mpeg4
+  MPEG-4  Simple and Advanced Simple, by ffmpeg's mpeg4
 
-and in every codec: no interlaced video (the field order can't be matched to a stream that was
-coded field by field), no HDR (its mastering metadata isn't carried over), and a frame rate ffprobe
-can give. MPEG-4 with B-frames is refused because in an AVI its frames have no presentation
-times of their own: a player times them by their place in the file, and the B-frames that follow
-a keyframe in the file but show before it can't be dropped or kept without moving every frame
-after them. The container has to be one the piece can be joined in: Matroska for all four, MP4
-for H.264 and HEVC, MPEG-TS for H.264, HEVC and MPEG-2, AVI for MPEG-4; and HEVC in an MP4 only
-tagged hev1, since an hvc1 track keeps its parameter sets in the sample entry alone and ffmpeg's
-muxer takes the copied part's own out of its frames.
+and in every codec: no HDR (its mastering metadata isn't carried over) and a frame rate ffprobe
+can give. Interlaced video is matched in MPEG-2 alone, as frame pictures with the fields the same
+way up (not field pictures or repeated fields, which the encoder can't make). MPEG-4 with B-frames
+is matched in an AVI alone, where its frames have no presentation times of their own and are cut
+by counting them (smartavi.py). The container has to be one the piece can be joined in: Matroska
+for all four, MP4 for H.264 and HEVC, MPEG-TS for H.264, HEVC and MPEG-2, MPEG-PS for MPEG-2, AVI
+for MPEG-4; and HEVC in an MP4 only tagged hev1, since an hvc1 track keeps its parameter sets in
+the sample entry alone and ffmpeg's muxer takes the copied part's own out of its frames.
 
 **Joining.** The re-encoded stretch carries its own parameter sets (H.264's SPS and PPS, HEVC's
 VPS, SPS and PPS, MPEG-2's sequence header, MPEG-4's VOL), and the copied part has the original's
@@ -42,7 +41,8 @@ has the headers it needs. Per codec:
   MPEG-2  a sequence end code after the re-encode; an open GOP's leading B-frames are dropped
   MPEG-4  the original's VOL is put in front of each copied keyframe that lacks one
 
-The re-encode has no B-frames, so its frames are written in the order they show.
+The re-encode has no B-frames, so its frames are written in the order they show. The one exception
+is the AVI with B-frames, whose re-encode has them too (smartavi.py).
 """
 
 from __future__ import annotations
@@ -78,6 +78,7 @@ CONTAINERS = {
     "matroska,webm": ("Matroska", ("h264", "hevc", "mpeg2video", "mpeg4")),
     "mov,mp4,m4a,3gp,3g2,mj2": ("MP4", ("h264", "hevc")),
     "mpegts": ("MPEG-TS", ("h264", "hevc", "mpeg2video")),
+    "mpeg": ("MPEG-PS", ("mpeg2video",)),
     "avi": ("AVI", ("mpeg4",)),
 }
 INTERLACED = ("tt", "bb", "tb", "bt")
@@ -163,7 +164,9 @@ def refusal(video, fmt) -> str | None:
         # the copy's own out of its frames: they would be decoded with the re-encode's. hev1
         # keeps them, and Matroska always does
         return "HEVC in an MP4 tagged hvc1"
-    if video.get("field_order") in INTERLACED:
+    # MPEG-2's interlaced frames are re-encoded interlaced. Which field comes first is read off the
+    # decoded frames at the cut: the container's label ("tt", "tb"...) isn't written one way
+    if video.get("field_order") in INTERLACED and codec != "mpeg2video":
         return f"interlaced {name}"
     if video.get("color_transfer") in HDR:
         return f"HDR {name}"
@@ -174,13 +177,23 @@ def refusal(video, fmt) -> str | None:
         return f"{name} {profile} in {video.get('pix_fmt') or 'no known pixel format'}"
     if codec in ("h264", "hevc", "mpeg2video") and video.get("level") is None:
         return f"{name} of no known level"
-    if codec == "mpeg4" and video.get("b_frames") != 0:
+    if codec == "mpeg4" and video.get("b_frames") != 0 and not reordered(video, fmt):
         return "MPEG-4 with B-frames"
     if video.get("width") is None or video.get("height") is None:
         return f"{name} of no known size"
     if rate(video.get("fps")) is None:
         return f"{name} with no frame rate"
     return None
+
+
+# how a reason says a smart cut was wanted and refused
+REFUSED = "a smart cut can't match"
+
+
+def reordered(video: dict, fmt) -> bool:
+    """Whether this is MPEG-4 with B-frames in an AVI, which is cut by counting frames (smartavi.py)
+    because an AVI gives its frames no times of their own."""
+    return video.get("codec") == "mpeg4" and video.get("b_frames") == 1 and fmt == "avi"
 
 
 # ── the encoder ──────────────────────────────────────────────────────────────
@@ -220,6 +233,9 @@ def encoder(video: dict, frames: int, ps_id: int = 0) -> list:
                "-bf", "0", "-g", str(keyint), "-profile:v", profile]
         if level is not None:
             out += ["-level:v", str(level)]
+    if video.get("parity"):
+        # frame pictures with field DCT and field motion, the sequence flagged as not progressive
+        out += ["-flags", "+ildct+ilme"]
     out += ["-pix_fmt", video["pix_fmt"], "-r", video["fps"].replace(":", "/")]
     for key, option in (("color_range", "-color_range"), ("color_space", "-colorspace"),
                         ("color_transfer", "-color_trc"), ("color_primaries", "-color_primaries")):
@@ -236,6 +252,9 @@ def filters(video: dict, start: float) -> str:
     sar = rate(video.get("sar"))
     if sar is not None:
         chain.append(f"setsar={sar.numerator}/{sar.denominator}")
+    if video.get("parity"):
+        # "tff" or "bff": every frame the same way up, one the original flags progressive among them
+        chain.append(f"setfield={video['parity']}")
     return ",".join(chain)
 
 
@@ -379,6 +398,28 @@ def has_header(codec: str, data: bytes) -> bool:
     if codec == "mpeg4":
         return any(data[i + 3] & 0xF0 == 0x20 for i in _starts(data))
     return True
+
+
+def mpeg2_coding(data: bytes) -> tuple:
+    """What a stretch of raw MPEG-2 says about how it is coded: (field pictures, repeated fields,
+    kinds of closed captions). A field picture holds half a frame; a repeated field is how film is
+    flagged up to video's rate (soft telecine), so frames don't each last as long. The captions are
+    "a53" (ATSC's GA94 user data), "dvd" and "scte20"."""
+    fields = repeats = False
+    captions = set()
+    for at in _starts(data):
+        code, rest = data[at + 3], data[at + 4:at + 9]
+        if code == 0xB5 and len(rest) == 5 and rest[0] >> 4 == 8:
+            fields = fields or rest[2] & 3 != 3
+            repeats = repeats or bool(rest[3] & 2)
+        elif code == 0xB2:
+            if rest[:4] == b"GA94" and rest[4:5] == b"\x03":
+                captions.add("a53")
+            elif rest[:4] == b"CC\x01\xf8":
+                captions.add("dvd")
+            elif rest[:1] == b"\x03":
+                captions.add("scte20")
+    return fields, repeats, captions
 
 
 def _starts(data: bytes):

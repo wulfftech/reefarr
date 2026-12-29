@@ -37,7 +37,7 @@ from pathlib import Path
 
 from ..config import Config, SplitRule
 from ..sonarr import Sonarr
-from . import find, held, measure, pictures, rules, state
+from . import find, held, measure, pictures, rules, smart, state
 
 log = logging.getLogger(__name__)
 
@@ -261,6 +261,10 @@ class Daemon:
         for c in info["candidates"]:
             fit, p = self.proposal_for(info, c)
             proposals[c.file_id] = p
+            if (not p.proposed and smart.REFUSED in (p.reason or "")
+                    and p.reason != old_files.get(c.file_id, {}).get("reason")):
+                # left out as it would be with smart cuts off, said once, with why
+                self.store.say(f"{info['title']} file {c.file_id}: {p.reason}")
             cuts = [asdict(cut) for cut in p.cuts]
             before = {cut["k"]: cut for cut in old_files.get(c.file_id, {}).get("cuts", [])}
             for cut in cuts:
