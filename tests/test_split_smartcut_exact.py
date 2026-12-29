@@ -7,7 +7,7 @@ import pytest
 
 from reefarr.split import cut, measure, rules, smart, smartcut
 
-from test_split_smartcut_mpeg2_avi import MPEG4, _clip, _numbers
+from test_split_smartcut_mpeg2_avi import INTERLACED, MPEG2, MPEG4, _clip, _numbers, _propose
 from test_split_smartcut_real import _needs
 
 FILM = "24000/1001"
@@ -56,3 +56,41 @@ def test_a_re_encode_a_frame_early_is_not_compared_with_itself(tmp_path, monkeyp
     monkeypatch.setattr(smart, "filters", lambda video, start: filters(video, start - step))
     with pytest.raises(cut.CutError, match="the re-encode isn't the original's frames"):
         _sweep(tmp_path, src, (13.7,))
+
+
+# ── MPEG-2's own flags ───────────────────────────────────────────────────────
+
+
+def _patch(src, extension, byte, keep, after=0):
+    """`src` with `keep` applied to one byte of every MPEG-2 extension of the kind `extension`
+    past the first `after` of them: a coding ffmpeg's encoder won't write."""
+    data = bytearray(src.read_bytes())
+    at, seen = data.find(b"\x00\x00\x01\xb5"), 0
+    while at != -1:
+        if data[at + 4] >> 4 == extension:
+            if seen >= after:
+                data[at + byte] &= keep
+            seen += 1
+        at = data.find(b"\x00\x00\x01\xb5", at + 4)
+    assert seen > after
+    src.write_bytes(data)
+    return src
+
+
+def _cut(tmp_path, src):
+    m, proposal = _propose(src)
+    assert proposal.proposed, proposal.reason
+    return cut.cut(str(src), proposal, m, tmp_path / "pieces")
+
+
+def test_a_field_order_that_changes_in_the_stretch_stops_the_file(tmp_path):
+    """From the middle of the re-encoded stretch on, bottom field first. The frames read for the
+    check are those of the stretch, not the ones after the keyframe before it."""
+    _needs("mpeg2video")
+    src = _clip(tmp_path / "f.mkv", INTERLACED, ["ac3"], scan="tff")
+    # the stretch is frames 638 to 700; Top Field First is the top bit of the fourth byte
+    _patch(src, 8, 7, 0x7F, after=665)
+    with pytest.raises(cut.CutError, match="a field order that changes"):
+        _cut(tmp_path, src)
+
+

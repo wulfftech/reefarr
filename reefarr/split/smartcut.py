@@ -9,7 +9,7 @@ The steps, each one ffmpeg or ffprobe run, in a folder of their own beside the p
    frame at or after the cut), the keyframe K the copy starts on (the first after that), how many
    frames lie between, that they are evenly spaced, K's decode delay (how long before it shows
    it is decoded) and whether any frame after K in the file shows before it (an open GOP);
-3. a few frames decoded, and refused if any is interlaced: an MPEG-4 stream says nothing about
+3. the frames to be re-encoded decoded, and refused if any is interlaced: an MPEG-4 stream says nothing about
    its fields until its frames are decoded;
 4. K's access unit, raw: refused unless a copy can start on it, and, for H.264, where the
    original's SPS and PPS come from;
@@ -177,29 +177,28 @@ def plan(found: list, target: float, step: float) -> Plan:
     return Plan(start, at, len(between), step, round(delay, 6), leading, round(seek, 3))
 
 
-def interlaced(src, at: float, start_time: float, run) -> bool:
-    """Whether any of a few frames decoded around `at` is interlaced."""
+def stretch_frames(src, p: Plan, start_time: float, run) -> list:
+    """(interlaced, top field first) of each decoded frame to be re-encoded, picked by its time:
+    a read from a given time starts at the keyframe before it, so counting frames from there
+    would be of others."""
     done = cutting._call(run, ["ffprobe", "-v", "error", "-select_streams", "V:0",
-                               "-read_intervals", f"{at + start_time:.3f}%+#8",
-                               "-show_entries", "frame=interlaced_frame", "-of", "csv=p=0",
-                               str(src)], cutting.PROBE_TIMEOUT)
-    return any(line.strip().split(",")[0] == "1" for line in (done.stdout or "").splitlines())
-
-
-def field_orders(src, at: float, count: int, start_time: float, run) -> set:
-    """The top_field_first of every interlaced frame among the `count` decoded from `at`."""
-    done = cutting._call(run, ["ffprobe", "-v", "error", "-select_streams", "V:0",
-                               "-read_intervals", f"{at + start_time:.3f}%+#{count}",
+                               "-read_intervals",
+                               f"{p.seek + start_time:.3f}%{p.key + start_time + PAST_KEY:.3f}",
                                "-print_format", "json", "-show_entries",
-                               "frame=interlaced_frame,top_field_first", str(src)],
-                         cutting.CUT_TIMEOUT)
+                               "frame=best_effort_timestamp_time,interlaced_frame,top_field_first",
+                               str(src)], cutting.CUT_TIMEOUT)
     try:
         got = json.loads(done.stdout or "{}")
     except ValueError:
         got = {}
     frames = got.get("frames") if isinstance(got, dict) else None
-    return {f.get("top_field_first") for f in frames or []
-            if isinstance(f, dict) and f.get("interlaced_frame") == 1}
+    lo, hi = p.start + start_time - p.step / 2, p.key + start_time - p.step / 2
+    out = [(f.get("interlaced_frame") == 1, f.get("top_field_first") == 1)
+           for f in frames or [] if isinstance(f, dict)
+           and (at := _time(f.get("best_effort_timestamp_time"))) is not None and lo <= at < hi]
+    if len(out) != p.frames:
+        raise cutting.CutError(f"the frames at the cut at {clock(p.start)} couldn't be read")
+    return out
 
 
 def mpeg2_stretch(src, p: Plan, video: dict, scratch: Path, run) -> set:
@@ -290,14 +289,15 @@ def piece(src: str, c, end: float, last: bool, measurement: dict, out: Path, ext
     found = packets(src, f"{target - 1.0 + start_time:.3f}%"
                          f"{target + c.opens + PAST_KEY + start_time:.3f}", start_time, run)
     p = plan(found, target, step)
+    shown = stretch_frames(src, p, start_time, run)
     if codec == "mpeg2video" and video.get("field_order") in smart.INTERLACED:
-        orders = field_orders(src, p.start, p.frames, start_time, run)
+        orders = {first for woven, first in shown if woven}
         if len(orders) > 1:
             raise cutting.CutError("a smart cut can't match a field order that changes")
         # no interlaced frame at all here: the other frames' order is the container's
-        first = orders.pop() if orders else int(video["field_order"][0] == "t")
+        first = orders.pop() if orders else video["field_order"][0] == "t"
         video = {**video, "parity": "tff" if first else "bff"}
-    elif interlaced(src, p.start, start_time, run):
+    elif codec != "mpeg2video" and any(woven for woven, _ in shown):
         raise cutting.CutError(f"a smart cut can't match interlaced {smart.CODECS[codec]}")
     scratch = out.parent / "smart"
     shutil.rmtree(scratch, ignore_errors=True)

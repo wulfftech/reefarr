@@ -266,10 +266,14 @@ def test_every_re_encoded_frame_has_to_be_the_originals(values, said):
             smartcut._looks_like(run, Path("head.ts"), ["-i", "/TV/a.mkv"], 25.52, _plan())
 
 
-@pytest.mark.parametrize("lines, got", [("0\n0\n0\n", False), ("0\n1\n", True), ("", False)])
-def test_a_decoded_frame_says_whether_the_video_is_interlaced(lines, got):
-    """An MPEG-4 stream says nothing of its fields until a frame of it is decoded."""
+@pytest.mark.parametrize("times, woven", [((25.52, 25.56), [False, True]),
+                                          ((25.48, 25.52, 25.56, 25.60), [False, True])])
+def test_the_frames_to_be_re_encoded_are_picked_by_their_time(times, woven):
+    """A read from a time starts at the keyframe before it: what is before the piece's first
+    frame or at the keyframe isn't one of them."""
     def run(command, timeout):
-        assert "frame=interlaced_frame" in command
-        return subprocess.CompletedProcess(command, 0, lines, "")
-    assert smartcut.interlaced("/TV/a.avi", 25.5, 0.0, run) is got
+        got = [{"best_effort_timestamp_time": f"{t:.6f}", "interlaced_frame": int(t == 25.56),
+                "top_field_first": 0} for t in times]
+        return subprocess.CompletedProcess(command, 0, json.dumps({"frames": got}), "")
+    p = smartcut.Plan(25.52, 25.60, 2, 0.04, 0.0, 0, 19.0)
+    assert [i for i, _ in smartcut.stretch_frames("/TV/a.avi", p, 0.0, run)] == woven
