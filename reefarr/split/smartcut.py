@@ -9,8 +9,8 @@ The steps, each one ffmpeg or ffprobe run, in a folder of their own beside the p
    frame at or after the cut), the keyframe K the copy starts on (the first after that), how many
    frames lie between, that they are evenly spaced, K's decode delay (how long before it shows
    it is decoded) and whether any frame after K in the file shows before it (an open GOP);
-3. the frames to be re-encoded decoded, and refused if any is interlaced: an MPEG-4 stream says nothing about
-   its fields until its frames are decoded;
+3. the frames to be re-encoded decoded, and refused if any is interlaced, but for MPEG-2: an
+   MPEG-4 stream says nothing about its fields until its frames are decoded;
 4. K's access unit, raw: refused unless a copy can start on it, and, for H.264, where the
    original's SPS and PPS come from;
 5. the re-encode, of exactly those frames, raw;
@@ -201,21 +201,36 @@ def stretch_frames(src, p: Plan, start_time: float, run) -> list:
     return out
 
 
-def mpeg2_stretch(src, p: Plan, video: dict, scratch: Path, run) -> set:
-    """The kinds of closed captions in the stretch to be re-encoded, refusing what the re-encode
-    can't be matched to: interlaced video coded as field pictures or with repeated fields, and
-    captions in a form the encoder doesn't write."""
+def mpeg2_stretch(src, p: Plan, shown: list, key_data: bytes, scratch: Path, run) -> tuple:
+    """(the kinds of closed captions, the field order to re-encode interlaced in: "tff", "bff"
+    or None for progressive) of the stretch to be re-encoded, `shown` its frames as
+    stretch_frames gives them. Refuses what the re-encode can't be matched to: field pictures,
+    repeated fields, captions in a form the encoder doesn't write, and frames that don't go with
+    the sequence's own progressive flag. A decoder starts again where that flag changes, and
+    drops the frame it holds: the re-encode's has to be the original's, and the encoder unsets
+    it only for frames it codes as interlaced."""
     _ffmpeg(run, ["-ss", f"{p.seek:.3f}", "-i", src, "-map", "0:V:0", "-c", "copy",
                   "-t", f"{p.key - p.seek + 0.5:.3f}", "-f", "mpeg2video",
                   str(scratch / "stretch.m2v")], "read the stretch to be re-encoded")
-    fields, repeats, captions = smart.mpeg2_coding(_read(scratch / "stretch.m2v", "stretch"))
+    data = _read(scratch / "stretch.m2v", "stretch")
+    fields, repeats, captions = smart.mpeg2_coding(data)
     if fields:
         raise cutting.CutError("a smart cut can't match MPEG-2 coded as field pictures")
     if repeats:
         raise cutting.CutError("a smart cut can't match MPEG-2 with repeated fields")
     if captions - {"a53"}:
         raise cutting.CutError("a smart cut can't keep this file's kind of closed captions")
-    return captions
+    if not (smart.interlaced_sequence(data) or smart.interlaced_sequence(key_data)):
+        if any(woven for woven, _ in shown):
+            raise cutting.CutError("a smart cut can't match MPEG-2 whose interlacing changes")
+        return captions, None
+    if not all(woven for woven, _ in shown):
+        raise cutting.CutError("a smart cut can't match MPEG-2 with progressive frames in an "
+                               "interlaced stream")
+    orders = {first for _, first in shown}
+    if len(orders) > 1:
+        raise cutting.CutError("a smart cut can't match a field order that changes")
+    return captions, "tff" if orders.pop() else "bff"
 
 
 def captioned(path: list, trim: str | None, run) -> int:
@@ -289,14 +304,7 @@ def piece(src: str, c, end: float, last: bool, measurement: dict, out: Path, ext
                          f"{target + c.opens + PAST_KEY + start_time:.3f}", start_time, run)
     p = plan(found, target, step)
     shown = stretch_frames(src, p, start_time, run)
-    if codec == "mpeg2video" and video.get("field_order") in smart.INTERLACED:
-        orders = {first for woven, first in shown if woven}
-        if len(orders) > 1:
-            raise cutting.CutError("a smart cut can't match a field order that changes")
-        # no interlaced frame at all here: the other frames' order is the container's
-        first = orders.pop() if orders else video["field_order"][0] == "t"
-        video = {**video, "parity": "tff" if first else "bff"}
-    elif codec != "mpeg2video" and any(woven for woven, _ in shown):
+    if codec != "mpeg2video" and any(woven for woven, _ in shown):
         raise cutting.CutError(f"a smart cut can't match interlaced {smart.CODECS[codec]}")
     scratch = out.parent / "smart"
     shutil.rmtree(scratch, ignore_errors=True)
@@ -314,8 +322,11 @@ def piece(src: str, c, end: float, last: bool, measurement: dict, out: Path, ext
         problem = smart.keyframe_problem(codec, key_data)
         if problem:
             raise cutting.CutError(f"the keyframe at {p.key:.2f} s {problem}")
-        captions = (mpeg2_stretch(src, p, video, scratch, run) if codec == "mpeg2video"
-                    else set())
+        captions = set()
+        if codec == "mpeg2video":
+            # what the stream and its frames say, whatever the container's label
+            captions, parity = mpeg2_stretch(src, p, shown, key_data, scratch, run)
+            video = {**video, "parity": parity}
         ps_id = 0
         if codec == "h264":
             used = smart.h264_ids(smart.units(key_data))
@@ -479,3 +490,7 @@ def check(path: Path, video: dict, p: Plan, run) -> None:
             or any(b <= a for a, b in zip(decoded, decoded[1:]))
             or not any(abs(t - (shown[0] + join)) <= p.step / 2 for t in decoded)):
         raise cutting.CutError(f"{path.name} doesn't decode in order across the join")
+    # a decoder that starts again at the join drops the frame it holds, with every packet there
+    if any(abs((b - a) - p.step) > SPACING * p.step for a, b in zip(decoded, decoded[1:])):
+        raise cutting.CutError(f"{path.name}'s decoded frames aren't evenly spaced across the "
+                               "join")

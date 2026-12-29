@@ -77,10 +77,35 @@ def _patch(src, extension, byte, keep, after=0):
     return src
 
 
+def _film(path):
+    """Film as a disc or a broadcast carries it: progressive frames in a sequence that says it
+    isn't progressive. At 240 lines that is a row of macroblocks more for the decoder than a
+    progressive sequence has, which is what makes it start again at a join between the two."""
+    return _patch(_clip(path, MPEG2, ["ac3"]), 1, 5, 0xF7)
+
+
 def _cut(tmp_path, src):
     m, proposal = _propose(src)
     assert proposal.proposed, proposal.reason
     return cut.cut(str(src), proposal, m, tmp_path / "pieces")
+
+
+@pytest.mark.parametrize("name", ["film.ts", "film.mkv", "film.mpg"])
+def test_mpeg_2_film_in_an_interlaced_sequence_stops_the_file(tmp_path, name):
+    _needs("mpeg2video")
+    src = _film(tmp_path / name)
+    with pytest.raises(cut.CutError, match="progressive frames in an interlaced stream"):
+        _cut(tmp_path, src)
+
+
+def test_a_frame_the_join_drops_is_seen_in_the_decoded_frames(tmp_path, monkeypatch):
+    """With the sequence's flag not read, the film is re-encoded as a progressive sequence: the
+    decoder starts again at the join and drops a frame, with every packet of it there."""
+    _needs("mpeg2video")
+    src = _film(tmp_path / "film.ts")
+    monkeypatch.setattr(smart, "interlaced_sequence", lambda data: False)
+    with pytest.raises(cut.CutError, match="decoded frames aren't evenly spaced"):
+        _cut(tmp_path, src)
 
 
 @pytest.mark.parametrize("found, said", [((True, False, set()), "field pictures"),
@@ -105,3 +130,9 @@ def test_a_field_order_that_changes_in_the_stretch_stops_the_file(tmp_path):
         _cut(tmp_path, src)
 
 
+def test_interlaced_frames_in_a_progressive_sequence_stop_the_file(tmp_path, monkeypatch):
+    _needs("mpeg2video")
+    src = _clip(tmp_path / "i.ts", INTERLACED, ["mp2"], scan="tff")
+    monkeypatch.setattr(smart, "interlaced_sequence", lambda data: False)
+    with pytest.raises(cut.CutError, match="interlacing changes"):
+        _cut(tmp_path, src)

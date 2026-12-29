@@ -422,6 +422,13 @@ def mpeg2_coding(data: bytes) -> tuple:
     return fields, repeats, captions
 
 
+def interlaced_sequence(data: bytes) -> bool:
+    """Whether any sequence extension in raw MPEG-2 has progressive_sequence unset: the stream
+    of interlaced video, and of film on a disc or a broadcast, whose frames are progressive."""
+    return any(data[at + 3] == 0xB5 and at + 5 < len(data) and data[at + 4] >> 4 == 1
+               and not data[at + 5] & 0x08 for at in _starts(data))
+
+
 def _starts(data: bytes):
     at = data.find(b"\x00\x00\x01")
     while at != -1 and at + 3 < len(data):
