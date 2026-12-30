@@ -62,8 +62,11 @@ POLL = 5
 ENDED = ("completed", "failed", "aborted", "cancelled", "orphaned")
 EXPECTED = "Episode file on disk contains more episodes than this file contains"
 # what the preview says of a file for an episode that already has one it judges no worse. The
-# ManualImport command doesn't apply these either
-UPGRADE = ("Not an upgrade for existing episode file", "Not a Custom Format upgrade for existing episode file")
+# ManualImport command doesn't apply these either. All of Sonarr's UpgradeSpecification: a lower
+# quality, a lower revision of the same one (the file there is a proper), lower custom formats
+UPGRADE = ("Not an upgrade for existing episode file",
+           "Not a quality revision upgrade for existing episode file",
+           "Not a Custom Format upgrade for existing episode file")
 # beside the held copy: the original's quality, languages and release group, for putting it back
 ORIGINAL = "original.json"
 # the subtitle files beside a video: named for it, with a language or nothing before the extension

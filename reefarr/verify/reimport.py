@@ -20,7 +20,7 @@ ran this way through Sonarr on 2026-11-06:
             two-story file, SxxEyyEww where they are not consecutive); Sonarr's parse has to read
             exactly those episodes back
   preview   Sonarr's manual import preview of the job's folder; any rejection that is not Sonarr
-            guarding an upgrade (EXPECTED) stops the job
+            guarding the file that is there (EXPECTED) stops the job
   import    one ManualImport command, each copy onto exactly its episodes at its original's
             quality, languages and release group, importMode move. Sonarr renames it to its
             naming scheme and recycles the file each episode had
@@ -65,8 +65,11 @@ POLL = 5
 # what Sonarr's manual import preview says of a file for an episode that already has one, as far
 # as it has been seen to: the upgrade rules refusing a file they judge no better. The ManualImport
 # command does not apply them (it is how an operator imports a worse file on purpose), so these
-# are expected and the job goes on. Any other reason stops the job before anything changed
-EXPECTED = flow.UPGRADE
+# are expected and the job goes on. So is a target whose file is on more episodes than the copy: the
+# check has made sure each of them gets a file from the job, or the file there is one the job moves,
+# whose episodes are left missing as the release says. Any other reason stops the job before anything
+# changed
+EXPECTED = (flow.EXPECTED, *flow.UPGRADE)
 _EXT = re.compile(r"\A\.[A-Za-z0-9]{1,8}\Z")
 # a scene name's episode tag, alone or as a range: S01E03, S06E01E02, S09E23-E24, S03E03-04
 _TAG = re.compile(r"(?i)S\d{1,2}E\d{1,3}(?:-?E\d{1,3}|-\d{1,3}(?!\d))*")

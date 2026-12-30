@@ -513,8 +513,10 @@ the page's **Now** row while it runs:
    read exactly those episodes back.
 4. **preview.** Sonarr's manual import preview of the job's folder. An existing file on the target
    makes Sonarr's upgrade rules reject the copy ("Not an upgrade for existing episode file(s)", "Not
-   a Custom Format upgrade for existing episode file(s)"); the ManualImport command does not apply
-   them, so those two are expected. Any other rejection, or an episode other than the target, stops
+   a quality revision upgrade for existing episode file(s)", "Not a Custom Format upgrade for
+   existing episode file(s)"), and one on more episodes than the copy is rejected with "Episode file
+   on disk contains more episodes than this file contains"; the ManualImport command does not apply
+   them, so those four are expected. Any other rejection, or an episode other than the target, stops
    the job.
 5. **import.** One ManualImport command, each copy onto exactly its targets (`episodeIds` holds
    all of them, and a copy for several is a `multiEpisode` import) at its original's quality,

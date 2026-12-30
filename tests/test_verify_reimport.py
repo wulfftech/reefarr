@@ -352,6 +352,38 @@ def test_a_name_sonarr_does_not_read_back_as_the_target_is_refused_and_the_copie
     _skipped(rbox, "name")
 
 
+@pytest.mark.parametrize("reason", [
+    # as Sonarr's UpgradeSpecification and SameEpisodesImportSpecification write them
+    "Not an upgrade for existing episode file(s). Existing quality: WEBDL-1080p. New Quality HDTV-720p.",
+    "Not a quality revision upgrade for existing episode file(s)",
+    "Not a Custom Format upgrade for existing episode file(s). New: [] (0) do not improve on "
+    "Existing: [x265] (50)",
+    "Not a Custom Format upgrade for existing episode file(s). AfterRename: [] (0) do not improve on "
+    "Existing: [x265] (50) even though BeforeRename: [x265 HDR] (60) did.",
+    "Episode file on disk contains more episodes than this file contains",
+])
+def test_what_sonarr_says_of_the_file_a_target_has_does_not_stop_the_job(rbox, reason):
+    _checked(rbox, ONE_WAY)
+    rbox.sonarr.rejections["Seinfeld - S01E03 - The 3.mkv"] = reason
+    assert _reimport(rbox, (903, 503)) == "reimporting"
+    assert rbox.sonarr.calls == ["preview", "import", "delete"]
+
+
+def test_two_files_replace_a_double_sonarr_says_has_more_episodes(rbox):
+    """1x01's and 1x02's files are 1x03's and 1x04's, which are on one file: the one job gives each
+    of its episodes a file, so what Sonarr says of it at the preview is no reason to stop."""
+    _checked(rbox, {3: 1, 4: 2, 5: 3, 6: 6, 7: 7, 8: 8})
+    rbox.sonarr.on[4] = rbox.sonarr.on[3]
+    td._ask(rbox, "77:1")
+    td._until_idle(rbox.d)
+    assert (_row(rbox, "1x01")["other"], _row(rbox, "1x02")["other"]) == ("1x03", "1x04")
+    for name in ("Seinfeld - S01E03 - The 3.mkv", "Seinfeld - S01E04 - The 4.mkv"):
+        rbox.sonarr.rejections[name] = "Episode file on disk contains more episodes than this file contains"
+    rbox.sonarr.bin = "/bin"
+    assert _reimport(rbox, (903, 503), (904, 504)) == "reimporting", _log(rbox)[0]
+    assert "import" in rbox.sonarr.calls and rbox.sonarr.on[3] != rbox.sonarr.on[4]
+
+
 def test_a_rejection_that_is_not_the_upgrade_rule_is_refused_at_the_preview(rbox):
     _checked(rbox, ONE_WAY)
     rbox.sonarr.rejections["Seinfeld - S01E03 - The 3.mkv"] = "Unable to parse file"
