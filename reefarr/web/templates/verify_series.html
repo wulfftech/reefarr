@@ -38,10 +38,11 @@
 {%- for r in e.resolved if r.synopsis %}<p class="description synopsis">{% if g.movable %}<span class="mono">{{ r.ident }}</span> {% endif %}{{ r.synopsis }}</p>{% endfor %}
 {%- endmacro %}
 
-{#- Under the file's name: how long it runs against TVDB's run time for its episodes, and the
-    stories it holds besides them. -#}
+{#- Under the file's name: how long it runs against TVDB's run time for its episodes, how many it
+    has the length of where it is on too many, and the stories it holds besides them. -#}
 {% macro file_notes(g) -%}
 {%- if g.length %}<br><span class="hint{% if g.length.off %} warn-text{% endif %}">Runtime{% if g.length.runs %} {{ g.length.runs }}{% endif %}{% if g.length.tvdb %} [TVDB {{ g.length.tvdb }}m]{% endif %}</span>{% endif %}
+{%- if g.overlinked %}<br><span class="hint warn-text overlinked">On {{ g.overlinked.on }} Episodes, Length of {{ g.overlinked.fits }}</span>{% endif %}
 {%- if g.holds %}<br><span class="hint">Also holds {% for h in g.holds %}<span class="mono">{{ h.ident }}</span> {{ h.title }}{% if not loop.last %}, {% endif %}{% endfor %}</span>{{ split_line(g) }}{% endif %}
 {%- endmacro %}
 
@@ -157,7 +158,8 @@
       &middot; {{ vp.summary.counts["looks like"] }} Misfiled
       &middot; {{ vp.summary.counts["subtitles are"] }} Sub Mismatch
       &middot; {{ vp.summary.counts["can't tell"] }} Unable to Determine{% if vp.summary.same_video %}
-      &middot; {{ vp.summary.same_video }} Same Video as Another{% endif %}</td></tr>{% endif %}
+      &middot; {{ vp.summary.same_video }} Same Video as Another{% endif %}{% if vp.summary.overlinked %}
+      &middot; {{ vp.summary.overlinked }} on Too Many Episodes{% endif %}</td></tr>{% endif %}
   </tbody>
 </table>
 </div>

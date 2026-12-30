@@ -181,10 +181,14 @@ def references(runtime_minutes, files, found: list[Candidate]) -> list[float]:
                and (length := _file_length(f)) is not None]
     if singles:
         out.append(statistics.median(singles))
-    per = [c.length / len(c.episodes) for c in found if c.length]
+    per = _per(found)
     if len(per) >= OWN_MEDIAN_FROM:
         out.append(statistics.median(per))
     return out
+
+
+def _per(found: list[Candidate]) -> list[float]:
+    return [c.length / len(c.episodes) for c in found if c.length]
 
 
 def fit(length: float | None, episodes: int, refs: list[float]) -> str:
@@ -196,3 +200,26 @@ def fit(length: float | None, episodes: int, refs: list[float]) -> str:
     if refs and all(per < SHORT * r for r in refs):
         return "short"
     return "fits"
+
+
+def overlinked(runtime_minutes, files, found: list[Candidate], own: dict) -> dict:
+    """{file id: how many episodes it has the length of, at least one} for the candidates on too many:
+    the ones short by every reference, and by the run times of the file's own episodes, `own` ({file
+    id: the mean in seconds of those TVDB has}). A half-hour of two stories on 19 has the
+    length of two.
+
+    The count is by the shortest reference, less what the short files themselves make of the
+    candidates' median: a series with several of them would have each hold more than it does."""
+    refs = references(runtime_minutes, files, found)
+
+    def held_to(c: Candidate) -> list[float]:
+        return [*refs, own[c.file_id]] if own.get(c.file_id) else refs
+    short = [c for c in found if fit(c.length, len(c.episodes), held_to(c)) == "short"]
+    if len(_per(found)) >= OWN_MEDIAN_FROM:
+        median = refs.pop()  # the candidates' own, which references() puts last
+        whole = _per([c for c in found if c not in short])
+        if len(whole) >= OWN_MEDIAN_FROM:
+            refs.append(statistics.median(whole))
+        elif not refs:
+            refs.append(median)
+    return {c.file_id: max(round(c.length / min(held_to(c))), 1) for c in short}

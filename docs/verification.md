@@ -152,7 +152,17 @@ title card, is at 0.995 on its own file and 0.766 on 6x16's.
 
 A file on two episodes looks like two others, the first of them for its first episode. Where only one
 other is found, it is said of the episode whose half of the file it is in: the still's moment, or the
-half of the dialogue that is more like it.
+half of the dialogue that is more like it. Where that isn't known (the audio of a file longer or shorter
+than its episodes, or on three or more) and it falls to an episode that matches, it is not passed on to
+another: that would be a guess, and Reimport would act on it.
+
+A file can also be on more episodes than it holds: a half-hour of two stories on 19. When a check
+starts, each file of the series on two episodes or more is held to the splitter's
+[length test](splitting.md), against the same three references, with the middle of the episodes' run
+times as TVDB's, and against the run times TVDB has for its own episodes. One under 0.6 of all of them is listed
+under Mismatch Detected with how many episodes it is on and how many it has the length of, by the
+shortest. One nearer than that isn't: a file on three with the length of two. It changes no verdict: the
+episodes found in it match, and the rest mostly can't be told.
 
 A file that runs a story or more past its episodes' run times may hold that many more ("Also
 holds" on the page): the strongest rivals, while the file is found its own episode. A still finds one

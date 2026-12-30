@@ -294,6 +294,8 @@ def _summary(raw) -> dict | None:
             "counts": _counts(raw.get("counts")),
             "by_subtitles": statefile.whole(raw.get("by_subtitles"), 0, 10 ** 6) or 0,
             "same_video": statefile.whole(raw.get("same_video"), 0, 10 ** 6) or 0,
+            # its files on more episodes than they have the length of
+            "overlinked": statefile.whole(raw.get("overlinked"), 0, 10 ** 6) or 0,
             # every way its seasons were checked; None for a summary written before they were kept
             "methods": methods_of(raw.get("methods"))}
 
@@ -560,6 +562,15 @@ def _seconds(value) -> float | None:
     return None if not got else float(got)
 
 
+def _overlinked(raw) -> dict | None:
+    """How many episodes Sonarr has a file `on`, and how many it `fits` by its length, where that is
+    fewer (daemon._overlinked), or None."""
+    if not isinstance(raw, dict):
+        return None
+    on, fits = (statefile.whole(raw.get(k), 1, 10 ** 4) for k in ("on", "fits"))
+    return None if on is None or fits is None or fits >= on else {"on": on, "fits": fits}
+
+
 def _subtitle_file(raw) -> dict | None:
     """The subtitle file a check read beside a video (dialogue.file_mark), whole or None: a
     removal is held to all of it."""
@@ -604,6 +615,7 @@ def _episode(raw) -> dict | None:
         subtitle_file=_subtitle_file(raw.get("subtitle_file")),
         # the file's length (Sonarr's mediaInfo) and TVDB's run time for the episode
         seconds=_seconds(raw.get("seconds")), runtime=_runtime(raw.get("runtime")),
+        overlinked=_overlinked(raw.get("overlinked")),
         description=_text(raw.get("description"), DESCRIPTION_CHARS),
         found=[w for w in found[:FOUND_KEPT] if isinstance(w, str) and w.isprintable()
                and 0 < len(w) <= 40] if isinstance(found, list) else [],

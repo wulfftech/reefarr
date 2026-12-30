@@ -46,6 +46,7 @@ from __future__ import annotations
 
 import datetime as dt
 import logging
+import statistics
 import tempfile
 import threading
 import time
@@ -54,6 +55,7 @@ from pathlib import Path
 from .. import bazarr as bazarr_mod
 from ..config import Config
 from ..sonarr import Sonarr
+from ..split import find
 from ..split import state as split_state
 from ..split.daemon import library_file
 from . import cards, dialogue, ocr, reimport, same, state, stills, stories, stt, subtitles, vision
@@ -150,6 +152,19 @@ def extra_stories(seconds: float | None, runtimes: list) -> int:
     return max(0, int((seconds - sum(runtimes) * 60 - LENGTH_SLACK) / story + 0.4))
 
 
+def _overlinked(sid: int, episodes, files) -> dict:
+    """{file id: {on: how many episodes Sonarr has it on, fits: how many it has the length of}} for the
+    series' files on too many: the splitter's too-short rule (split/find.py), over the whole series
+    whatever season is checked, with the middle of its episodes' run times as TVDB's for the series."""
+    found = find.candidates(sid, episodes, files)
+    minutes = {_int(r.get("id")): m for r in episodes or [] if isinstance(r, dict)
+               and (m := _int(r.get("runtime"))) is not None and 0 < m < 10 ** 4}
+    own = {c.file_id: 60 * statistics.mean(theirs) for c in found
+           if (theirs := [minutes[e.id] for e in c.episodes if e.id in minutes])}
+    got = find.overlinked(statistics.median(minutes.values()) if minutes else None, files, found, own)
+    return {c.file_id: {"on": len(c.episodes), "fits": got[c.file_id]} for c in found if c.file_id in got}
+
+
 def _screenshot(row: dict) -> str | None:
     for image in row.get("images") or []:
         if isinstance(image, dict) and image.get("coverType") == "screenshot":
@@ -168,6 +183,8 @@ class Season:
         self.episodes = episodes
         # {file id: {path, size, seconds, episodes: [ids]}}
         self.files = files
+        # {file id: {on, fits}} for the files on more episodes than they have the length of (_overlinked)
+        self.overlinked: dict = {}
         self.phase = "stills"
         self.views: dict = {}
         self.urls: dict = {}
@@ -556,6 +573,9 @@ class Daemon:
             self._drop()
             return
         self.seasons = self._seasons(episodes, files, asked["season"])
+        over = _overlinked(sid, episodes, files)
+        for season in self.seasons:
+            season.overlinked = {fid: over[fid] for fid in season.files if fid in over}
         if not self.seasons:
             which = f"season {asked['season']}" if asked["season"] is not None else "it"
             self.store.say(f"{title}: no files in {which} to check")
@@ -1235,6 +1255,7 @@ class Daemon:
                 "size": s.files[fid]["size"],
                 "subtitle_file": s.subtitle_files.get(fid),
                 "seconds": s.files[fid].get("seconds"), "runtime": e.get("runtime"),
+                "overlinked": s.overlinked.get(fid),
                 "description": e["overview"],
                 "found": s.descriptions.found(text, eid)[:state.FOUND_KEPT] if text else [],
                 "pictures": pictures,
@@ -1342,6 +1363,8 @@ class Daemon:
         results = self.results if results is None else results
         counts = {k: 0 for k in v.OVERALL}
         by_subtitles = twice = 0
+        over = {row.get("file_id") for season in results["seasons"].values()
+                for row in season["episodes"] if row.get("overlinked")}
         used = {m for season in results["seasons"].values() for m in season.get("methods") or ()}
         for season in results["seasons"].values():
             for row in season["episodes"]:
@@ -1351,6 +1374,6 @@ class Daemon:
         self.store.data["series"][sid] = {
             "title": results["title"], "checked": checked or state.iso(self.clock()),
             "seasons": sorted(results["seasons"]), "counts": counts,
-            "by_subtitles": by_subtitles, "same_video": twice,
+            "by_subtitles": by_subtitles, "same_video": twice, "overlinked": len(over),
             "methods": state.methods_of(sorted(used))}
         self.store.save()

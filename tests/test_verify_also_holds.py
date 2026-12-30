@@ -217,7 +217,7 @@ def test_the_held_storys_still_is_served(settings_client, tmp_path):  # noqa: F8
 
 def test_a_series_whose_file_holds_a_story_is_one_to_look_at():
     from reefarr.web import verifypage
-    base = {"verdict": v.MATCHES, "same_video": [], "holds": []}
+    base = {"verdict": v.MATCHES, "same_video": [], "holds": [], "overlinked": None}
     assert not verifypage.problem(base)
     assert verifypage.problem({**base, "holds": [{"episode_id": 1, "ident": "1x01", "title": ""}]})
 

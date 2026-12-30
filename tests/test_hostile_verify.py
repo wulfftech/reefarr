@@ -38,10 +38,10 @@ def _write(path):
     store.data["series"] = {
         77: {"title": "Seinfeld", "checked": NOW.isoformat(), "seasons": [3],
              "counts": {v.MATCHES: 19, v.LOOKS_LIKE: 0, v.SUBTITLES_ARE: 4, v.CANT_TELL: 0},
-             "by_subtitles": 1, "same_video": 2},
+             "by_subtitles": 1, "same_video": 2, "overlinked": 1},
         80: {"title": "Bluey", "checked": NOW.isoformat(), "seasons": [1],
              "counts": {v.MATCHES: 1, v.LOOKS_LIKE: 0, v.SUBTITLES_ARE: 0, v.CANT_TELL: 0},
-             "by_subtitles": 0, "same_video": 0}}
+             "by_subtitles": 0, "same_video": 0, "overlinked": 0}}
     store.state("checking", "Seinfeld: season 3, speech-to-text 5 of 18")
     store.say("Seinfeld: checked")
 
@@ -60,6 +60,7 @@ def _contract(got):
         assert type(sid) is int and set(entry["counts"]) == set(v.OVERALL)
         assert all(type(n) is int for n in entry["counts"].values())
         assert type(entry["same_video"]) is int and entry["same_video"] >= 0
+        assert type(entry["overlinked"]) is int and entry["overlinked"] >= 0
     for line in got["log"]:
         assert isinstance(line["line"], str) and line["line"]
 
@@ -70,7 +71,7 @@ def _use(got, tmp_path, path):
     (verifypage.problems): a count, and the page's own."""
     counted = verifypage.problems(types.SimpleNamespace(verify_file=path))
     assert type(counted) is int and counted == sum(
-        e["counts"][v.LOOKS_LIKE] + e["counts"][v.SUBTITLES_ARE] + e["same_video"]
+        e["counts"][v.LOOKS_LIKE] + e["counts"][v.SUBTITLES_ARE] + e["same_video"] + e["overlinked"]
         for e in got["series"].values())
     store = state.Store.__new__(state.Store)
     store.path, store.clock, store.data = tmp_path / "use.json", (lambda: LATER), got
@@ -120,6 +121,9 @@ def _episode(eid, ident, verdict=v.MATCHES, other=None):
             "other_id": 520 if other else None, "other_title": "The Good Samaritan" if other else "",
             "still": kind, "subtitles": {**kind, "verdict": v.LOOKS_LIKE, "other": "3x20"},
             "audio": kind, "audio_said": "", "frames_said": "",
+            "card": {**kind, "own": 0.97, "best": 0.31, "text": "The Limo", "at": 61.5},
+            "card_said": "no title cards", "file": "Seinfeld - 3x19 - The Limo.mkv",
+            "seconds": 1380.0, "runtime": 22, "overlinked": {"on": 4, "fits": 2},
             "description": "Jerry and George take a limo.",
             "found": ["limo", "george"], "pictures": ["still", "frame"],
             "subtitle_file": {"name": "03x19.en.srt", "size": 31000, "mtime": 1766500000123456789},
@@ -138,7 +142,7 @@ def test_a_series_results_survive_the_matrix(settings_client, tmp_path):  # noqa
 
     def write():
         state.write_results(path, {"title": "Seinfeld", "seasons": {
-            3: {"checked": NOW.isoformat(), "stt": "used", "same_video": True,
+            3: {"checked": NOW.isoformat(), "stt": "used", "same_video": True, "cards": "read",
                 "episodes": [_episode(519, "3x19", v.SUBTITLES_ARE, "3x20"),
                              _episode(523, "3x23")]},
             4: {"checked": NOW.isoformat(), "stt": "off", "same_video": False,
@@ -147,12 +151,22 @@ def test_a_series_results_survive_the_matrix(settings_client, tmp_path):  # noqa
     def check(got):
         for number, season in got["seasons"].items():
             assert type(number) is int and season["stt"] in ("used", "off", "failed")
-            assert type(season["same_video"]) is bool
+            assert type(season["same_video"]) is bool and season["cards"] in ("read", "none", "off")
             for e in season["episodes"]:
                 assert type(e["episode_id"]) is int and e["verdict"] in v.OVERALL
                 assert (e["other"] is not None) == (e["verdict"] in (v.LOOKS_LIKE, v.SUBTITLES_ARE))
                 assert set(e["pictures"]) <= set(state.PICTURES)
                 assert all(isinstance(w, str) for w in e["found"])
+                assert isinstance(e["file"], str) and len(e["file"]) <= 300
+                assert isinstance(e["card_said"], str)
+                over = e["overlinked"]
+                assert over is None or (type(over["on"]) is int and type(over["fits"]) is int
+                                        and 1 <= over["fits"] < over["on"])
+                card = e["card"]
+                assert card is None or (card["verdict"] in state.VERDICTS
+                                        and isinstance(card["text"], str)
+                                        and len(card["text"]) <= state.CARD_CHARS
+                                        and (card["at"] is None or type(card["at"]) is float))
                 srt = e["subtitle_file"]
                 assert srt is None or (isinstance(srt["name"], str) and type(srt["size"]) is int
                                        and type(srt["mtime"]) is int)

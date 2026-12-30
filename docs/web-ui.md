@@ -284,8 +284,8 @@ last check, a season select with **All** first and **Check** (all of the series,
 files, each option carrying its files for the dialog's estimate; **Check** opens the same dialog),
 and **Stop** while a check of it is in hand or waiting. Then a region per season checked that has
 rows to show, its episodes counted in its heading: what to fix first (looks like another episode,
-then another episode's subtitles, then a file that is the same video as another episode's, then
-can't tell, then matches). A series with anything to fix opens on **Mismatch Detected**, which
+then another episode's subtitles, then a file that is the same video as another episode's or on more
+episodes than it has the length of, then can't tell, then matches). A series with anything to fix opens on **Mismatch Detected**, which
 leaves out the rest and leaves the select only the seasons that have one; **All** shows every
 row, with a season that has nothing to fix closed unless it is the only one, so a long series'
 matches are not laid out or their pictures fetched until opened. SpongeBob's page was 1.6 MB and

@@ -54,9 +54,10 @@ def status(cfg, data: dict, now: dt.datetime) -> str:
 
 def _problems(entry: dict) -> int:
     """A checked series' files that want a look: a video that is another episode, or subtitles
-    that are another episode's, or two files that are one video. The page sorts on it, and the
-    rail counts it."""
-    return entry["counts"][v.LOOKS_LIKE] + entry["counts"][v.SUBTITLES_ARE] + entry["same_video"]
+    that are another episode's, or two files that are one video, or one on more episodes than it has
+    the length of. The page sorts on it, and the rail counts it."""
+    return (entry["counts"][v.LOOKS_LIKE] + entry["counts"][v.SUBTITLES_ARE] + entry["same_video"]
+            + entry["overlinked"])
 
 
 def _total(entry: dict) -> int:
@@ -190,9 +191,10 @@ def _twin(t: dict) -> dict:
 
 def problem(row: dict) -> bool:
     """Whether a row is something to fix: another episode's video or subtitles, a file that is
-    the same video as another episode's, or one that holds a story Sonarr doesn't link it to."""
+    the same video as another episode's, one that holds a story Sonarr doesn't link it to, or one
+    on more episodes than it has the length of."""
     return (row["verdict"] in (v.LOOKS_LIKE, v.SUBTITLES_ARE) or bool(row["same_video"])
-            or bool(row["holds"]))
+            or bool(row["holds"]) or bool(row["overlinked"]))
 
 
 def _order(e: dict) -> tuple:
@@ -228,6 +230,7 @@ def files(rows: list) -> list:
                      idents=[r["ident"] for r in entry["rows"]],
                      multi=len(entry["rows"]) > 1,
                      length=_length(entry["rows"]), holds=_holds(entry["rows"]),
+                     overlinked=first["overlinked"],
                      movable=any(r["movable"] for r in entry["rows"]),
                      problem=any(problem(r) for r in entry["rows"]))
     return entries

@@ -218,7 +218,7 @@
     <td class="num" data-label="Episodes">{{ s.total }}</td>
     <td class="num" data-label="Correct">{% if s.correct %}<span class="score {{ s.correct.grade }}">{{ s.correct.percent }}%</span>{% else %}<span class="hint">&mdash;</span>{% endif %}</td>
     <td class="num" data-label="Matches">{{ s.counts["matches"] }}{% if s.by_subtitles %} <span class="hint">({{ s.by_subtitles }} by subtitles alone)</span>{% endif %}</td>
-    <td class="num" data-label="Misfiled">{{ s.counts["looks like"] }}{% if s.same_video %} <span class="hint">({{ s.same_video }} the same video as another)</span>{% endif %}</td>
+    <td class="num" data-label="Misfiled">{{ s.counts["looks like"] }}{% if s.same_video %} <span class="hint">({{ s.same_video }} the same video as another)</span>{% endif %}{% if s.overlinked %} <span class="hint">({{ s.overlinked }} on too many episodes)</span>{% endif %}</td>
     <td class="num" data-label="Sub Mismatch">{{ s.counts["subtitles are"] }}</td>
     <td class="num" data-label="Undetermined">{{ s.counts["can't tell"] }}</td>
     <td data-label="Methods">{% if s.method_names %}{{ s.method_names|join(", ") }}{% else %}<span class="hint">&mdash;</span>{% endif %}</td>
