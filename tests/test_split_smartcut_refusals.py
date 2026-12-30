@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import pytest
 
-from reefarr.split import rules, smart
+from reefarr.split import cut, rules, smart, smartavi
 
 from test_split_daemon import box  # noqa: F401
 from test_split_smart import TOP_WING
@@ -50,3 +50,8 @@ def test_files_refused_for_one_thing_share_one_line_of_the_log(box):  # noqa: F8
     said = [line for line in lines if "a smart cut" in line]
     assert said == ["4 files left out: a smart cut can't match vc1 video"]
     assert "an older line" in lines
+
+
+def test_an_avi_under_another_name_is_told_what_name_it_needs(tmp_path):
+    with pytest.raises(cut.CutError, match="unless the file's name ends in .avi"):
+        smartavi.piece("x.divx", None, 0.0, True, {}, 0.0, tmp_path / "p.divx", ".divx", None)

@@ -234,7 +234,7 @@ def test_captions_the_encoder_cant_write_stop_the_file(tmp_path):
     src = _captioned_clip(tmp_path, lambda n: b"CC\x01\xf8\x82\xff\x20\x20")
     m, proposal = _propose(src)
     assert proposal.proposed, proposal.reason
-    with pytest.raises(cut.CutError, match="closed captions"):
+    with pytest.raises(cut.CutError, match="can't keep DVD closed captions"):
         cut.cut(str(src), proposal, m, tmp_path / "pieces")
 
 
@@ -391,7 +391,7 @@ def test_audio_an_avi_cant_time_stops_the_file(tmp_path):
     assert proposal.proposed, proposal.reason
     # the smart piece by itself: a stream copy of such a file, piece 1's, fails its own length check
     (tmp_path / "pieces").mkdir()
-    with pytest.raises(cut.CutError, match="audio whose times can't be trusted"):
+    with pytest.raises(cut.CutError, match="MP3 that is variable bit rate but marked constant"):
         smartcut.piece(str(src), proposal.cuts[0], m["duration"], True, m,
                        tmp_path / "pieces" / "piece2.avi", ".avi", cut._run)
     assert not (tmp_path / "pieces" / "smart").exists()

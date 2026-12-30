@@ -221,8 +221,9 @@ def mpeg2_stretch(src, p: Plan, shown: list, key_data: bytes, scratch: Path, run
         raise cutting.CutError("a smart cut can't match MPEG-2 coded as field pictures")
     if repeats:
         raise cutting.CutError("a smart cut can't match MPEG-2 with repeated fields")
-    if captions - {"a53"}:
-        raise cutting.CutError("a smart cut can't keep this file's kind of closed captions")
+    for kind, name in (("dvd", "DVD"), ("scte20", "SCTE-20")):
+        if kind in captions:
+            raise cutting.CutError(f"a smart cut can't keep {name} closed captions")
     if not (smart.interlaced_sequence(data) or smart.interlaced_sequence(key_data)):
         if any(woven for woven, _ in shown):
             raise cutting.CutError("a smart cut can't match MPEG-2 whose interlacing changes")

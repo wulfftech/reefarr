@@ -110,7 +110,8 @@ def audio_problem(src, lo: float, hi: float, run) -> str | None:
         step = samples / rate
         if len(times) < 2 or any(abs((b - a) - step) > AUDIO_WITHIN
                                  for a, b in zip(times, times[1:])):
-            return "audio whose times can't be trusted (a variable bit rate the AVI doesn't say)"
+            return ("MP3 that is variable bit rate but marked constant" if codec == "mp3"
+                    else f"{codec} audio with uneven times")
     return None
 
 
@@ -160,7 +161,8 @@ def piece(src: str, c, end: float, last: bool, video: dict, start_time: float, o
           ext: str, run) -> float:
     """smartcut.piece for this case: the piece written to `out`, and where it starts."""
     if ext != ".avi":
-        raise cutting.CutError("a smart cut can't match MPEG-4 with B-frames under this name")
+        raise cutting.CutError("a smart cut can't match MPEG-4 with B-frames unless the file's "
+                               "name ends in .avi")
     if start_time:
         raise cutting.CutError("a smart cut can't match an AVI that doesn't start at 0")
     step = float(1 / smart.rate(video["fps"]))
