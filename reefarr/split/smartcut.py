@@ -352,6 +352,8 @@ def piece(src: str, c, end: float, last: bool, measurement: dict, out: Path, ext
             encoded = _read(scratch / "head.raw", "re-encode")
             if codec == "h264" and smart.h264_ids(smart.units(encoded)) != {ps_id}:
                 raise cutting.CutError("the re-encode didn't take an SPS id of its own")
+            if measurement["format"] == "mpeg":
+                encoded = smart.stuffed(encoded)
             (scratch / "head.es").write_bytes(smart.head(codec, encoded, key_data))
             # 6. its timestamps
             setts = ["-bsf:v", f"setts=dts=DTS-{p.delay:.6f}/TB"] if p.delay else []

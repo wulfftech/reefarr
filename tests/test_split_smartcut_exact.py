@@ -10,7 +10,7 @@ from reefarr.split import cut, measure, rules, smart, smartcut
 from test_split_smart import TOP_WING
 from test_split_smartcut_mpeg2_avi import (INTERLACED, LATE_KEYS, MPEG2, MPEG4, _clip, _numbers,
                                           _propose)
-from test_split_smartcut_real import KEYS, _needs
+from test_split_smartcut_real import KEYS, _needs, _probe
 
 FILM = "24000/1001"
 # cut points, none half way between two frames: ten of them are where a frame's start, written to
@@ -154,3 +154,31 @@ def test_interlaced_frames_in_a_progressive_sequence_stop_the_file(tmp_path, mon
     monkeypatch.setattr(smart, "interlaced_sequence", lambda data: False)
     with pytest.raises(cut.CutError, match="interlacing changes"):
         _cut(tmp_path, src)
+
+
+# ── a time for every frame of a program stream ──────────────────────────────
+
+
+def test_a_program_streams_re_encoded_frames_each_have_a_time(tmp_path):
+    """Read as a player reads it, without ffmpeg working the times out. The cuts start in the
+    black, whose frames are a few hundred bytes."""
+    _needs("mpeg2video")
+    src = _clip(tmp_path / "v.vob", MPEG2, ["ac3"], keys=LATE_KEYS)
+    m = measure.measure(str(src), 2)
+    for at in (25.5, 25.9, 26.1):
+        c = rules.Cut(1, at, at, "smart", 14.0, [at - 0.5, at + 0.5], None, 0.0)
+        path = tmp_path / "piece2.vob"
+        smartcut.piece(str(src), c, m["duration"], True, m, path, ".vob", cut._run)
+        times = [int(line.split(",")[0]) for line in _probe(
+            path, "-select_streams", "V:0", "-show_entries", "frame=best_effort_timestamp",
+            "-of", "csv=p=0").split() if line.split(",")[0].isdigit()]
+        assert [(a, b) for a, b in zip(times, times[1:]) if b <= a] == [], at
+
+
+def test_a_small_picture_is_stuffed_to_fill_a_packet():
+    header, picture = b"\x00\x00\x01\xb3\x14", b"\x00\x00\x01\x00\x00\x0f"
+    big = picture + b"\x55" * smart.PS_FRAME
+    got = smart.stuffed(header + picture + big + picture)
+    assert got == (header + picture + bytes(smart.PS_FRAME - len(picture)) + big
+                   + picture + bytes(smart.PS_FRAME - len(picture)))
+    assert smart.stuffed(header) == header

@@ -435,6 +435,25 @@ def interlaced_sequence(data: bytes) -> bool:
                and not data[at + 5] & 0x08 for at in _starts(data))
 
 
+# more than a program stream's packet holds (2048 bytes, headers and all)
+PS_FRAME = 2048
+
+
+def stuffed(es: bytes, least: int = PS_FRAME) -> bytes:
+    """Raw MPEG-2 with every picture at least `least` bytes long, by zero bytes before the next
+    start code, which a decoder skips. A program stream gives a time to the first picture that
+    starts in a packet alone: a still or black picture of a few hundred bytes would share one
+    and have none, and a player then times it by guesswork."""
+    marks = [at for at in _starts(es) if es[at + 3] == 0]
+    if not marks:
+        return es
+    out = bytearray(es[:marks[0]])
+    for at, after in zip(marks, marks[1:] + [len(es)]):
+        out += es[at:after]
+        out += bytes(max(0, least - (after - at)))
+    return bytes(out)
+
+
 def _starts(data: bytes):
     at = data.find(b"\x00\x00\x01")
     while at != -1 and at + 3 < len(data):
