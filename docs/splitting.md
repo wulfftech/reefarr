@@ -174,8 +174,8 @@ a smart cut can't match interlaced H.264".
 |---|---|---|---|
 | H.264 | libx264 | Constrained Baseline, Main, High (8-bit 4:2:0), High 10 (10-bit 4:2:0) | at the cut, a keyframe that isn't an IDR picture (an open GOP): the copy can't start on it with an SPS of its own |
 | HEVC | libx265 | Main, Main 10 | |
-| MPEG-2 | ffmpeg's mpeg2video | Main, Simple (4:2:0), progressive or interlaced | at the cut: field pictures, repeated fields (soft telecine), progressive frames in a stream flagged interlaced (most film on DVD and broadcast), a field order or interlacing that changes, DVD-style or SCTE-20 closed captions |
-| MPEG-4 (Xvid, DivX) | ffmpeg's mpeg4 | Simple, Advanced Simple | B-frames outside an AVI. B-frames in an AVI: a frame rate other than 24000/1001, 24, 25, 30000/1001, 30, 50, 60000/1001 or 60; audio other than MP3, MP2, AC-3 or PCM; a file that doesn't start at 0; at the cut, audio with uneven times |
+| MPEG-2 | ffmpeg's mpeg2video | Main, Simple (4:2:0), progressive or interlaced | at the cut: field pictures, repeated fields (soft telecine), progressive frames in a stream flagged interlaced where some frames are interlaced or the picture is an odd number of 16-line rows (240 and 720 lines; not 480, 576 or 1080), a field order or interlacing that changes, DVD-style or SCTE-20 closed captions |
+| MPEG-4 (Xvid, DivX) | ffmpeg's mpeg4 | Simple, Advanced Simple | An AVI at 23.976 or 29.97 fps written as a decimal (2997/125, 2997/100) and not as 24000/1001 or 30000/1001. B-frames outside an AVI. B-frames in an AVI: a frame rate other than 24000/1001, 24, 25, 30000/1001, 30, 50, 60000/1001 or 60; audio other than MP3, MP2, AC-3 or PCM; a file that doesn't start at 0; at the cut, audio with uneven times |
 
 In every codec, HDR (PQ or HLG, whose mastering metadata isn't carried over) and a stream with no
 frame rate are refused, and interlaced video in every codec but MPEG-2. DivX 3 (msmpeg4v3) and

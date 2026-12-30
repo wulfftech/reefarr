@@ -29,7 +29,7 @@ def _sweep(tmp_path, src, cuts=CUTS):
     original = _numbers(src)
     step = float(1 / smart.rate(m["video"]["fps"]))
     # an AVI with B-frames plays a frame late: the frame at place n shows at n + 1
-    delay = 1 if m["video"]["b_frames"] else 0
+    delay = 1 if m["video"]["b_frames"] and src.suffix == ".avi" else 0
     out = tmp_path / "swept"
     out.mkdir(exist_ok=True)
     for at in cuts:
@@ -78,6 +78,47 @@ def test_an_avi_with_b_frames_at_a_rate_not_proved_isnt_offered(fps):
                             "pix_fmt": "yuv420p", "field_order": "progressive"})
     assert smart.refusal(video, "avi") == f"MPEG-4 with B-frames at {fps} fps"
     assert smart.refusal({**video, "fps": "24000/1001"}, "avi") is None
+
+
+def _plain_avi(tick, fps, b_frames=0):
+    return smart.video_of({**TOP_WING, "codec_name": "mpeg4", "has_b_frames": b_frames,
+                           "profile": "Simple Profile", "r_frame_rate": fps, "time_base": tick,
+                           "pix_fmt": "yuv420p", "field_order": None})
+
+
+@pytest.mark.parametrize("tick, fps, said", [
+    ("125/2997", "24000/1001", "2997/125"),       # as ffmpeg 6.1 has it, and the next as 8.0 does
+    ("125/2997", "2997/125", "2997/125"),
+    ("50/1199", "24000/1001", "1199/50"),
+    ("100/2997", "30000/1001", "2997/100"),
+    ("41708/1000000", "24000/1001", "250000/10427"),
+])
+def test_an_avi_at_an_ntsc_rate_written_as_a_decimal_isnt_offered(tick, fps, said):
+    """Every cut of one was refused, after its approval: the re-encode is at the fraction."""
+    assert smart.refusal(_plain_avi(tick, fps), "avi") == f"MPEG-4 at {said} fps"
+    assert smart.refusal(_plain_avi(tick, fps, b_frames=1), "avi") == f"MPEG-4 with B-frames at {said} fps"
+    # Matroska gives a frame its time in milliseconds, whatever the rate
+    assert smart.refusal(_plain_avi("1/1000", fps), "matroska,webm") is None
+
+
+@pytest.mark.parametrize("fps", ["24000/1001", "30000/1001", "15000/1001", "10/1", "12/1", "25/2", "18/1",
+                                 "20/1", "24/1", "25/1", "30/1", "48/1", "50/1", "60/1"])
+def test_an_avi_without_b_frames_at_any_other_rate_is_still_offered(fps):
+    tick = smart.rate(fps)
+    assert smart.refusal(_plain_avi(f"{tick.denominator}/{tick.numerator}", fps), "avi") is None
+
+
+def test_an_avi_whose_time_base_is_no_frame_goes_by_the_rate_ffprobe_names():
+    assert smart.refusal(_plain_avi("1/1000", "25/1"), "avi") is None
+    assert smart.refusal(_plain_avi("1/1000", "2997/125"), "avi") == "MPEG-4 at 2997/125 fps"
+
+
+@pytest.mark.parametrize("fps", ["12", "25/2", "20"])
+def test_mpeg_4_without_b_frames_at_a_slow_rate_is_cut_exact(tmp_path, fps):
+    _needs("mpeg4")
+    src = _clip(tmp_path / "n.avi", [*MPEG4[:2], "-g", "50", "-bf", "0", "-q:v", "3", "-vtag", "XVID"],
+                ["ac3"], fps, keys="0,2")
+    _sweep(tmp_path, src, (12.3, 16.63, 33.33))
 
 
 # ── MPEG-2's own flags ───────────────────────────────────────────────────────

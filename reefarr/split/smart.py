@@ -150,6 +150,22 @@ def rate(text) -> Fraction | None:
     return got if 0 < got <= 300 else None
 
 
+def avi_rate(video: dict) -> Fraction | None:
+    """The rate an AVI's own header gives, which is its time base turned over. Not always the frame
+    rate ffprobe names: ffmpeg 6.1 says 24000/1001 of a file that is 2997/125."""
+    tick = rate(video.get("time_base"))
+    return 1 / tick if tick and tick >= Fraction(1, 300) else rate(video.get("fps"))
+
+
+def decimal_ntsc(fps: Fraction) -> bool:
+    """Whether a rate is 23.976, 29.97 or another of NTSC's written as a decimal (2997/125, 2997/100,
+    1199/50) and not as the fraction it stands for (24000/1001, 30000/1001). ffmpeg writes the
+    re-encode at the fraction, so its frames drift off such a file's: refused at every cut point
+    tried on ffmpeg 6.1. The rates that aren't near one of NTSC's, 10 to 48 fps, came out exact."""
+    exact = round(fps * 1001 / 1000) * Fraction(1000, 1001)
+    return fps != exact and abs(fps - exact) < fps / 2000
+
+
 # the audio an AVI can time, besides PCM (smartavi.audio_problem holds its packets to it)
 AVI_AUDIO = ("mp3", "mp2", "ac3")
 
@@ -207,8 +223,12 @@ def refusal(video, fmt) -> str | None:
         return f"{name} of no known size"
     if rate(video.get("fps")) is None:
         return f"{name} with no frame rate"
-    if reordered(video, fmt) and rate(video["fps"]) not in AVI_RATES:
-        return f"{name} with B-frames at {video['fps']} fps"
+    if fmt == "avi":
+        fps = avi_rate(video)
+        if reordered(video, fmt) and fps not in AVI_RATES:
+            return f"{name} with B-frames at {fps.numerator}/{fps.denominator} fps"
+        if decimal_ntsc(fps):
+            return f"{name} at {fps.numerator}/{fps.denominator} fps"
     return None
 
 
