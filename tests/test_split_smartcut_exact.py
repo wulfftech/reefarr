@@ -3,6 +3,9 @@ test_split_smartcut_mpeg2_avi.py, with each frame's number drawn into it."""
 
 from __future__ import annotations
 
+import struct
+import subprocess
+
 import pytest
 
 from reefarr.split import cut, measure, rules, smart, smartcut
@@ -182,3 +185,48 @@ def test_a_small_picture_is_stuffed_to_fill_a_packet():
     assert got == (header + picture + bytes(smart.PS_FRAME - len(picture)) + big
                    + picture + bytes(smart.PS_FRAME - len(picture)))
     assert smart.stuffed(header) == header
+
+
+# ── the comparison, and the captions ─────────────────────────────────────────
+
+
+@pytest.mark.parametrize("copied, said", [("60.0", None), ("inf", None),
+                                          ("40.0", r"the copy isn't the original's frames \(40 dB\)")])
+def test_a_copied_frame_has_to_be_nearer_than_a_re_encoded_one(tmp_path, copied, said):
+    lines = "".join(f"n:{i} psnr_avg:{v}\n" for i, v in enumerate(["40.0"] * 3 + [copied] * 2, 1))
+
+    def run(command, timeout):
+        return subprocess.CompletedProcess(command, 0, lines, "")
+    p = smartcut.Plan(1.0, 2.0, 5, 0.04, 0.0, 0)
+    args = (run, tmp_path / "p.avi", ["-i", "a.avi"], 1.0, p)
+    if said is None:
+        smartcut._looks_like(*args, reencoded=3)
+    else:
+        with pytest.raises(cut.CutError, match=said):
+            smartcut._looks_like(*args, reencoded=3)
+
+
+def test_a_picture_changed_past_the_join_stops_the_file(tmp_path, monkeypatch):
+    """Far past what the other checks read: one copied B-frame's chunk overwritten with an earlier
+    one's, the number of frames as it was."""
+    _needs("mpeg4")
+    src = _clip(tmp_path / "d.avi", MPEG4, ["ac3"])
+    checked = smartcut.check
+
+    def damage(path, video, p, run):
+        checked(path, video, p, run)
+        data = bytearray(path.read_bytes())
+        b_frames, at = [], data.find(b"movi") + 4
+        while data[at:at + 4] in (b"00dc", b"01wb", b"JUNK"):
+            size = struct.unpack_from("<I", data, at + 4)[0]
+            body = data[at + 8:at + 8 + size]
+            if data[at:at + 4] == b"00dc" and body[:4] == b"\x00\x00\x01\xb6" and body[4] >> 6 == 2:
+                b_frames.append((at + 8, bytes(body)))
+            at += 8 + size + size % 2
+        where, body = next((w, b) for w, b in b_frames[300:] if len(b) >= len(b_frames[100][1]))
+        other = b_frames[100][1]
+        data[where:where + len(body)] = other + bytes(len(body) - len(other))
+        path.write_bytes(data)
+    monkeypatch.setattr(smartcut, "check", damage)
+    with pytest.raises(cut.CutError, match="isn't the original's frames"):
+        _cut(tmp_path, src)

@@ -222,7 +222,7 @@ def piece(src: str, c, end: float, last: bool, video: dict, start_time: float, o
             raise cutting.CutError(f"{out.name} has {got} frames where the original has "
                                    f"{len(want)}")
         smartcut._looks_like(run, out, original, p.start, smartcut.Plan(
-            p.start, p.key, len(want), step, 0.0, p.leading))
+            p.start, p.key, len(want), step, 0.0, p.leading), reencoded=p.frames)
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
     return p.start

@@ -61,6 +61,9 @@ PAST_KEY = 2.0
 # frame comes out at 35 dB or more, and a frame next to the one it should be, on anything that
 # moves, well under 25
 MIN_PSNR = 25.0
+# and each copied frame, where a whole piece is compared: it is the original's own picture, and
+# in a still scene the frame next to it passes MIN_PSNR
+MIN_COPIED = 45.0
 # how far before its first frame's time the re-encode's trim starts, in frames. Under half: an
 # AVI's time base is one frame, and half a frame before is then a tie that rounds either way
 EARLY = 0.3
@@ -387,9 +390,11 @@ def piece(src: str, c, end: float, last: bool, measurement: dict, out: Path, ext
     return p.start
 
 
-def _looks_like(run, head: Path, original: list, first: float, p: Plan) -> None:
+def _looks_like(run, head: Path, original: list, first: float, p: Plan,
+                reencoded: int | None = None) -> None:
     """CutError unless every frame of the re-encode is the original's frame it stands for, to
-    within MIN_PSNR: a re-encode that started a frame early or late is a different picture on
+    within MIN_PSNR (and, with `reencoded`, every frame after that many is copied and within
+    MIN_COPIED): a re-encode that started a frame early or late is a different picture on
     every frame with movement in it, and nothing else would notice. `original` is how the
     re-encode read the original; the original's frames are picked here by `first`, the first
     one's own time, and not by the re-encode's trim, or a trim a frame out would be compared
@@ -410,8 +415,12 @@ def _looks_like(run, head: Path, original: list, first: float, p: Plan) -> None:
     got = [float(v) for v in PSNR.findall(done.stdout or "")][:p.frames]
     if done.returncode or len(got) != p.frames:
         raise cutting.CutError("ffmpeg couldn't compare the re-encode with the original")
-    if min(got) < MIN_PSNR:
-        raise cutting.CutError(f"the re-encode isn't the original's frames ({min(got):.0f} dB)")
+    head_ = got if reencoded is None else got[:reencoded]
+    if min(head_) < MIN_PSNR:
+        raise cutting.CutError(f"the re-encode isn't the original's frames ({min(head_):.0f} dB)")
+    copied = got[len(head_):]
+    if copied and min(copied) < MIN_COPIED:
+        raise cutting.CutError(f"the copy isn't the original's frames ({min(copied):.0f} dB)")
 
 
 def _copied_from_its_keyframe(first: list, p: Plan) -> None:
