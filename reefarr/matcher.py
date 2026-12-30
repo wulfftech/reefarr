@@ -698,6 +698,9 @@ def _numbered_by_another_show(
     for video in listing:
         if video.numbering is not None or not video.title:
             continue
+        if numbering.several(video.title):
+            # a double says neither whose the numbers are nor that it has none
+            continue
         if numbering.parse(video.title) is None:
             unnumbered.append(video)
             continue

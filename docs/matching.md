@@ -402,5 +402,13 @@ Without it, a two-hour compilation, or one upload
 of two episodes, is kept out by its title or not at all. Bondi Vet's 2368-second `Vet Rescues
 Malnourished Penguin Washed Ashore | Full Episodes` (S01E01, then S01E05) states no number, so only
 a title near enough to an episode's could take it. One labelled with one episode's number is taken
-as that episode, and a label for more than one (`S1 E1-E5`, `Season 1 Ep 1 & 5`) is read as its
-first number.
+as that episode.
+
+A label for more than one (`S1 E1-E5`, `Season 6 Episode 13-15`, `Season 1 Ep 1 & 5`, `S1E1 + S1E5`)
+states no number: the video is all of them, so it is none of them by its label. A second number counts
+where it has a label of its own, is the next one up straight after a dash (`S1E3-4`), or ends what it is
+in. So `S2E3 - 101 Dalmatians`, `S1E5-12 Angry Men` and `S1E3 & 5 Little Ducks` are still one episode, and
+so are a count, a year and a date (`Episode 3/10`, `S1E3, 2024`). A range written with spaces (`Episode 13
+- 15`) needs a plural, or the title to say compilation, marathon, double or triple, since "15" may be the
+episode's name. Two that look like a range and aren't are refused: `S2E5 - Episode 31`, where 31 counts over
+the whole show, reads as 5 to 31.
