@@ -1,6 +1,7 @@
-"""Measure, read-only, what two matching changes would change. Any change to how many videos match goes to the operator with
+"""Measure, read-only, what three matching changes would change. Any change to how many videos match goes to the operator with
 counts from real listings first, and these are the counts. They decided
-both: the first was dropped, and the second was built as refuse_date_ties, off by default.
+the first two: one was dropped, the other built as refuse_date_ties, off by default. The third was
+built off, and these say what it would do elsewhere.
 This still counts what each would do, against whatever the listings hold when it is run.
 
 1. A sibling veto for the fuzzy pass, not built. matcher.fuzzy_match keeps the best title
@@ -15,6 +16,12 @@ This still counts what each would do, against whatever the listings hold when it
    on one day, or one show's two episodes. With the switch on it takes none, unless they
    look like one video listed twice (matcher.one_video_twice). See date_ties(); a tie counted
    here as "different videos" is one the switch refuses.
+3. The veto on a printed number for an episode with a placeholder title, built as a series'
+   placeholder_numbering_veto, off. It refuses such a claim where any video numbered for the
+   season is named for another episode than its number. The narrower question, whether the
+   claimant's own title is another episode's, is counted beside it. See placeholder_claims(). On a
+   source with year_seasons or match_by_day it goes by Sonarr's numbers where a cycle restated them,
+   which it does only for a series with something missing.
 
 Run on the Docker host, in a throwaway container from the image the loop runs, with config/ mounted
 READ-ONLY, on the arr network so Sonarr answers, and the API key from the stack's .env, which
@@ -44,7 +51,9 @@ What it does, for each series in config.yml that Sonarr has and monitors:
   first, and each one whose day has two or more videos in the first source that has any. How
   far either rule reaches beyond what happens to be missing today, which is the number that
   says whether it would get in the way. Every pass but these two is left out of the reach,
-  so it counts more than a cycle would ever meet: an upper bound.
+  so it counts more than a cycle would ever meet: an upper bound. And each episode with a
+  placeholder title that a number claims, in the first source where one does, with what the
+  veto would say of it.
 
 What it prints: counts, and for each hit the series, the episode, both titles (Sonarr's and
 the platform's, cut to 60 characters) and the score or the tie. Never an address, the API key
@@ -280,6 +289,27 @@ def reach(episodes, listings: list[list], threshold: float):
     return fuzzy_hits, ties
 
 
+def placeholder_claims(episodes, listings: list[list], title: str, threshold: float) -> list:
+    """(episode, candidate, whether placeholder_numbering_veto refuses it, whether the claimant's own
+    title is another episode's) for each episode with a placeholder title that a number claims with
+    the veto off, in the first source where one does."""
+    out = []
+    for ep in episodes:
+        if ep.title and not naming.is_placeholder_title(ep.title):
+            continue
+        for cands in listings:
+            def ask(veto):
+                return matcher.numbering_match(ep, cands, title, listing=cands, episodes=episodes,
+                                               fuzzy_threshold=threshold, placeholder_veto=veto)
+            hit = ask(False)
+            if hit is None:
+                continue
+            own = matcher._title_names(ep, hit[0], title, episodes, threshold, on_placeholder=True)
+            out.append((ep, hit[0], ask(True) is None, own.other is not None))
+            break
+    return out
+
+
 # ── what is printed ──────────────────────────────────────────────────────────
 
 _SAID = 60
@@ -319,6 +349,9 @@ class Totals:
     reach_ties: int = 0
     reach_ties_twice: int = 0
     reach_episodes: int = 0
+    placeholders: int = 0
+    placeholders_vetoed: int = 0
+    placeholders_own: int = 0
 
 
 def measure(runner: Runner, sonarr, spec, series: dict, args, totals: Totals, out) -> None:
@@ -378,6 +411,18 @@ def measure(runner: Runner, sonarr, spec, series: dict, args, totals: Totals, ou
                                              f"{r[0].air_date}: {len(r[1])} videos, "
                                              f"{'one video twice' if one_video_twice(r[1]) else 'different videos'}"):
         print(line, file=out)
+    claimed = placeholder_claims(every, alive, title, runner.cfg.fuzzy_threshold)
+    refused = [row for row in claimed if row[2] or row[3]]
+    print(f"  placeholder titles, over all episodes: {len(claimed)} claimed by a number, the veto "
+          f"refusing {sum(r[2] for r in claimed)}, the claimant's own title "
+          f"{sum(r[3] for r in claimed)}", file=out)
+    for line in _lines(refused, lambda r: f"    {code(r[0])}{' (has a file)' if r[0].has_file else ''} "
+                                          f"{said(r[0].title)} <- {said(r[1].title)} "
+                                          f"({'both' if r[2] and r[3] else 'the veto' if r[2] else 'its own title'})"):
+        print(line, file=out)
+    totals.placeholders += len(claimed)
+    totals.placeholders_vetoed += sum(r[2] for r in claimed)
+    totals.placeholders_own += sum(r[3] for r in claimed)
     totals.reach_episodes += len(every)
     for row in fuzzy_hits:
         totals.reach_fuzzy[row[2]] += 1
@@ -405,6 +450,9 @@ def summary(totals: Totals, args, out) -> None:
         print(f"finding 11c, reach: {totals.reach_ties} episode(s) with a tie on their air date "
               f"({totals.reach_ties_twice} one video twice, "
               f"{totals.reach_ties - totals.reach_ties_twice} different videos)", file=out)
+        print(f"finding 3, reach: {totals.placeholders} episode(s) with a placeholder title claimed "
+              f"by a number; placeholder_numbering_veto would refuse {totals.placeholders_vetoed}, the "
+              f"claimant's own title {totals.placeholders_own}", file=out)
 
 
 def main(argv: list[str], out=sys.stdout, *, config: Config | None = None,

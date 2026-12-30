@@ -233,6 +233,27 @@ def test_watching_puts_the_passes_back():
     assert (matcher.fuzzy_match, matcher.date_match) == (fuzzy, dated)
 
 
+# ── a number on a placeholder title ─────────────────────────────────────────
+
+
+def test_a_placeholders_claims_are_counted_with_what_each_question_refuses():
+    """Season 7 of the recorded case: Cook Islands is named for S07E10 and numbered S07E08, a
+    placeholder, so both questions refuse it. "Season 7 Ep 3" names nothing TVDB has: the veto refuses
+    it for Cook Islands' sake, and its own title doesn't."""
+    eps = [episode(season=7, number=n, title=t, ident=n) for n, t in
+           [(3, "Episode 3"), (8, "Episode 8"), (9, "Episode 9"), (10, "Cook Islands")]]
+    eight = candidate(ident="a", title="Bondi Vet Season 7 Ep 8 Cook Islands")
+    three = candidate(ident="b", title="Bondi Vet Season 7 Ep 3")
+    got = tool.placeholder_claims(eps, [[], [eight, three]], "Bondi Vet", 0.82)
+    assert [(e.number, c.id, veto, own) for e, c, veto, own in got] == [
+        (3, "b", True, False), (8, "a", True, True)]
+    # a channel of labels alone shows nothing, and the first source that has a claim answers
+    other = candidate(ident="c", title="Bondi Vet Season 7 Ep 3")
+    got = tool.placeholder_claims(eps, [[three], [other, eight]], "Bondi Vet", 0.82)
+    assert [(e.number, c.id, veto, own) for e, c, veto, own in got] == [
+        (3, "b", False, False), (8, "a", True, True)]
+
+
 # ── once through, end to end ────────────────────────────────────────────────
 
 
@@ -301,6 +322,7 @@ def test_once_through_counts_what_the_real_passes_claim(tmp_path, monkeypatch):
     # the reach: Part 1's fuzzy pick is still Part 2 (a sibling); Part 2 has its own title
     assert "finding 1, reach over 3 episodes: 1 whose fuzzy pick is a sibling" in said
     assert "finding 11c, reach: 1 episode(s) with a tie on their air date" in said
+    assert "finding 3, reach: 0 episode(s) with a placeholder title claimed by a number" in said
     assert set(sonarr.asked) <= {"series", "wanted", "episodes"}
 
 
