@@ -365,9 +365,14 @@ def piece(src: str, c, end: float, last: bool, measurement: dict, out: Path, ext
                           "-f", joined, str(head)],
                     "give the re-encode its timestamps")
         _looks_like(run, head, original, p.start + start_time, p)
-        if captions and captioned(["-i", str(head)], None, run) < min(
-                p.frames, captioned(original, trim + f",trim=end_frame={p.frames}", run)):
-            raise cutting.CutError("the re-encode lost closed captions")
+        if captions:
+            # they are counted by what ffmpeg's log calls them: none found where the stream has
+            # them means it calls them something else, and two counts of 0 would pass
+            if not captioned(["-i", str(scratch / "stretch.m2v")], None, run):
+                raise cutting.CutError("ffmpeg couldn't read the closed captions")
+            if captioned(["-i", str(head)], None, run) < min(
+                    p.frames, captioned(original, trim + f",trim=end_frame={p.frames}", run)):
+                raise cutting.CutError("the re-encode lost closed captions")
         # 7. the copy
         length = [] if last else ["-t", f"{end - seek:.3f}"]
         _ffmpeg(run, ["-ss", f"{seek:.3f}", "-i", src, "-map", "0:V:0", "-c", "copy",

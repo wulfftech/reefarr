@@ -11,7 +11,8 @@ import pytest
 from reefarr.split import cut, measure, rules, smart, smartcut
 
 from test_split_smart import TOP_WING
-from test_split_smartcut_mpeg2_avi import (INTERLACED, LATE_KEYS, MPEG2, MPEG4, _clip, _numbers,
+from test_split_smartcut_mpeg2_avi import (INTERLACED, LATE_KEYS, MPEG2, MPEG4, _a53, _captioned_clip,
+                                          _clip, _numbers,
                                           _propose)
 from test_split_smartcut_real import KEYS, _needs, _probe
 
@@ -229,4 +230,21 @@ def test_a_picture_changed_past_the_join_stops_the_file(tmp_path, monkeypatch):
         path.write_bytes(data)
     monkeypatch.setattr(smartcut, "check", damage)
     with pytest.raises(cut.CutError, match="isn't the original's frames"):
+        _cut(tmp_path, src)
+
+
+def test_captions_ffmpeg_words_another_way_stop_the_file(tmp_path, monkeypatch):
+    _needs("mpeg2video")
+    src = _captioned_clip(tmp_path, _a53)
+    monkeypatch.setattr(smartcut, "captioned", lambda path, trim, run: 0)
+    with pytest.raises(cut.CutError, match="couldn't read the closed captions"):
+        _cut(tmp_path, src)
+
+
+def test_captions_the_re_encode_lacks_stop_the_file(tmp_path, monkeypatch):
+    _needs("mpeg2video")
+    src = _captioned_clip(tmp_path, _a53)
+    encoder = smart.encoder
+    monkeypatch.setattr(smart, "encoder", lambda *a: [*encoder(*a), "-a53cc", "0"])
+    with pytest.raises(cut.CutError, match="the re-encode lost closed captions"):
         _cut(tmp_path, src)
