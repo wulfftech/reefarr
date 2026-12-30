@@ -342,9 +342,8 @@ class Daemon:
         for why, files in self._cant_match().items():
             if not files.keys() - before.get(why, {}).keys():
                 continue
-            ((_, fid), (title, reason)), *more = files.items()
-            self.store.say(f"{len(files)} files left out: {why}" if more
-                           else f"{title} file {fid}: {reason}", replacing=why)
+            (_, fid), (title, reason) = next(iter(files.items()))
+            self.store.say_left_out(len(files), title, fid, reason, why)
         for sid in set(self.store.data["series"]) - set(self.found) - self.unanswered:
             # no file of it is on more than one episode now: split, or fixed in Sonarr
             entry = self.store.data["series"][sid]

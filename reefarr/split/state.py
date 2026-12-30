@@ -45,6 +45,8 @@ RESTARTED = "the container restarted part way through this file"
 ASK_KINDS = ("propose", "approve", "approve_files", "withdraw", "put_back", "carry_on")
 
 LOG_KEPT = 50
+# how a line say_left_out wrote begins, before its reason
+_LEFT_OUT = re.compile(r"\A\d+ files left out: | file \d+: ")
 STOPPED_KEPT = 200
 HISTORY_KEPT = 5000
 # far past any real library: a series of 2000 multi-episode files, 2000 such series
@@ -350,16 +352,21 @@ class Store:
             return False
         return True
 
-    def say(self, line: str, replacing: str | None = None) -> None:
-        """A line of the log. `replacing`: the lines that end with it go, this one brings them up
-        to date."""
+    def say(self, line: str) -> None:
+        """A line of the log."""
         log.info("%s", line)
-        if replacing:
-            self.data["log"] = [e for e in self.data["log"]
-                                if not str(e.get("line", "")).endswith(replacing)]
         self.data["log"] = ([{"at": iso(self.clock()), "line": line[:statefile.REASON_CHARS]}]
                             + self.data["log"])[:LOG_KEPT]
         self.save()
+
+    def say_left_out(self, files: int, title: str, file_id: int, reason: str, why: str) -> None:
+        """The one line for `files` files left out for `why`, in place of the one there was: the
+        first of them by its `title`, `file_id` and whole `reason` where it is the only one. A
+        line about what became of a file, which can end with the same words, stays."""
+        self.data["log"] = [e for e in self.data["log"]
+                            if not (str(e.get("line", "")).endswith(why)
+                                    and _LEFT_OUT.search(str(e["line"])))]
+        self.say(f"{files} files left out: {why}" if files > 1 else f"{title} file {file_id}: {reason}")
 
     def state(self, state: str, progress: str = "", measured: int | None = None,
               to_measure: int | None = None) -> None:

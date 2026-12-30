@@ -430,3 +430,17 @@ def test_a_file_left_out_for_what_it_is_is_logged_once(box):  # noqa: F811
     d.propose_all()
     said = [line["line"] for line in d.store.data["log"] if "a smart cut" in line["line"]]
     assert len(said) == 1 and "116547" in said[0] and "vc1 video" in said[0]
+
+
+def test_what_became_of_a_file_stays_in_the_log_when_others_are_left_out(box):  # noqa: F811
+    """A finished file's own line can end with the same reason, found at the cut."""
+    d, raw, *_ = box
+    vc1 = smart.video_of({**TOP_WING, "codec_name": "vc1"})
+    done = "Top Wing 1x01-02: left as it was, at the cut: a smart cut can't match vc1 video"
+    d.store.say(done)
+    _ready(d, raw, True, {116547: _old(video=vc1)})
+    d.propose_all()
+    d.cache[116548] = _old(video=vc1)
+    d.propose_all()
+    said = [line["line"] for line in d.store.data["log"] if "a smart cut" in line["line"]]
+    assert len(said) == 2 and said[1] == done and said[0].startswith("2 files left out: ")
