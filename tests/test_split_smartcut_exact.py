@@ -232,10 +232,10 @@ def test_interlaced_frames_in_a_progressive_sequence_stop_the_file(tmp_path, mon
         _cut(tmp_path, src)
 
 
-# ── a time for every frame of a program stream ──────────────────────────────
+# ── the times of a program stream's frames ──────────────────────────────────
 
 
-def test_a_program_streams_re_encoded_frames_each_have_a_time(tmp_path):
+def test_no_two_of_a_program_streams_small_re_encoded_frames_share_a_time(tmp_path):
     """Read as a player reads it, without ffmpeg working the times out. The cuts start in the
     black, whose frames are a few hundred bytes."""
     _needs("mpeg2video")
@@ -277,6 +277,23 @@ def test_a_copied_frame_has_to_be_nearer_than_a_re_encoded_one(tmp_path, copied,
     else:
         with pytest.raises(cut.CutError, match=said):
             smartcut._looks_like(*args, reencoded=3)
+
+
+def test_the_whole_of_an_avis_piece_is_held_to_the_copys_nearness(tmp_path, monkeypatch):
+    """The last comparison of an AVI with B-frames is told how many frames are the re-encode's, so
+    every one after them is held to a copy's nearness."""
+    _needs("mpeg4")
+    src = _clip(tmp_path / "h.avi", MPEG4, ["ac3"])
+    compared, looks_like = [], smartcut._looks_like
+
+    def spy(run, path, original, start, p, reencoded=None):
+        compared.append((path.name, p.frames, reencoded))
+        return looks_like(run, path, original, start, p, reencoded=reencoded)
+    monkeypatch.setattr(smartcut, "_looks_like", spy)
+    _cut(tmp_path, src)
+    (head, stretch, whole_head), (piece, frames, reencoded) = compared
+    assert (head, whole_head, piece) == ("head.avi", None, "piece2.avi")
+    assert reencoded == stretch < frames
 
 
 def test_a_picture_changed_past_the_join_stops_the_file(tmp_path, monkeypatch):
