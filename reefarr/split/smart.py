@@ -18,7 +18,8 @@ signalling, and progressive frames. What can't be matched safely is refused rath
 
 and in every codec: no HDR (its mastering metadata isn't carried over) and a frame rate ffprobe
 can give. Interlaced video is matched in MPEG-2 alone, as frame pictures with the fields the same
-way up (not field pictures or repeated fields, which the encoder can't make). MPEG-4 with B-frames
+way up (not field pictures or repeated fields, which the encoder can't make, nor progressive frames
+in a sequence flagged interlaced). MPEG-4 with B-frames
 is matched in an AVI alone, where its frames have no presentation times of their own and are cut
 by counting them (smartavi.py). The container has to be one the piece can be joined in: Matroska
 for all four, MP4 for H.264 and HEVC, MPEG-TS for H.264, HEVC and MPEG-2, MPEG-PS for MPEG-2, AVI

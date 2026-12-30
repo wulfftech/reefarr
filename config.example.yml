@@ -387,7 +387,7 @@ leftover_torrents:
 # from there. H.264, HEVC, MPEG-2 (interlaced too, and in .mpg or .vob) and MPEG-4
 # (with B-frames, as Xvid and DivX have them, in an .avi alone). HDR, interlaced
 # video in any codec but MPEG-2 and HEVC in an MP4 tagged hvc1 are refused with the
-# reason on the page.
+# reason on the page; some files (film-coded MPEG-2 among them) only at the cut.
 # Only true or false; anything else is refused by name. See "Smart cuts" in
 # docs/splitting.md.
 #
