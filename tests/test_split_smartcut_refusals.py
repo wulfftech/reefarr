@@ -55,3 +55,31 @@ def test_files_refused_for_one_thing_share_one_line_of_the_log(box):  # noqa: F8
 def test_an_avi_under_another_name_is_told_what_name_it_needs(tmp_path):
     with pytest.raises(cut.CutError, match="unless the file's name ends in .avi"):
         smartavi.piece("x.divx", None, 0.0, True, {}, 0.0, tmp_path / "p.divx", ".divx", None)
+
+
+def test_an_avi_that_doesnt_start_at_0_is_refused_at_the_cut_too(tmp_path):
+    with pytest.raises(cut.CutError, match="an AVI that doesn't start at 0"):
+        smartavi.piece("x.avi", None, 0.0, True, {}, 0.5, tmp_path / "p.avi", ".avi", None)
+
+
+def _decoded(times, key_at):
+    return [(t, "I" if i == key_at else "P", False) for i, t in enumerate(times)]
+
+
+def test_frames_of_an_avi_unevenly_spaced_before_its_keyframe_are_refused():
+    times = [1.0, 1.04, 1.12, 1.16]
+    with pytest.raises(cut.CutError, match="aren't evenly spaced"):
+        smartavi.plan(_decoded(times, 3), [(1.12, 4000, True)], 1.0, 0.04)
+
+
+@pytest.mark.parametrize("leading", [smartavi.MOST_LEADING, smartavi.MOST_LEADING + 1])
+def test_only_so_many_b_frames_may_show_before_an_avis_keyframe(leading):
+    times = [1.0 + 0.04 * i for i in range(20)]
+    # the keyframe shows at the 10th frame on, its chunk `leading` + 1 frames earlier
+    chunk = times[10] - (leading + 1) * 0.04
+    args = (_decoded(times, 10), [(chunk, 4000, True)], 1.0, 0.04)
+    if leading <= smartavi.MOST_LEADING:
+        assert smartavi.plan(*args).leading == leading
+    else:
+        with pytest.raises(cut.CutError, match="couldn't be found in the file"):
+            smartavi.plan(*args)

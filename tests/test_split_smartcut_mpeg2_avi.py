@@ -358,7 +358,7 @@ def test_a_picture_lost_in_the_copy_stops_the_file(tmp_path, monkeypatch):
         option, chain = filters(p, key_data)
         return [option, chain + ",noise=drop=eq(n\\,200)"]
     monkeypatch.setattr(smartavi, "tail_filters", lossy)
-    with pytest.raises(cut.CutError, match="frames where the original has|aren't"):
+    with pytest.raises(cut.CutError, match="frames where the original has"):
         cut.cut(str(src), proposal, m, tmp_path / "pieces")
 
 
