@@ -9,6 +9,7 @@ from reefarr.split import rules, smart
 
 from test_split_daemon import box  # noqa: F401
 from test_split_smart import TOP_WING
+from test_split_smart_daemon import _old, _ready
 
 
 def _avi(streams, start_time=0.0):
@@ -32,3 +33,20 @@ def test_what_an_avis_measurement_says_is_refused_before_an_approval(measurement
     assert got.proposed is (said is None)
     if said:
         assert got.reason.endswith(f"a smart cut can't match {said}")
+
+
+def test_files_refused_for_one_thing_share_one_line_of_the_log(box):  # noqa: F811
+    d, raw, *_ = box
+    vc1 = smart.video_of({**TOP_WING, "codec_name": "vc1"})
+    ids = (116547, 116548, 195801, 195802)
+    cache = {i: _old(1350.0 if i > 190000 else 1418.0, video=vc1) for i in ids}
+    d.store.say("an older line")
+    _ready(d, raw, True, {116547: cache[116547]})
+    for i in ids[1:]:
+        d.cache[i] = cache[i]
+        d.propose_all()
+    d.propose_all()
+    lines = [e["line"] for e in d.store.data["log"]]
+    said = [line for line in lines if "a smart cut" in line]
+    assert said == ["4 files left out: a smart cut can't match vc1 video"]
+    assert "an older line" in lines

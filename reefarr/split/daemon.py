@@ -261,10 +261,6 @@ class Daemon:
         for c in info["candidates"]:
             fit, p = self.proposal_for(info, c)
             proposals[c.file_id] = p
-            if (not p.proposed and smart.REFUSED in (p.reason or "")
-                    and p.reason != old_files.get(c.file_id, {}).get("reason")):
-                # left out as it would be with smart cuts off, said once, with why
-                self.store.say(f"{info['title']} file {c.file_id}: {p.reason}")
             cuts = [asdict(cut) for cut in p.cuts]
             before = {cut["k"]: cut for cut in old_files.get(c.file_id, {}).get("cuts", [])}
             for cut in cuts:
@@ -323,11 +319,32 @@ class Daemon:
                 "approved_at": old.get("approved_at") if approved_files else None,
                 "approved_files": approved_files, "files": files}
 
+    def _cant_match(self) -> dict:
+        """{what a smart cut can't match: {(series, file): (title, reason)}} of the files the
+        entries leave out for it."""
+        out: dict = {}
+        for sid, entry in self.store.data["series"].items():
+            for f in entry["files"]:
+                reason = f.get("reason") or ""
+                if not f.get("proposed") and smart.REFUSED in reason:
+                    why = reason[reason.index(smart.REFUSED):]
+                    out.setdefault(why, {})[sid, f["file_id"]] = (entry["title"], reason)
+        return out
+
     def propose_all(self) -> None:
+        before = self._cant_match()
         for sid, info in self.found.items():
             entry = self.entry_for(sid, info)
             if entry != self.store.data["series"].get(sid):
                 self.store.series(sid, entry)
+        # one line for each thing that can't be matched, however many files have it: the log is
+        # short, and files are measured one at a time
+        for why, files in self._cant_match().items():
+            if not files.keys() - before.get(why, {}).keys():
+                continue
+            ((_, fid), (title, reason)), *more = files.items()
+            self.store.say(f"{len(files)} files left out: {why}" if more
+                           else f"{title} file {fid}: {reason}", replacing=why)
         for sid in set(self.store.data["series"]) - set(self.found) - self.unanswered:
             # no file of it is on more than one episode now: split, or fixed in Sonarr
             entry = self.store.data["series"][sid]

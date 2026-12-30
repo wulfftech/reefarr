@@ -350,8 +350,13 @@ class Store:
             return False
         return True
 
-    def say(self, line: str) -> None:
+    def say(self, line: str, replacing: str | None = None) -> None:
+        """A line of the log. `replacing`: the lines that end with it go, this one brings them up
+        to date."""
         log.info("%s", line)
+        if replacing:
+            self.data["log"] = [e for e in self.data["log"]
+                                if not str(e.get("line", "")).endswith(replacing)]
         self.data["log"] = ([{"at": iso(self.clock()), "line": line[:statefile.REASON_CHARS]}]
                             + self.data["log"])[:LOG_KEPT]
         self.save()
