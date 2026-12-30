@@ -43,10 +43,10 @@ def _ffmpeg(*args):
     assert done.returncode == 0, done.stderr.decode(errors="replace")
 
 
-def _clip(path, venc, aenc, rate="25", scan=None, keys=KEYS):
+def _clip(path, venc, aenc, rate="25", scan=None, keys=KEYS, size="320x240"):
     """A minute of numbered frames. `scan` ("tff" or "bff") weaves it from twice the fields."""
     double = "50" if scan else rate
-    video = f"testsrc2=size=320x240:rate={double}:duration=60,drawbox=c=black:t=fill:enable='{MARKS}'"
+    video = f"testsrc2=size={size}:rate={double}:duration=60,drawbox=c=black:t=fill:enable='{MARKS}'"
     if scan:
         video += f",interlace=scan={scan}:lowpass=off"
     audio = f"sine=frequency=440:sample_rate=48000:duration=60,volume=volume=0:enable='{MARKS}'"

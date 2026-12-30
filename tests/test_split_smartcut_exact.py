@@ -140,11 +140,11 @@ def _patch(src, extension, byte, keep, after=0):
     return src
 
 
-def _film(path):
+def _film(path, size="320x240"):
     """Film as a disc or a broadcast carries it: progressive frames in a sequence that says it
     isn't progressive. At 240 lines that is a row of macroblocks more for the decoder than a
     progressive sequence has, which is what makes it start again at a join between the two."""
-    return _patch(_clip(path, MPEG2, ["ac3"]), 1, 5, 0xF7)
+    return _patch(_clip(path, MPEG2, ["ac3"], size=size), 1, 5, 0xF7)
 
 
 def _cut(tmp_path, src):
@@ -159,6 +159,37 @@ def test_mpeg_2_film_in_an_interlaced_sequence_stops_the_file(tmp_path, name):
     src = _film(tmp_path / name)
     with pytest.raises(cut.CutError, match="progressive frames in an interlaced stream"):
         _cut(tmp_path, src)
+
+
+@pytest.mark.parametrize("name", ["film.ts", "film.mkv", "film.mpg"])
+def test_mpeg_2_film_of_an_even_number_of_rows_is_cut_exact(tmp_path, name):
+    """256 lines are 16 rows either way the sequence is flagged, as 480, 576 and 1080 are an even
+    number: the decoder carries on over the join, and every frame is there once."""
+    _needs("mpeg2video")
+    src = _film(tmp_path / name, "320x256")
+    assert smart.interlaced_sequence(src.read_bytes()), "the flag is what is being tested"
+    _sweep(tmp_path, src, (12.31, 16.05, 30.49))
+
+
+@pytest.mark.parametrize("height, cut_", [(240, False), (256, True), (480, True), (576, True),
+                                          (720, False), (1080, True), (1088, True)])
+def test_film_is_cut_by_the_number_of_rows_its_picture_has(tmp_path, monkeypatch, height, cut_):
+    monkeypatch.setattr(smartcut, "_ffmpeg", lambda *a, **k: None)
+    monkeypatch.setattr(smartcut, "_read", lambda *a: b"")
+    monkeypatch.setattr(smart, "mpeg2_coding", lambda data: (False, False, set()))
+    monkeypatch.setattr(smart, "interlaced_sequence", lambda data: True)
+    p = smartcut.Plan(1.0, 2.0, 2, 0.04, 0.0, 0)
+
+    def stretch(*woven):
+        return smartcut.mpeg2_stretch("a.ts", p, [(w, True) for w in woven], b"", height, tmp_path, None)
+    if cut_:
+        assert stretch(False, False) == (set(), None), "and re-encoded as the progressive frames they are"
+    else:
+        with pytest.raises(cut.CutError, match="progressive frames"):
+            stretch(False, False)
+    # interlaced frames among them are another matter at any height
+    with pytest.raises(cut.CutError, match="progressive frames"):
+        stretch(False, True)
 
 
 def test_a_frame_the_join_drops_is_seen_in_the_decoded_frames(tmp_path, monkeypatch):

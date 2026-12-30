@@ -201,8 +201,12 @@ count, as any stream copy does: with B-frames the two can share a frame or two o
 **MPEG-2.** An open GOP's leading B-frames are re-encoded and dropped from the copy. Interlaced
 video is re-encoded as interlaced frame pictures, the fields the same way up as the decoded frames
 say. The stream's own `progressive_sequence` flag decides which the re-encode is, not the file's
-label: a decoder starts again where the flag changes and drops a frame, and ffmpeg's encoder unsets
-it only for interlaced frames, so film coded with it unset is refused. ATSC (A53) closed captions are carried into the re-encoded frames, and the file is refused if
+label. ffmpeg's encoder unsets it only for interlaced frames, so film coded with it unset (most film on
+DVD and broadcast) is re-encoded with it set. An interlaced stream's picture is coded to an even number of
+16-line rows, so at an odd number (240 or 720 lines) the two are different sizes: a decoder starts again at the join and
+drops a frame, and such film is refused. At 480, 576 and 1080 lines they are the same size and every frame
+is there: on ffmpeg 6.1, 21 cuts of film were exact, at 480 and 576 lines in Matroska, MPEG-TS and program streams
+and at 1080 in MPEG-TS. Hardware players weren't tried. ATSC (A53) closed captions are carried into the re-encoded frames, and the file is refused if
 they are not. A program stream stamps only some frames with a time, so every read of one has ffmpeg
 work out the rest (`-fflags +genpts`), and the piece is written as an MPEG-2 program stream. Only
 the first picture starting in a packet gets a time there, so each re-encoded picture is stuffed with

@@ -204,14 +204,18 @@ def stretch_frames(src, p: Plan, start_time: float, run) -> list:
     return out
 
 
-def mpeg2_stretch(src, p: Plan, shown: list, key_data: bytes, scratch: Path, run) -> tuple:
+def mpeg2_stretch(src, p: Plan, shown: list, key_data: bytes, height: int, scratch: Path,
+                  run) -> tuple:
     """(the kinds of closed captions, the field order to re-encode interlaced in: "tff", "bff"
     or None for progressive) of the stretch to be re-encoded, `shown` its frames as
     stretch_frames gives them. Refuses what the re-encode can't be matched to: field pictures,
     repeated fields, captions in a form the encoder doesn't write, and frames that don't go with
-    the sequence's own progressive flag. A decoder starts again where that flag changes, and
-    drops the frame it holds: the re-encode's has to be the original's, and the encoder unsets
-    it only for frames it codes as interlaced."""
+    the sequence's own progressive flag, but for film: progressive frames alone, in a sequence
+    flagged interlaced. The encoder unsets the flag only for frames it codes as interlaced, so
+    film's re-encode has it set and the copy doesn't. That matters where the picture is an odd
+    number of macroblock rows: an interlaced sequence is coded a row taller, and a decoder starts
+    again at the join and drops the frame it holds. Of an even number (480, 576 and 1080 lines) the two
+    are coded the same size and it carries on; check() reads the decoded frames in any case."""
     _ffmpeg(run, ["-ss", f"{p.seek:.3f}", "-i", src, "-map", "0:V:0", "-c", "copy",
                   "-t", f"{p.key - p.seek + 0.5:.3f}", "-f", "mpeg2video",
                   str(scratch / "stretch.m2v")], "read the stretch to be re-encoded")
@@ -227,6 +231,8 @@ def mpeg2_stretch(src, p: Plan, shown: list, key_data: bytes, scratch: Path, run
     if not (smart.interlaced_sequence(data) or smart.interlaced_sequence(key_data)):
         if any(woven for woven, _ in shown):
             raise cutting.CutError("a smart cut can't match MPEG-2 whose interlacing changes")
+        return captions, None
+    if not any(woven for woven, _ in shown) and (height + 15) // 16 % 2 == 0:
         return captions, None
     if not all(woven for woven, _ in shown):
         raise cutting.CutError("a smart cut can't match MPEG-2 with progressive frames in an "
@@ -329,7 +335,8 @@ def piece(src: str, c, end: float, last: bool, measurement: dict, out: Path, ext
         captions = set()
         if codec == "mpeg2video":
             # what the stream and its frames say, whatever the container's label
-            captions, parity = mpeg2_stretch(src, p, shown, key_data, scratch, run)
+            captions, parity = mpeg2_stretch(src, p, shown, key_data, video["height"],
+                                             scratch, run)
             video = {**video, "parity": parity}
         ps_id = 0
         if codec == "h264":
