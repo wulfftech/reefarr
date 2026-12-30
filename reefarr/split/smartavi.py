@@ -147,7 +147,10 @@ def tail_filters(p: smartcut.Plan, key_data: bytes) -> list:
     chain = ["mpeg4_unpack_bframes"]
     if p.leading:
         chain.append(f"noise=drop=between(n\\,1\\,{p.leading})")
-        chain.append(f"setts=dts=DTS-gt(N\\,0)*{p.leading * p.step:.9f}/TB")
+    # counted from K: the seek is half a frame before it, and at 24000/1001 that half rounds up,
+    # which left K a tick on and an empty chunk after it. The frames dropped are moved over by a
+    # whole number of ticks, which their length in seconds, divided back, is not quite
+    chain.append(f"setts=dts=DTS-STARTDTS-gt(N\\,0)*round({p.leading * p.step:.9f}/TB)")
     if not smart.has_header("mpeg4", key_data):
         chain.append("dump_extra=freq=keyframe")
     return ["-bsf:v", ",".join(chain)]

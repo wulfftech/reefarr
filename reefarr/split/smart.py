@@ -81,6 +81,10 @@ CONTAINERS = {
     "mpeg": ("MPEG-PS", ("mpeg2video",)),
     "avi": ("AVI", ("mpeg4",)),
 }
+# the frame rates at which an AVI with B-frames has been cut exact at every point tried. At
+# 2997/125 and 2997/100 the re-encode doesn't line up with the original, so those aren't offered
+AVI_RATES = frozenset(Fraction(n, d) for n, d in (
+    (24000, 1001), (24, 1), (25, 1), (30000, 1001), (30, 1), (50, 1), (60000, 1001), (60, 1)))
 INTERLACED = ("tt", "bb", "tb", "bt")
 HDR = ("smpte2084", "arib-std-b67")
 # ffmpeg's raw formats, written and read: the re-encode is written raw, its headers put right,
@@ -183,6 +187,8 @@ def refusal(video, fmt) -> str | None:
         return f"{name} of no known size"
     if rate(video.get("fps")) is None:
         return f"{name} with no frame rate"
+    if reordered(video, fmt) and rate(video["fps"]) not in AVI_RATES:
+        return f"{name} with B-frames at {video['fps']} fps"
     return None
 
 

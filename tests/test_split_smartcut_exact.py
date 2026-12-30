@@ -7,8 +7,10 @@ import pytest
 
 from reefarr.split import cut, measure, rules, smart, smartcut
 
-from test_split_smartcut_mpeg2_avi import INTERLACED, MPEG2, MPEG4, _clip, _numbers, _propose
-from test_split_smartcut_real import _needs
+from test_split_smart import TOP_WING
+from test_split_smartcut_mpeg2_avi import (INTERLACED, LATE_KEYS, MPEG2, MPEG4, _clip, _numbers,
+                                          _propose)
+from test_split_smartcut_real import KEYS, _needs
 
 FILM = "24000/1001"
 # cut points, none half way between two frames: ten of them are where a frame's start, written to
@@ -56,6 +58,22 @@ def test_a_re_encode_a_frame_early_is_not_compared_with_itself(tmp_path, monkeyp
     monkeypatch.setattr(smart, "filters", lambda video, start: filters(video, start - step))
     with pytest.raises(cut.CutError, match="the re-encode isn't the original's frames"):
         _sweep(tmp_path, src, (13.7,))
+
+
+@pytest.mark.parametrize("keys", [KEYS, LATE_KEYS], ids=["closed", "open"])
+def test_film_rate_mpeg_4_with_b_frames_is_cut_exact(tmp_path, keys):
+    _needs("mpeg4")
+    m = _sweep(tmp_path, _clip(tmp_path / "b.avi", MPEG4, ["ac3"], FILM, keys=keys))
+    assert m["video"]["b_frames"] == 1
+
+
+@pytest.mark.parametrize("fps", ["2997/125", "2997/100", "15/1"])
+def test_an_avi_with_b_frames_at_a_rate_not_proved_isnt_offered(fps):
+    video = smart.video_of({**TOP_WING, "codec_name": "mpeg4", "has_b_frames": 1,
+                            "profile": "Advanced Simple Profile", "r_frame_rate": fps,
+                            "pix_fmt": "yuv420p", "field_order": "progressive"})
+    assert smart.refusal(video, "avi") == f"MPEG-4 with B-frames at {fps} fps"
+    assert smart.refusal({**video, "fps": "24000/1001"}, "avi") is None
 
 
 # ── MPEG-2's own flags ───────────────────────────────────────────────────────
