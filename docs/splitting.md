@@ -206,7 +206,11 @@ it only for interlaced frames, so film coded with it unset is refused. ATSC (A53
 they are not. A program stream stamps only some frames with a time, so every read of one has ffmpeg
 work out the rest (`-fflags +genpts`), and the piece is written as an MPEG-2 program stream. Only
 the first picture starting in a packet gets a time there, so each re-encoded picture is stuffed with
-zero bytes to 2048, which a decoder skips.
+zero bytes to 2048, which a decoder skips. That gives most re-encoded frames a time of their own, not
+all: one whose picture starts in the last few bytes of a packet gets none, and shares a time. This is
+a known limit. Read without `+genpts`, the piece gives one "non monotonically increasing dts" line for
+each repeated time, and a player that doesn't work out times can show that frame late. No frame is
+lost, and picture and sound are unaffected.
 
 **MPEG-4 with B-frames in an AVI** (`reefarr/split/smartavi.py`). An AVI stores no frame times, only
 an order, so this one is cut by counting frames:

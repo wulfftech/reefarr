@@ -463,7 +463,8 @@ def stuffed(es: bytes, least: int = PS_FRAME) -> bytes:
     """Raw MPEG-2 with every picture at least `least` bytes long, by zero bytes before the next
     start code, which a decoder skips. A program stream gives a time to the first picture that
     starts in a packet alone: a still or black picture of a few hundred bytes would share one
-    and have none, and a player then times it by guesswork."""
+    and have none, and a player then times it by guesswork. Not every picture gets a time even so:
+    the muxer also gives none to one that starts in a packet's last few bytes."""
     marks = [at for at in _starts(es) if es[at + 3] == 0]
     if not marks:
         return es
