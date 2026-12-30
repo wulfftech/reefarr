@@ -17,7 +17,8 @@ would hang it. So the save never reads one off the form. It copies the pattern f
 Change it in `config.yml`.
 
 `timeout` is iview's, CuriosityStream's and 10's, `segments` and `split_at_break` are 10's,
-`year_seasons` is any source's (see [Seasons numbered by year](matching.md#seasons-numbered-by-year)), and
+`year_seasons` is any source's (see [Seasons numbered by year](matching.md#seasons-numbered-by-year)), so is
+`match_by_day` (see [Numbered by the day](matching.md#numbered-by-the-day-match_by_day)), and
 there will be whatever the next source class learns to take. The form saves by replacing the whole
 entry with what it posted, so it would drop every key like that without a word. So it refuses
 instead: the edit page says "Source 3 has `timeout`, which this form can't show" as soon as it

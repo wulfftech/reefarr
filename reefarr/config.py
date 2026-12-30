@@ -690,6 +690,9 @@ SOURCE_OPTIONS = {
     # any source's: whether its seasons are numbered by year, where the provider
     # reference's default isn't what this source does (matcher.seasons_by_year)
     "year_seasons": _Kind("true or false", lambda value: isinstance(value, bool)),
+    # any source's that titles its cards with the broadcast day (10's): whether a card takes its
+    # number from the one episode Sonarr has that day (matcher.numbers_by_day)
+    "match_by_day": _Kind("true or false", lambda value: isinstance(value, bool)),
 }
 
 # What YAML made of a bare value meant as text, by the type it came back as,

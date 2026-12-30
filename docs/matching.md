@@ -324,6 +324,30 @@ It works for any source type that states numbers. Off by default. A provider who
 number by year can say so as its default in `reefarr/providers.toml`, and a source's own
 `year_seasons: false` still beats that.
 
+## Numbered by the day (`match_by_day`)
+
+10 titles some shows' cards with their broadcast day, and numbers them its own way: Neighbours'
+"Tue 09 Dec" is `episode-9361` to 10 and S41E229 to Sonarr. Such a card needs its number and its day to
+agree, so none of that show matches. `match_by_day: true` on the source gives the card the number of the
+episode Sonarr has that day, before anything is matched, where:
+
+- Sonarr has one episode that day, counting specials and episodes with files, and it isn't a special
+- the source lists one card that day, and the day isn't the oldest of a listing that stopped at its
+  `catalogue_limit`
+- Sonarr has no episode of the number any date-titled card of the listing states. Where it has one, the
+  two may count alike and be a day apart, and each card would go to its neighbour. The option then does
+  nothing for the show, and the log says so
+- the episode's title isn't another number. TVDB calls S41E229 "Episode 9361", which has to be the
+  card's number. A title that is only its place in the season ("Episode 229") says nothing
+
+Everything else about the match stays: the day still has to be the episode's. Off unless true, and for a
+date-titled show alone: a card whose title isn't its broadcast day is left as it is. On a daily show
+that 10 numbers its own way, whose days in Sonarr are one out from 10's and whose titles are no help,
+each card would go to its neighbour, so look at the first few. A date-titled card with no number in its
+address isn't listed, so a day with one of those looks like a day of one card. On the listing
+recorded on 2026-10-08, 258 of Neighbours' 260 cards are alone on their day; the other two are one day's
+two episodes.
+
 ## Checking the air date
 
 A matched candidate can also be asked to agree with Sonarr about the date, and that check is the

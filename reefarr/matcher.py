@@ -24,6 +24,7 @@ An exact, unique title beats it outright in that direction.
 
 from __future__ import annotations
 
+import collections
 import datetime as dt
 import difflib
 import functools
@@ -1135,6 +1136,65 @@ def seasons_by_year(candidates: list[Candidate], episodes: list[Episode]) -> int
         if len(seasons) == 1 and (season := next(iter(seasons))) != numbering[0]:
             cand.numbering = (season, numbering[1])
             restated += 1
+    return restated
+
+
+# a title that is a number and nothing more ("Episode 9361"), as TVDB has a daily show's
+_NUMBER_TITLE = re.compile(r"(?:episode|ep)\.?\s*#?(\d{1,6})", re.I)
+
+
+def numbers_by_day(candidates: list[Candidate], episodes: list[Episode], cut: bool = False) -> int:
+    """Restate, in Sonarr's numbers, the number of each card whose title is its broadcast day,
+    where Sonarr has one episode that day and the source one card: 10's Neighbours "episode-9361",
+    on the 9th, is Sonarr's S41E229. For a date-titled show the source numbers its own way
+    (match_by_day on the source). How many it restated.
+
+    Only a day that names one of each. Sonarr's is every episode it has, a special and one with a
+    file included, and the source's is every card it lists, so a day of two episodes, or of a
+    card listed twice with nothing to say it is one episode, keeps the numbers the source stated,
+    which match nothing where they aren't Sonarr's. Nor is a special given a number. With `cut`,
+    a listing that stopped at its limit, the oldest day it reaches may have another card past
+    the end, and is left alone.
+
+    Nor is any card touched where one of them states a number Sonarr has. There the source and Sonarr
+    may well count alike and be a day apart, and going by the day would give every card to its
+    neighbour, where its number and its day disagreeing refuses it. One is enough: the cards Sonarr
+    has no episode for yet would go to a neighbour as the rest would.
+
+    TVDB titles some shows' episodes with the source's own count ("Episode 9361" for S41E229).
+    Where the title is such a number, and not just the episode's place in its season, it has to be
+    the card's: a show whose days are one out from Sonarr's says so there and nowhere else.
+
+    `episodes` is Sonarr's whole list where there is one. The card's day still has to be the
+    episode's for the match itself (_dated_otherwise): this changes which number it states."""
+    on: dict[dt.date, list[Episode]] = {}
+    for ep in episodes:
+        if ep.air_date is not None:
+            on.setdefault(ep.air_date, []).append(ep)
+    dated = [c for c in candidates if c.date_authoritative and c.air_date is not None]
+    cards = collections.Counter(c.air_date for c in dated)
+    known = {(e.season, e.number) for e in episodes}
+    alike = [c for c in dated if any(c.numbering == pair for pair in known)]
+    if alike:
+        log.info("%d of %d dated card(s) state a number Sonarr has, so none is numbered by its day "
+                 "(match_by_day)", len(alike), len(dated))
+        return 0
+    oldest = min(cards) if cut and cards else None
+    restated = 0
+    for cand in dated:
+        there = on.get(cand.air_date, [])
+        numbering = cand.numbering
+        if (len(there) != 1 or cards[cand.air_date] != 1 or there[0].season <= 0
+                or cand.air_date == oldest
+                # a number that isn't two states nothing there is to restate
+                or not (isinstance(numbering, (tuple, list)) and len(numbering) == 2)):
+            continue
+        ep = there[0]
+        counted = _NUMBER_TITLE.fullmatch((ep.title or "").strip())
+        if counted and int(counted.group(1)) not in (ep.number, numbering[1]):
+            continue
+        cand.numbering = (ep.season, ep.number)
+        restated += 1
     return restated
 
 

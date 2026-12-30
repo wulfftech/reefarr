@@ -660,3 +660,7 @@ series:
   #       # its numbers restated in Sonarr's seasons. Off unless true. See
   #       # "Seasons numbered by year" in docs/matching.md
   #       # year_seasons: true
+  #       # a show whose cards are titled by the day and numbered 10's own way
+  #       # (Neighbours): the number of the one episode Sonarr has that day. Off
+  #       # unless true. See "Numbered by the day" in docs/matching.md
+  #       # match_by_day: true

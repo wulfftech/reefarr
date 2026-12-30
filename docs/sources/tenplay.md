@@ -10,6 +10,7 @@ isn't logged in.
   # segments: true            # pin whether the show is in segments (see below)
   # split_at_break: true      # one file per story, cut at the middle ad break (see below)
   # year_seasons: true        # a show 10 numbers by year ("2026") that Sonarr counts
+  # match_by_day: true        # a date-titled show 10 numbers its own way (Neighbours)
 ```
 
 The listing is public. A show's seasons come off its web page and its episodes off 10's own JSON,
@@ -34,7 +35,8 @@ iview. Each card also states 10's number, and a card gets an episode only where 
 date agree and Sonarr has no other episode that day. In a show whose episodes are at least a week
 apart the date may be [one day out](../matching.md#a-date-one-day-out). Where 10's numbers aren't Sonarr's, nothing
 matches rather than the wrong episode (a show 10 numbers by year, 2026 episode 23 for Sonarr's
-S14E23, wants `year_seasons: true`: see [Seasons numbered by year](../matching.md#seasons-numbered-by-year)), and a day with two episodes (Neighbours has them) isn't
+S14E23, wants `year_seasons: true`: see [Seasons numbered by year](../matching.md#seasons-numbered-by-year); one it numbers
+its own way, Neighbours, can go [by the day](../matching.md#numbered-by-the-day-match_by_day)), and a day with two episodes (Neighbours has them) isn't
 matched at all. A date-titled card with no number in its address isn't listed. One episode 10
 lists twice (same number, day and length) is listed once. 10's date is the day 10 broadcast it,
 which for an overseas show can be a day off Sonarr's.

@@ -936,6 +936,13 @@ class Runner:
                     candidates, episodes() if episodes is not None else wanted)
                 log.info("  %s: %d number(s) stated by year restated in Sonarr's seasons",
                          named, restated)
+            # and one that numbers a date-titled show its own way, where the source says to go
+            # by the day: after the years, whose restated numbers are then already right
+            if source_spec.options.get("match_by_day") is True:
+                restated = matcher.numbers_by_day(
+                    candidates, episodes() if episodes is not None else wanted,
+                    cut=(listed_raw if listed_raw is not None else len(candidates)) >= limit)
+                log.info("  %s: %d number(s) restated in Sonarr's by their day", named, restated)
 
             plan.listed += len(candidates)
             floor = _derive_floor(candidates)
