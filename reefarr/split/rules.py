@@ -255,7 +255,7 @@ def propose(file_id: int, measurement: dict, episodes: int, rule, lead: float,
     if smart_cut:
         video = measurement.get("video")
         gate = ((None, True) if video is None
-                else (smart.refusal(video, measurement.get("format")), False))
+                else (smart.refusal_of(measurement), False))
     cuts = []
     for boundary in measurement["boundaries"]:
         cut, reason = _join(rule, boundary, duration, episodes, lead, gate)

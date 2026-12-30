@@ -149,6 +149,25 @@ def rate(text) -> Fraction | None:
     return got if 0 < got <= 300 else None
 
 
+# the audio an AVI can time, besides PCM (smartavi.audio_problem holds its packets to it)
+AVI_AUDIO = ("mp3", "mp2", "ac3")
+
+
+def refusal_of(measurement: dict) -> str | None:
+    """refusal() of a measured file, and what else its measurement already says of an AVI with
+    B-frames: refused before an approval rather than at the cut."""
+    video, fmt = measurement.get("video"), measurement.get("format")
+    why = refusal(video, fmt)
+    if why or not reordered(video, fmt):
+        return why
+    if measurement.get("start_time"):
+        return "an AVI that doesn't start at 0"
+    for kind, codec in measurement.get("streams") or []:
+        if kind == "audio" and codec not in AVI_AUDIO and not codec.startswith("pcm_"):
+            return f"{codec or 'unknown'} audio in an AVI"
+    return None
+
+
 def refusal(video, fmt) -> str | None:
     """Why a smart cut can't match this video, said as what it is ("interlaced MPEG-2"), or None
     when it can. `video` as video_of gives it, `fmt` ffprobe's format name for the file."""
