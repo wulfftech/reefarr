@@ -676,6 +676,9 @@ class Source:
     # _VALID_URL). The download child gives the login only to an address it
     # matches (fetchone._foreign_address). None is the host test alone.
     LOGIN_URL: re.Pattern | None = None
+    # yt-dlp's name for that extractor (its IE_NAME), for a type with a login: with the login goes
+    # yt-dlp's allowed_extractors holding this alone (sources.locked)
+    EXTRACTOR: str | None = None
     # Does this source's address name one show, or a place shows live?
     #
     # This is the difference between iview and YouTube, and getting it wrong

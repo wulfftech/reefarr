@@ -191,12 +191,16 @@ def fingerprint(opts: dict | None) -> str:
     changing a password should not discard everything already learned under the
     same subscription. Whether a login is set at all still changes the tag,
     because that genuinely changes what a probe can see.
+
+    The extractor lock that goes with a login (sources.locked) is left out: it says where the
+    login may go and not what a probe sees, and with it in, every video already probed under a
+    login would be probed again.
     """
     if not opts:
         return ""
     redacted = {
         key: ("<set>" if key in _SECRETS and value else value)
-        for key, value in opts.items()
+        for key, value in opts.items() if key != "allowed_extractors"
     }
     blob = json.dumps(redacted, sort_keys=True, default=str)
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:8]

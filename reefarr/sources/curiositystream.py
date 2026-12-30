@@ -121,6 +121,9 @@ class CuriositystreamSource(Source):
     # yt-dlp's CuriosityStreamIE._VALID_URL (not www., which it doesn't take): any other address
     # on the site would go to the generic extractor, and must not take the login there
     LOGIN_URL = re.compile(r"https?://(?:app\.)?curiositystream\.com/video/\d+")
+    # CuriosityStreamIE.IE_NAME. It reads its formats off its own API and hands no address on to
+    # another extractor (yt-dlp 2026.08.19), so holding a login to it loses nothing
+    EXTRACTOR = "curiositystream"
     # a series id is a collection, which is one show. Same as iview, opposite
     # of a YouTube channel — see Source.scoped_to_one_show.
     scoped_to_one_show = True

@@ -79,8 +79,23 @@ def resolve_opts(spec_type: str, ytdl=None, credentials_file=None, ytdl_defaults
         if login:
             # last, so it beats a username somebody put in the yaml by hand —
             # the credential store is the one place these are meant to live
-            opts = ytdlopts.merge(opts, login)
+            opts = ytdlopts.merge(opts, locked(cls, login))
     return opts
+
+
+def locked(cls: type[Source], login: dict) -> dict:
+    """A login's yt-dlp options with the lock that keeps it with its own site: yt-dlp's
+    allowed_extractors, holding the source's extractor alone.
+
+    yt-dlp puts a username and password in its options in front of every extractor that can log
+    in, not just the one the address picked, so a hand-off from the source's extractor to an
+    address on another site (a redirect of any kind yt-dlp follows by extracting again) would
+    take the login to that site's extractor. With the list, yt-dlp has no other extractor to
+    hand it to: such an address is refused as one no extractor takes, and nothing else is asked
+    with the login in hand."""
+    if cls.EXTRACTOR is None:
+        raise ValueError(f"{cls.name} has a login and names no extractor to hold it to")
+    return {**login, "allowed_extractors": [cls.EXTRACTOR]}
 
 
 def episode_login(url, credentials_file) -> dict:
@@ -94,14 +109,8 @@ def episode_login(url, credentials_file) -> dict:
     finds a 10 source's. Anything else gets nothing, and nothing is looked up
     for it: the address is judged first.
 
-    With the login comes yt-dlp's allowed_extractors, holding 10's extractor
-    alone. yt-dlp puts a username and password in its options in front of
-    every extractor that can log in, not just the one the address picked, so
-    a hand-off from 10's extractor to an address on another site (a redirect
-    of any kind yt-dlp follows by extracting again) would take the 10 login
-    to that site's extractor. With the list, yt-dlp has no other extractor to
-    hand it to: such an address is refused as one no extractor takes, and
-    nothing else is asked with the login in hand.
+    With the login comes the lock a 10 source's has (locked): yt-dlp's
+    allowed_extractors, holding 10's extractor alone.
 
     {} with no login set as well, and then no list either: without a login
     there is nothing for the list to keep in. Whether a manual grab may have
@@ -113,7 +122,7 @@ def episode_login(url, credentials_file) -> dict:
     login = credentials.get(credentials_file, TenplaySource.NETRC_SERVICE)
     if not login:
         return {}
-    return {**login, "allowed_extractors": [TenplaySource.EXTRACTOR]}
+    return locked(TenplaySource, login)
 
 
 def manual_login_file(cfg):

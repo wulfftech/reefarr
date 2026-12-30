@@ -406,11 +406,8 @@ class TenplaySource(Source):
     # yt-dlp's TenPlayIE._VALID_URL (case and all): an address it doesn't take
     # would go to the generic extractor, and must not take the login there
     LOGIN_URL = re.compile(r"https?://(?:www\.)?10(?:play)?\.com\.au/(?:[^/?#]+/)+tpv\d{6}[a-z]{5}")
-    # yt-dlp's name for that extractor (TenPlayIE.IE_NAME). A manual grab that is
-    # given the 10 login is given yt-dlp's allowed_extractors with this alone in
-    # it (sources.episode_login): yt-dlp hands any login in its options to every
-    # extractor that can log in, so without it a hand-off from 10's extractor to
-    # another site's would take the 10 login there
+    # yt-dlp's name for that extractor (TenPlayIE.IE_NAME), the one the 10 login is
+    # held to (sources.locked)
     EXTRACTOR = "10play"
     # a slug is a show, the same as iview's: see Source.scoped_to_one_show
     scoped_to_one_show = True
