@@ -1,0 +1,23 @@
+# The published image in place of a build, for an install without the source. Goes on top of
+# docker-compose.yml, which has everything else; this in .env uses both:
+#
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.image.yml
+#
+# REEFARR_VERSION in .env picks the version: 0.1.0 is that release, 0.1 its latest fix, and
+# without it, the latest release. !reset needs Docker Compose 2.24 or later.
+services:
+  reefarr:
+    build: !reset null
+    image: ghcr.io/wulfftech/reefarr:${REEFARR_VERSION:-latest}
+
+  reefarr-web:
+    build: !reset null
+    image: ghcr.io/wulfftech/reefarr:${REEFARR_VERSION:-latest}
+
+  reefarr-fallback:
+    build: !reset null
+    image: ghcr.io/wulfftech/reefarr:${REEFARR_VERSION:-latest}
+
+  reefarr-episodemgr:
+    build: !reset null
+    image: ghcr.io/wulfftech/reefarr:${REEFARR_VERSION:-latest}

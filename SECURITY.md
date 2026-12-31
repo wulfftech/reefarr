@@ -6,11 +6,11 @@ Report it privately with GitHub private vulnerability reporting: the **Security*
 
 ## Supported versions
 
-The latest commit on `main`. Nothing older.
+The latest release and the latest commit on `main`. Nothing older.
 
 ## What to include
 
-- The commit and how reefarr is run (Docker Compose or bare Python, host platform).
+- The version or commit, and how reefarr is run (Docker Compose or bare Python, host platform).
 - Steps to reproduce, or a proof of concept.
 - What an attacker needs (network access, a Plex or Sonarr login, a config file) and what they gain.
 - Relevant log lines, with tokens, passwords and addresses removed.

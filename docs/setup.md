@@ -1,17 +1,70 @@
 # Setup
 
+## From the published image
+
+`ghcr.io/wulfftech/reefarr`, for amd64 and arm64. It needs three files from the
+[latest release](https://github.com/wulfftech/reefarr/releases/latest) and Docker Compose 2.24 or later:
+
 ```bash
+mkdir -p reefarr/config && cd reefarr
+base=https://github.com/wulfftech/reefarr/releases/latest/download
+curl -fL --remote-name-all "$base"/{docker-compose.yml,docker-compose.image.yml,config.example.yml}
 cp config.example.yml config/config.yml
 sudo mkdir -p /media/downloads/reefarr
 sudo chown -R 10001:10001 config /media/downloads/reefarr
 ```
 
 The containers run as uid 10001, not root, and that uid has to own both (see **Who owns
-what**, below). Edit `config.yml`, then:
+what**, below). In `.env`:
+
+```ini
+SONARR_API_KEY=...
+COMPOSE_FILE=docker-compose.yml:docker-compose.image.yml
+```
+
+`docker-compose.image.yml` puts the published image in place of the build and changes nothing else.
+With `COMPOSE_FILE` set, compose stops reading `docker-compose.override.yml` by itself: if you have
+one, add it to the end of the list. Edit `config.yml`, then:
+
+```bash
+docker compose up -d
+```
+
+`REEFARR_VERSION` in `.env` picks the version:
+
+| `REEFARR_VERSION` | What it follows |
+|---|---|
+| Not set | The latest release |
+| `0.1` | The latest 0.1 release |
+| `0.1.0` | That release only |
+
+To update, read the [changelog](../CHANGELOG.md), then:
+
+```bash
+docker compose pull
+docker compose up -d
+```
+
+A release can change the compose files too. Its notes say so when it does.
+
+## From source
+
+```bash
+git clone https://github.com/wulfftech/reefarr.git && cd reefarr
+mkdir -p config
+cp config.example.yml config/config.yml
+sudo mkdir -p /media/downloads/reefarr
+sudo chown -R 10001:10001 config /media/downloads/reefarr
+```
+
+Put `SONARR_API_KEY=...` in `.env`, without `COMPOSE_FILE`. Edit `config.yml`, then, now and after
+every `git pull`:
 
 ```bash
 docker compose up -d --build
 ```
+
+## The API key
 
 The API key goes in `.env` beside the compose file and nowhere else. `config.yml` is gitignored,
 so you can't casually commit your library layout either. A `sonarr.api_key:` written in the YAML anyway is read only where
@@ -148,9 +201,10 @@ a staging mount that has gone stale fails the series whose file it was, not Sona
 ## Keeping yt-dlp current
 
 The fetch loop refreshes yt-dlp once a day in `--interval` mode and then exits,
-so Docker's restart policy brings it back on the new version. The image is built
-locally, so watchtower has nothing to pull and can't help - hence the
-`watchtower.enable=false` label and the self-refresh. `--no-refresh-ytdlp` turns it off if
+so Docker's restart policy brings it back on the new version. A new image comes with a release, or
+when you build one, and neither is as often as yt-dlp changes - hence the self-refresh. The
+`watchtower.enable=false` label is there because a locally built image has nothing for watchtower
+to pull. `--no-refresh-ytdlp` turns it off if
 you'd rather manage that yourself.
 
 With the download queue running, pip can't just go ahead: it would be replacing yt-dlp's modules

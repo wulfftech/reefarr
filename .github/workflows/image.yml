@@ -1,0 +1,44 @@
+# Builds the image and starts it, on amd64 and arm64, when something it is made of changes.
+# Pushes nothing: that is release.yml's.
+name: image
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - Dockerfile
+      - requirements.txt
+      - docker-compose*.yml
+      - scripts/smoke-image.sh
+      - .github/workflows/image.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: image-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  image:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker build -t reefarr:check .
+      - run: bash scripts/smoke-image.sh reefarr:check
+      - name: Both compose files together
+        env:
+          SONARR_API_KEY: not-a-key
+        run: |
+          docker compose -f docker-compose.yml config --quiet
+          docker compose -f docker-compose.yml -f docker-compose.image.yml config > merged.yml
+          test "$(grep -c 'image: ghcr.io/wulfftech/reefarr:latest' merged.yml)" = 4
+          ! grep -q 'build:' merged.yml

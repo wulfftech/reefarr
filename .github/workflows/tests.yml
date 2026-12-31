@@ -6,9 +6,13 @@
 # read_state expects (tests/test_manage_stored_scan_read_seam.py).
 name: tests
 
+# A tag's own run is release.yml's, which calls this file: a push of a tag must not start a second
+# one here, because the two would share the concurrency group below and one would cancel the other.
 on:
   push:
+    branches: ["**"]
   pull_request:
+  workflow_call:
 
 concurrency:
   group: tests-${{ github.ref }}

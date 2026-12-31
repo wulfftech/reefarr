@@ -74,19 +74,25 @@ per-provider budgets and logins.
 ## Quick start
 
 ```bash
+mkdir -p reefarr/config && cd reefarr
+base=https://github.com/wulfftech/reefarr/releases/latest/download
+curl -fL --remote-name-all "$base"/{docker-compose.yml,docker-compose.image.yml,config.example.yml}
 cp config.example.yml config/config.yml
 sudo mkdir -p /media/downloads/reefarr
 sudo chown -R 10001:10001 config /media/downloads/reefarr
 ```
 
 The containers run as uid 10001, not root, and that uid has to own both. Put the Sonarr API key in
-`.env` beside the compose file, and nowhere else:
+`.env` beside the compose files, and nowhere else. The second line makes compose use the published
+image:
 
-```bash
-echo "SONARR_API_KEY=..." > .env
+```ini
+SONARR_API_KEY=...
+COMPOSE_FILE=docker-compose.yml:docker-compose.image.yml
 ```
 
-Edit `config.yml`. The two paths need care:
+`docker-compose.yml` expects the arr stack's network to be `arr_default` and the library to be at
+`/media/tv`: change them there if yours differ. Then edit `config.yml`. The two paths need care:
 
 ```yaml
 staging_dir: /staging                     # where this container writes
@@ -98,12 +104,12 @@ name in each container. If they don't match, Sonarr reports a successful scan of
 Then:
 
 ```bash
-docker compose up -d --build
+docker compose up -d
 docker compose exec reefarr python -m reefarr check
 ```
 
 `check` confirms the config, Sonarr and the mounts agree. The web UI is at `http://<host>:8600`.
-[Setup](docs/setup.md) has the rest: what a refused `config.yml` looks like, who owns what, the
+[Setup](docs/setup.md) has the rest: building from source, updating, what a refused `config.yml` looks like, who owns what, the
 containers, and how yt-dlp stays current.
 
 Start with `max_per_run` at its default of 5 and a `run --dry-run`, which says what it would grab
@@ -208,6 +214,7 @@ Search button, and the tracked-series page has **Fetch now** instead.
 | [State files](docs/state-files.md) | What's under `config/`, and how it's read |
 | [Setup](docs/setup.md) | Install, ownership, containers, running it |
 | [Layout](docs/layout.md) | The module map |
+| [Changelog](CHANGELOG.md) | What each release changed |
 
 ## Licence
 
