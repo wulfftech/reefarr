@@ -5,7 +5,8 @@
 # passed. The Release's notes are the version's section of CHANGELOG.md.
 #
 # A release that failed part way goes on with "Re-run failed jobs". One that is out is never built
-# again: the check job refuses its version.
+# again: the check job refuses its version, and so does promote. Finish a release that is stuck before
+# tagging the next: which version is highest is read from the releases that are out.
 #
 #   check ──► image ──► smoke (amd64, arm64) ──┐
 #         └─► test (tests.yml) ────────────────┴──► promote ──► github-release
@@ -143,8 +144,6 @@ jobs:
     permissions:
       contents: read
       packages: write
-    outputs:
-      latest: ${{ steps.tags.outputs.latest }}
     env:
       DIGEST: ${{ needs.image.outputs.digest }}
       VERSION: ${{ needs.check.outputs.version }}
@@ -169,17 +168,17 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       # what is released is asked here and not in check: "Re-run failed jobs" keeps a finished
       # job's answers, and another version can have been released since
-      - id: tags
-        run: |
+      - run: |
           released="$(gh release list --limit 1000 --json tagName --jq '.[].tagName')"
+          if grep -qxF "v$VERSION" <<< "$released"; then
+            echo "::error::v$VERSION is already released"
+            exit 1
+          fi
           names="$(bash scripts/release-tags.sh "$VERSION" <<< "$released")"
           args=()
           for name in $names; do args+=(--tag "$IMAGE:$name"); done
           docker buildx imagetools create "${args[@]}" "$IMAGE@$DIGEST"
           docker buildx imagetools inspect "$IMAGE:$VERSION"
-          latest=false
-          if grep -qx latest <<< "$names"; then latest=true; fi
-          echo "latest=$latest" >> "$GITHUB_OUTPUT"
 
   github-release:
     needs: [check, promote]
@@ -190,7 +189,6 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       VERSION: ${{ needs.check.outputs.version }}
-      LATEST: ${{ needs.promote.outputs.latest }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -198,9 +196,13 @@ jobs:
       - run: |
           bash scripts/release-notes.sh "$VERSION" > notes.md
           printf '\n**Image:** `%s:%s` (linux/amd64, linux/arm64)\n' "$IMAGE" "$VERSION" >> notes.md
+          # asked again here, for the same reason promote asks: this job can run alone, later
+          released="$(gh release list --limit 1000 --json tagName --jq '.[].tagName')"
+          latest=false
+          if bash scripts/release-tags.sh "$VERSION" <<< "$released" | grep -qx latest; then latest=true; fi
           # the files an install needs, so /releases/latest/download/ always has the ones that
           # belong with :latest
           gh release create "$GITHUB_REF_NAME" \
             docker-compose.yml docker-compose.image.yml config.example.yml \
             --verify-tag --title "Reefarr $VERSION" \
-            --notes-file notes.md --latest="$LATEST"
+            --notes-file notes.md --latest="$latest"

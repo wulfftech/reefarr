@@ -111,9 +111,9 @@ docker compose exec reefarr-web python -m pip install -U yt-dlp
 docker compose restart reefarr-web
 ```
 
-`docker compose up -d --build` won't get you one. `requirements.txt` hasn't changed, so the
-pip layer comes straight out of the build cache with the old yt-dlp still in it. Build that image
-without the cache:
+To keep it, on an image you build: `docker compose up -d --build` won't do. `requirements.txt` hasn't
+changed, so the pip layer comes straight out of the build cache with the old yt-dlp still in it.
+Build that image without the cache:
 
 ```bash
 docker compose build --no-cache reefarr-web

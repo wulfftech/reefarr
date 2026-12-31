@@ -113,6 +113,24 @@ def test_the_image_is_tried_without_a_login_before_a_tag_moves():
             < promote.index("imagetools create"))
 
 
+def test_a_released_version_is_not_built_or_moved_again():
+    jobs = _blocks(_text(".github/workflows/release.yml"), "jobs")
+    for name, tag in (("check", "$GITHUB_REF_NAME"), ("promote", "v$VERSION")):
+        assert re.search(r'if grep -qxF "%s" <<< "\$released"; then\n.*\n +exit 1\n' % re.escape(tag),
+                         jobs[name]), name
+    assert jobs["promote"].index("exit 1\n          fi\n          names=") < jobs["promote"].index(
+        "imagetools create")
+
+
+def test_what_is_latest_is_asked_by_the_job_that_says_it():
+    """ "Re-run failed jobs" keeps what a finished job answered, and another version can have
+    been released since."""
+    release = _blocks(_text(".github/workflows/release.yml"), "jobs")["github-release"]
+    assert (release.index("gh release list") < release.index("scripts/release-tags.sh")
+            < release.index("gh release create"))
+    assert '--latest="$latest"' in release and "outputs.latest" not in release
+
+
 def test_a_tag_does_not_start_the_suite_twice():
     on = _text(".github/workflows/tests.yml").split("\non:\n", 1)[1].split("\n\n", 1)[0]
     assert 'push:\n    branches: ["**"]' in on
