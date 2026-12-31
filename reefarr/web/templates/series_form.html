@@ -62,9 +62,9 @@
             {# The web image's yt-dlp never updates, and the fetch loop's does, so
                an old copy here fails where the runner downloads fine. On YouTube
                that looks exactly like the SABR case, and android pins a channel
-               to 360p, so the rebuild comes first and android second. #}
+               to 360p, so the update comes first and android second. #}
             {% set try_android = play.source == 'youtube' and 'android' not in (play.player_client or '').split(',') %}
-            {% if play.ytdlp_version %}yt-dlp <span class="mono">{{ play.ytdlp_version }}</span>. {% endif %}Rebuild the web image: <code>docker compose build --no-cache reefarr-web</code>, then <code>docker compose up -d reefarr-web</code>.
+            {% if play.ytdlp_version %}yt-dlp <span class="mono">{{ play.ytdlp_version }}</span>. {% endif %}Update it: <code>docker compose exec reefarr-web python -m pip install -U yt-dlp</code>, then <code>docker compose restart reefarr-web</code>.
             {% if try_android %}Still failing: set Player Client to <code>android</code> (360p) under Advanced (yt-dlp).{% endif %}
           {% endif %}
           </div>

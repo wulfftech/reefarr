@@ -4,6 +4,9 @@
 # move in the promote job, once the pushed image has started on amd64 and arm64 and the suite has
 # passed. The Release's notes are the version's section of CHANGELOG.md.
 #
+# A release that failed part way goes on with "Re-run failed jobs". One that is out is never built
+# again: the check job refuses its version.
+#
 #   check ──► image ──► smoke (amd64, arm64) ──┐
 #         └─► test (tests.yml) ────────────────┴──► promote ──► github-release
 name: release
@@ -30,12 +33,13 @@ jobs:
     timeout-minutes: 5
     outputs:
       version: ${{ steps.version.outputs.version }}
-      latest: ${{ steps.version.outputs.latest }}
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          # the whole history and every tag: is the commit on main, is the version the highest
+          # the whole history, to see that the commit is on main
           fetch-depth: 0
       - id: version
         run: |
@@ -53,12 +57,12 @@ jobs:
             exit 1
           fi
           bash scripts/release-notes.sh "$version" > /dev/null
-          # :latest is the highest version: a 0.1.5 tagged after 0.2.0 doesn't take it back
-          highest="$(git tag --list 'v*' --sort=-v:refname | grep -xE 'v[0-9]+\.[0-9]+\.[0-9]+' | head -n 1)"
-          latest=false
-          if [ "$highest" = "$GITHUB_REF_NAME" ]; then latest=true; fi
+          released="$(gh release list --limit 1000 --json tagName --jq '.[].tagName')"
+          if grep -qxF "$GITHUB_REF_NAME" <<< "$released"; then
+            echo "::error::$GITHUB_REF_NAME is already released"
+            exit 1
+          fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "latest=$latest" >> "$GITHUB_OUTPUT"
 
   test:
     needs: check
@@ -137,23 +141,45 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
+      contents: read
       packages: write
+    outputs:
+      latest: ${{ steps.tags.outputs.latest }}
     env:
       DIGEST: ${{ needs.image.outputs.digest }}
       VERSION: ${{ needs.check.outputs.version }}
-      LATEST: ${{ needs.check.outputs.latest }}
+      GH_TOKEN: ${{ github.token }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # before the login below, so as anybody would: a new package can start out private, and a
+      # release nobody can pull is worse than one that stops here
+      - name: The image is public
+        run: |
+          if ! docker manifest inspect "$IMAGE@$DIGEST" > /dev/null; then
+            echo "::error::$IMAGE can't be pulled without a login. Make the package public, then Re-run failed jobs"
+            exit 1
+          fi
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - run: |
-          tags=(--tag "$IMAGE:$VERSION" --tag "$IMAGE:${VERSION%.*}")
-          if [ "$LATEST" = true ]; then tags+=(--tag "$IMAGE:latest"); fi
-          docker buildx imagetools create "${tags[@]}" "$IMAGE@$DIGEST"
+      # what is released is asked here and not in check: "Re-run failed jobs" keeps a finished
+      # job's answers, and another version can have been released since
+      - id: tags
+        run: |
+          released="$(gh release list --limit 1000 --json tagName --jq '.[].tagName')"
+          names="$(bash scripts/release-tags.sh "$VERSION" <<< "$released")"
+          args=()
+          for name in $names; do args+=(--tag "$IMAGE:$name"); done
+          docker buildx imagetools create "${args[@]}" "$IMAGE@$DIGEST"
           docker buildx imagetools inspect "$IMAGE:$VERSION"
+          latest=false
+          if grep -qx latest <<< "$names"; then latest=true; fi
+          echo "latest=$latest" >> "$GITHUB_OUTPUT"
 
   github-release:
     needs: [check, promote]
@@ -164,7 +190,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       VERSION: ${{ needs.check.outputs.version }}
-      LATEST: ${{ needs.check.outputs.latest }}
+      LATEST: ${{ needs.promote.outputs.latest }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

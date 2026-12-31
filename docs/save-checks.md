@@ -103,14 +103,15 @@ yt-dlp fixes it, this goes on saying "won't play" while the runner downloads hap
 YouTube that reads exactly like the SABR case. So the form says which yt-dlp it ran, and asks for a
 newer one before it suggests `android`, which would pin a channel that downloads fine to 360p.
 
-With the published image, update the container's own copy. It lasts until the container is made again:
+So update the container's own copy, which works on the published image and on one you build. It
+lasts until the container is made again:
 
 ```bash
 docker compose exec reefarr-web python -m pip install -U yt-dlp
 docker compose restart reefarr-web
 ```
 
-With an image you build, `docker compose up -d --build` won't get you one. `requirements.txt` hasn't changed, so the
+`docker compose up -d --build` won't get you one. `requirements.txt` hasn't changed, so the
 pip layer comes straight out of the build cache with the old yt-dlp still in it. Build that image
 without the cache:
 

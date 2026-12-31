@@ -1712,7 +1712,7 @@ def test_youtube_asks_for_a_fresh_yt_dlp_before_it_suggests_android(web_client):
     assert len(_codes(text)) == _REBUILD_THEN_ANDROID
     assert hint.index('<span class="mono">') < hint.index("<code>"), "the version, then the fixes"
     # what is typed, in the order it is to be tried: not copy, so pinned as it is
-    assert _codes(text).index("docker compose build --no-cache reefarr-web") < _codes(text).index("android")
+    assert _codes(text).index("docker compose exec reefarr-web python -m pip install -U yt-dlp") < _codes(text).index("android")
 
 
 def test_the_version_is_the_one_this_process_would_probe_with(monkeypatch):
@@ -1723,10 +1723,10 @@ def test_the_version_is_the_one_this_process_would_probe_with(monkeypatch):
     assert Playability(state="unplayable", source="youtube").ytdlp_version == "2026.8.19"
 
 
-def test_the_rebuild_the_form_names_is_one_that_updates_yt_dlp(web_client):
+def test_the_commands_the_form_names_are_ones_that_update_yt_dlp(web_client):
     """`docker compose up -d --build` reuses the cached pip layer, which keeps
-    the yt-dlp the image was first built with. Only a build without the cache
-    fetches a new one."""
+    the yt-dlp the image was first built with, and an install from the published
+    image has nothing to build. Updating the container's own copy works on both."""
     client, _, _ = web_client
     _series()
 
@@ -1737,7 +1737,7 @@ def test_the_rebuild_the_form_names_is_one_that_updates_yt_dlp(web_client):
 
     assert '<span class="mono">2026.8.19</span>' in _hint(text)
     # the commands somebody types, which are the point of this test: pinned as they are
-    assert _codes(text) == ["docker compose build --no-cache reefarr-web", "docker compose up -d reefarr-web"]
+    assert _codes(text) == ["docker compose exec reefarr-web python -m pip install -U yt-dlp", "docker compose restart reefarr-web"]
 
 
 def test_a_rate_limit_says_to_wait_not_that_the_videos_are_the_problem(web_client):

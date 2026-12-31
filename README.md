@@ -78,13 +78,10 @@ mkdir -p reefarr/config && cd reefarr
 base=https://github.com/wulfftech/reefarr/releases/latest/download
 curl -fL --remote-name-all "$base"/{docker-compose.yml,docker-compose.image.yml,config.example.yml}
 cp config.example.yml config/config.yml
-sudo mkdir -p /media/downloads/reefarr
-sudo chown -R 10001:10001 config /media/downloads/reefarr
 ```
 
-The containers run as uid 10001, not root, and that uid has to own both. Put the Sonarr API key in
-`.env` beside the compose files, and nowhere else. The second line makes compose use the published
-image:
+Put the Sonarr API key in `.env` beside the compose files, and nowhere else. The second line makes
+compose use the published image:
 
 ```ini
 SONARR_API_KEY=...
@@ -101,16 +98,18 @@ sonarr_staging_dir: /downloads/reefarr   # where Sonarr sees those exact same fi
 
 It's the same directory named twice, because the arr stack mounts `/media/downloads` under a different
 name in each container. If they don't match, Sonarr reports a successful scan of an empty path.
-Then:
+Then give both directories to uid 10001, which the containers run as, and start them:
 
 ```bash
+sudo mkdir -p /media/downloads/reefarr
+sudo chown -R 10001:10001 config /media/downloads/reefarr
 docker compose up -d
 docker compose exec reefarr python -m reefarr check
 ```
 
 `check` confirms the config, Sonarr and the mounts agree. The web UI is at `http://<host>:8600`.
-[Setup](docs/setup.md) has the rest: building from source, updating, what a refused `config.yml` looks like, who owns what, the
-containers, and how yt-dlp stays current.
+[Setup](docs/setup.md) has the rest: building from source, updating, what a refused `config.yml`
+looks like, who owns what, the containers, and how yt-dlp stays current.
 
 Start with `max_per_run` at its default of 5 and a `run --dry-run`, which says what it would grab
 and which key matched. Raise it once you trust it.

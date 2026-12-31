@@ -10,12 +10,9 @@ mkdir -p reefarr/config && cd reefarr
 base=https://github.com/wulfftech/reefarr/releases/latest/download
 curl -fL --remote-name-all "$base"/{docker-compose.yml,docker-compose.image.yml,config.example.yml}
 cp config.example.yml config/config.yml
-sudo mkdir -p /media/downloads/reefarr
-sudo chown -R 10001:10001 config /media/downloads/reefarr
 ```
 
-The containers run as uid 10001, not root, and that uid has to own both (see **Who owns
-what**, below). In `.env`:
+In `.env`:
 
 ```ini
 SONARR_API_KEY=...
@@ -24,9 +21,17 @@ COMPOSE_FILE=docker-compose.yml:docker-compose.image.yml
 
 `docker-compose.image.yml` puts the published image in place of the build and changes nothing else.
 With `COMPOSE_FILE` set, compose stops reading `docker-compose.override.yml` by itself: if you have
-one, add it to the end of the list. Edit `config.yml`, then:
+one, add it to the end of the list. An override file is also the place for your own mounts: a
+downloaded `docker-compose.yml` loses its edits when you download the next one.
+
+`docker-compose.yml` expects the arr stack's network to be `arr_default`, the downloads at
+`/media/downloads` and the library at `/media/tv`. Edit `config.yml`. Then give its directory and
+the staging one to uid 10001, which the containers run as (see **Who owns what**, below), and start
+them:
 
 ```bash
+sudo mkdir -p /media/downloads/reefarr
+sudo chown -R 10001:10001 config /media/downloads/reefarr
 docker compose up -d
 ```
 
@@ -53,16 +58,17 @@ A release can change the compose files too. Its notes say so when it does.
 git clone https://github.com/wulfftech/reefarr.git && cd reefarr
 mkdir -p config
 cp config.example.yml config/config.yml
-sudo mkdir -p /media/downloads/reefarr
-sudo chown -R 10001:10001 config /media/downloads/reefarr
 ```
 
-Put `SONARR_API_KEY=...` in `.env`, without `COMPOSE_FILE`. Edit `config.yml`, then, now and after
-every `git pull`:
+Put `SONARR_API_KEY=...` in `.env`, without `COMPOSE_FILE`, and edit `config.yml`. Then:
 
 ```bash
+sudo mkdir -p /media/downloads/reefarr
+sudo chown -R 10001:10001 config /media/downloads/reefarr
 docker compose up -d --build
 ```
+
+The last line again after every `git pull`.
 
 ## The API key
 
